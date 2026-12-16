@@ -1,0 +1,162 @@
+[
+  {
+    "id": "resilience_plan",
+    "category": "focus",
+    "countries": [
+      "taiwan",
+      "japan"
+    ],
+    "weight": 7,
+    "once": true,
+    "title": "國家韌性長期計畫",
+    "text": "跨部會提出多年期韌性計畫，資源有限，須決定首要主軸。此選擇雖非立即見效，但將影響未來危機時的應變選項。",
+    "conditions": [
+      {
+        "stat": "stability",
+        "gte": 45
+      },
+      {
+        "stat": "budget",
+        "gte": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "主軸：能源與關鍵基礎設施韌性",
+        "effects": {
+          "budget": -5,
+          "gdp": 1
+        },
+        "setFlags": [
+          "focus_energy"
+        ],
+        "trigger": [
+          {
+            "event": "focus_energy_milestone",
+            "delay": 6
+          }
+        ]
+      },
+      {
+        "label": "主軸：金融與資訊韌性",
+        "effects": {
+          "budget": -5,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "focus_finance"
+        ],
+        "trigger": [
+          {
+            "event": "focus_finance_milestone",
+            "delay": 6
+          }
+        ]
+      },
+      {
+        "label": "主軸：民防與社會韌性",
+        "effects": {
+          "budget": -5,
+          "stability": 1
+        },
+        "setFlags": [
+          "focus_civil"
+        ],
+        "trigger": [
+          {
+            "event": "focus_civil_milestone",
+            "delay": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_energy_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "能源韌性計畫：首階段完成",
+    "text": "儲備設施、備援電網與多元來源就位，風險評估明顯改善。",
+    "choices": [
+      {
+        "label": "擴大至更多關鍵設施",
+        "effects": {
+          "budget": -4,
+          "stability": 3,
+          "readiness": 2
+        },
+        "setFlags": [
+          "energy_buffer"
+        ]
+      },
+      {
+        "label": "轉為常態預算、維持運作",
+        "effects": {
+          "stability": 2,
+          "gdp": 2
+        },
+        "setFlags": [
+          "energy_buffer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_finance_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "金融與資訊韌性計畫",
+    "text": "支付備援、流動性機制與事實查核網絡完成初步建置，在演練中表現穩定。",
+    "choices": [
+      {
+        "label": "擴大與盟友的金融資訊合作",
+        "effects": {
+          "budget": -3,
+          "relations.usa": 2,
+          "legitimacy": 3
+        },
+        "setFlags": [
+          "financial_backstop",
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "轉為常態預算、維持運作",
+        "effects": {
+          "stability": 2,
+          "legitimacy": 2
+        },
+        "setFlags": [
+          "financial_backstop",
+          "media_literacy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_civil_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "民防與社會韌性計畫",
+    "text": "社區層級的災害與危機準備網絡成形，志工、地方政府與民間組織形成協作。",
+    "choices": [
+      {
+        "label": "擴大訓練與社區參與",
+        "effects": {
+          "budget": -4,
+          "readiness": 4,
+          "stability": 3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "轉為常態預算、維持運作",
+        "effects": {
+          "readiness": 2,
+          "stability": 2,
+          "approval": 1
+        }
+      }
+    ]
+  }
+]

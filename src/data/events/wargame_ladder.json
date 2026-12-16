@@ -1,0 +1,447 @@
+[
+  {
+    "id": "ladder_admin_pressure",
+    "category": "crisis",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "weight": 9,
+    "cooldown": 14,
+    "title": "行政名義的施壓措施",
+    "text": "對方以稅務、檢疫與進出口合規等行政名義，針對特定產業與貨物設下限制。每一項措施單看都不算重大，但合在一起正在改變常態。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開依國際法與貿易規則反駁",
+        "effects": {
+          "legitimacy": 3,
+          "tension": 1,
+          "relations.usa": 1
+        },
+        "trigger": [
+          {
+            "event": "ladder_inspection_regime",
+            "delay": 3,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "與夥伴協調共同因應",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "trade": -2,
+          "budget": -1
+        },
+        "trigger": [
+          {
+            "event": "ladder_inspection_regime",
+            "delay": 3,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "低調配合、避免激化",
+        "effects": {
+          "trade": -4,
+          "tension": -2,
+          "legitimacy": -3
+        },
+        "setFlags": [
+          "ladder_accommodated"
+        ],
+        "trigger": [
+          {
+            "event": "ladder_inspection_regime",
+            "delay": 2,
+            "chance": 0.8
+          }
+        ]
+      },
+      {
+        "label": "透過第三方私下傳話，探詢降溫條件",
+        "effects": {
+          "tension": -2,
+          "budget": -2,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "ladder_offramp",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ladder_inspection_regime",
+    "category": "crisis",
+    "weight": 0,
+    "title": "海事與通關檢查常態化",
+    "text": "對進出口船舶與貨物的檢查變成例行程序，航行時程與保險成本上升。各方都在觀察：這是一次性的施壓，還是新的常態？",
+    "choices": [
+      {
+        "label": "啟動替代航線與保險備援",
+        "effects": {
+          "budget": -5,
+          "trade": 2,
+          "stability": 1
+        },
+        "setFlags": [
+          "alt_shipping"
+        ],
+        "trigger": [
+          {
+            "event": "ladder_energy_quarantine",
+            "delay": 4,
+            "chance": 0.25
+          }
+        ]
+      },
+      {
+        "label": "公開協調聯合聲明並提高監看",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "tension": 2,
+          "legitimacy": 1
+        },
+        "trigger": [
+          {
+            "event": "ladder_energy_quarantine",
+            "delay": 4,
+            "chance": 0.45
+          }
+        ]
+      },
+      {
+        "label": "向國際組織與仲裁機制申訴",
+        "effects": {
+          "legitimacy": 3,
+          "trade": -2
+        },
+        "trigger": [
+          {
+            "event": "ladder_energy_quarantine",
+            "delay": 4,
+            "chance": 0.55,
+            "if": [
+              {
+                "noFlag": "alt_shipping"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "全面配合新規則",
+        "effects": {
+          "trade": -5,
+          "tension": -3,
+          "legitimacy": -4
+        },
+        "trigger": [
+          {
+            "event": "ladder_energy_quarantine",
+            "delay": 2,
+            "chance": 0.85
+          }
+        ]
+      },
+      {
+        "label": "接受第三方調停，雙方各退一步",
+        "effects": {
+          "tension": -2,
+          "trade": -1,
+          "legitimacy": -1,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "ladder_offramp",
+            "delay": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ladder_energy_quarantine",
+    "category": "crisis",
+    "weight": 0,
+    "title": "能源與關鍵物資輸入受限",
+    "text": "能源與關鍵物資的輸入被拖慢，名義上仍是行政程序。庫存天數成為最敏感的數字，市場與民眾都在盯著。",
+    "choices": [
+      {
+        "label": "釋出戰略儲備、穩住供應",
+        "effects": {
+          "budget": -4,
+          "stability": 3
+        },
+        "setFlags": [
+          "energy_drawdown"
+        ],
+        "requires": [
+          {
+            "anyOf": [
+              {
+                "flag": "energy_buffer"
+              },
+              {
+                "stat": "budget",
+                "gte": 20
+              }
+            ]
+          }
+        ],
+        "requiresText": "需要先建立能源儲備，或財政能力 ≥ 20",
+        "trigger": [
+          {
+            "event": "ladder_offramp",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "啟動節約用電與物資配給",
+        "effects": {
+          "approval": -4,
+          "stability": -1,
+          "budget": 1,
+          "readiness": 1
+        },
+        "trigger": [
+          {
+            "event": "ladder_offramp",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "尋求夥伴協調補給與外交斡旋",
+        "effects": {
+          "relations.usa": 3,
+          "relations.japan": 2,
+          "tension": 3,
+          "budget": -4
+        },
+        "trigger": [
+          {
+            "event": "ladder_offramp",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "公開揭露並訴諸國際輿論",
+        "effects": {
+          "legitimacy": 3,
+          "tension": 2,
+          "approval": 2
+        },
+        "trigger": [
+          {
+            "event": "ladder_offramp",
+            "delay": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ladder_offramp",
+    "category": "crisis",
+    "weight": 0,
+    "title": "降溫通道出現",
+    "text": "各方已付出成本，傳出可保全顏面的互惠安排。兵推發現：降溫窗口通常存在，但極短。",
+    "choices": [
+      {
+        "label": "接受有限度互惠、換取降溫",
+        "effects": {
+          "tension": -6,
+          "trade": 3,
+          "legitimacy": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "要求更多保證後再談",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "拒絕、維持對抗姿態",
+        "effects": {
+          "tension": 3,
+          "approval": 2,
+          "readiness": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_ladder_decision",
+    "category": "crisis",
+    "countries": [
+      "china"
+    ],
+    "weight": 8,
+    "cooldown": 10,
+    "title": "施壓工具的選擇",
+    "text": "決策圈在不同強度的施壓工具之間權衡：每一步都有收益，也都有被反制、被孤立與推高風險的成本。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大行政與合規層面的措施",
+        "effects": {
+          "tension": 3,
+          "trade": -2,
+          "approval": 2,
+          "relations.usa": -2
+        },
+        "trigger": [
+          {
+            "event": "cn_international_backlash",
+            "delay": 3,
+            "chance": 0.3
+          }
+        ],
+        "random": [
+          {
+            "weight": 7,
+            "effects": {},
+            "text": "各方反應有限。"
+          },
+          {
+            "weight": 3,
+            "effects": {
+              "trade": -3,
+              "legitimacy": -2
+            },
+            "text": "夥伴聯合反制，成本高於預期。"
+          }
+        ]
+      },
+      {
+        "label": "擴大演訓與海空活動",
+        "effects": {
+          "readiness": 2,
+          "budget": -3,
+          "tension": 5,
+          "relations.japan": -2,
+          "approval": 2
+        }
+      },
+      {
+        "label": "以經貿與交流誘因為主",
+        "effects": {
+          "trade": 2,
+          "budget": -3,
+          "tension": -3,
+          "relations.taiwan": 3
+        }
+      },
+      {
+        "label": "暫停升級、保留彈性",
+        "effects": {
+          "legitimacy": 1,
+          "tension": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_international_backlash",
+    "category": "crisis",
+    "weight": 0,
+    "title": "國際反彈擴大",
+    "text": "施壓措施引發多國關切，部分第三方開始重新評估與你的經貿往來。",
+    "choices": [
+      {
+        "label": "調整措施、降低摩擦",
+        "effects": {
+          "tension": -3,
+          "trade": 2,
+          "approval": -2
+        }
+      },
+      {
+        "label": "堅持立場並爭取友好國家支持",
+        "effects": {
+          "legitimacy": -1,
+          "trade": -2,
+          "relations.usa": -1,
+          "approval": 2
+        }
+      },
+      {
+        "label": "以對話換取緩和",
+        "effects": {
+          "tension": -4,
+          "legitimacy": 2,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_domestic_nationalism",
+    "category": "politics",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "民族情緒與輿論壓力",
+    "text": "社群上的強硬聲音升高，要求政府在對外議題上採取更明確的行動；但決策者也清楚，被輿論綁住會壓縮談判空間。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "順應輿論、提高強硬姿態",
+        "effects": {
+          "approval": 4,
+          "tension": 3,
+          "relations.usa": -2
+        }
+      },
+      {
+        "label": "引導理性討論、強調長期利益",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "加強輿論管控",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -3
+        }
+      }
+    ]
+  }
+]

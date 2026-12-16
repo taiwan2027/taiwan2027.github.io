@@ -1,0 +1,421 @@
+[
+  {
+    "id": "mil_ally_approval",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "盟友軍售審批",
+    "text": "盟國正審批一筆對台軍售，條件是我方提高自籌比例。",
+    "choices": [
+      {
+        "label": "接受條件、提高自籌",
+        "effects": {
+          "budget": -5,
+          "relations.usa": 4,
+          "readiness": 1
+        }
+      },
+      {
+        "label": "爭取分期付款",
+        "effects": {
+          "relations.usa": -1,
+          "budget": -2
+        }
+      },
+      {
+        "label": "暫緩、優先國產",
+        "effects": {
+          "relations.usa": -3,
+          "gdp": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mil_special_act",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 16,
+    "title": "國防特別條例",
+    "text": "行政院擬以特別條例編列多年期國防預算，在野黨質疑舉債。",
+    "choices": [
+      {
+        "label": "送出特別條例",
+        "effects": {
+          "readiness": 3,
+          "budget": -3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "改用年度預算逐年編",
+        "effects": {
+          "readiness": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "擱置、先顧財政",
+        "effects": {
+          "budget": 1,
+          "readiness": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "mil_exercise_scale",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 8,
+    "title": "年度演習規模",
+    "text": "年度演習即將舉行，規模大小會影響戰備與對岸反應。",
+    "choices": [
+      {
+        "label": "擴大規模、實兵演練",
+        "effects": {
+          "readiness": 3,
+          "tension": 2,
+          "gdp": -1
+        }
+      },
+      {
+        "label": "維持常規兵推",
+        "effects": {
+          "readiness": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "縮小規模、降低刺激",
+        "effects": {
+          "tension": -2,
+          "readiness": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mil_disaster_conflict",
+    "category": "military",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "救災與戰備衝突",
+    "text": "重大天災需要大量兵力救災，同時周邊軍事活動未減。",
+    "choices": [
+      {
+        "label": "全力投入救災",
+        "effects": {
+          "stability": 2,
+          "approval": 2,
+          "readiness": -3
+        }
+      },
+      {
+        "label": "維持戰備、地方救災",
+        "effects": {
+          "readiness": 1,
+          "approval": -3
+        }
+      },
+      {
+        "label": "動員後備支援救災",
+        "effects": {
+          "stability": 1,
+          "budget": -2,
+          "gdp": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mil_supply_chain",
+    "category": "military",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "國防供應鏈自主",
+    "text": "關鍵零組件依賴進口，產業界建議建立自主產線。",
+    "choices": [
+      {
+        "label": "投資自主產線",
+        "effects": {
+          "budget": -5,
+          "gdp": 1,
+          "readiness": 1
+        }
+      },
+      {
+        "label": "與夥伴共同生產",
+        "effects": {
+          "budget": -2,
+          "trade": 1,
+          "tension": 1
+        }
+      },
+      {
+        "label": "維持進口、建立庫存",
+        "effects": {
+          "budget": -2,
+          "readiness": 1,
+          "trade": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "blockade_drill",
+    "category": "military",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "weight": 4,
+    "cooldown": 16,
+    "guaranteeBy": 8,
+    "title": "對岸封鎖演練",
+    "text": "對岸宣布在周邊海空域舉行封鎖演練，航運與航班受影響。",
+    "choices": [
+      {
+        "label": "提高戒備、公開監控",
+        "effects": {
+          "readiness": 2,
+          "tension": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "低調應對、避免升高",
+        "effects": {
+          "tension": -1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "聯合盟友發表聲明",
+        "effects": {
+          "relations.usa": 2,
+          "relations.china": -3,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_blockade_drill",
+    "category": "military",
+    "countries": [
+      "china"
+    ],
+    "weight": 4,
+    "cooldown": 16,
+    "guaranteeBy": 8,
+    "title": "封鎖演練規模",
+    "text": "軍方提出周邊封鎖演練方案，規模越大，國際反彈越強。",
+    "choices": [
+      {
+        "label": "大規模演練",
+        "effects": {
+          "readiness": 3,
+          "tension": 5,
+          "trade": -2
+        }
+      },
+      {
+        "label": "有限規模、聚焦訓練",
+        "effects": {
+          "readiness": 1,
+          "tension": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "延後演練",
+        "effects": {
+          "tension": -2,
+          "legitimacy": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_mil_modernize",
+    "category": "military",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "裝備換裝進度",
+    "text": "新一代裝備換裝進度落後，軍方要求追加經費。",
+    "choices": [
+      {
+        "label": "追加經費趕進度",
+        "effects": {
+          "budget": -5,
+          "readiness": 3
+        }
+      },
+      {
+        "label": "延後換裝、顧財政",
+        "effects": {
+          "readiness": -2,
+          "budget": 2
+        }
+      },
+      {
+        "label": "要求檢討採購效率",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_mil_exercise",
+    "category": "military",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 8,
+    "title": "年度演訓重點",
+    "text": "年度演訓要選重點：聯合作戰、遠海訓練或後勤動員。",
+    "choices": [
+      {
+        "label": "聯合作戰演練",
+        "effects": {
+          "readiness": 3,
+          "tension": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "遠海長航訓練",
+        "effects": {
+          "readiness": 2,
+          "relations.japan": -2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "後勤動員演練",
+        "effects": {
+          "readiness": 2,
+          "gdp": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_mil_audit",
+    "category": "military",
+    "countries": [
+      "china"
+    ],
+    "weight": 5,
+    "cooldown": 12,
+    "title": "軍工採購稽核",
+    "text": "稽核發現部分軍工採購價格偏高，處理方式影響軍心。",
+    "choices": [
+      {
+        "label": "全面稽核、公開處理",
+        "effects": {
+          "legitimacy": 2,
+          "readiness": -2
+        }
+      },
+      {
+        "label": "內部整改、不公開",
+        "effects": {
+          "readiness": 1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "只追究個案",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_quarterly_report",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "title": "本季戰況簡報",
+    "text": "{warReport}本季資源只能優先一項。",
+    "choices": [
+      {
+        "label": "優先護航與補給",
+        "effects": {
+          "stability": -1,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 8,
+              "supply": 1,
+              "will": -3
+            }
+          }
+        ]
+      },
+      {
+        "label": "優先爭取國際支持",
+        "effects": {
+          "budget": -3,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 8,
+              "will": -2
+            }
+          }
+        ]
+      },
+      {
+        "label": "優先穩定民心",
+        "effects": {
+          "budget": -4,
+          "trade": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 8,
+              "lanes": -4
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

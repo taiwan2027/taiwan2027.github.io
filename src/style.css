@@ -1,0 +1,286 @@
+/* 台海2027｜畫面風格：政府公文與作戰簡報。白紙、墨線、朱紅印章、藍色鉛筆。
+   夜間是同一張桌子關了大燈、只開檯燈。手繪筆觸由 src/ui/ink.js（Rough.js）負責。 */
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#fbfaf6,#1b1c1f);
+  --sheet:light-dark(#ffffff,#222327);
+  --ink:light-dark(#1d1c1a,#ebe8e1);
+  --muted:light-dark(#67625a,#a6a196);
+  --hair:light-dark(#dcd8ce,#3a3b40);
+  --rule:light-dark(#1d1c1a,#8e8a82);
+  --red:light-dark(#c62f28,#ff6d5f);
+  --redsoft:light-dark(#c62f2814,#ff6d5f22);
+  --blue:light-dark(#1d4ea6,#8eaeff);
+  --bluesoft:light-dark(#1d4ea612,#8eaeff1c);
+  --sea:light-dark(#e3ebef,#16212a);
+  --sea2:light-dark(#d4e0e7,#122029);
+  --tw:light-dark(#efd77f,#7d6a2a);
+  --cn:light-dark(#d9d5cb,#38362f);
+  --jp:light-dark(#ccd5d8,#30373a);
+  --ph:light-dark(#d3dbc7,#333c2d);
+  --halo:light-dark(#fbfaf6,#16212a);
+  --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體",serif;
+  --sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  /* 舊變數名稱：其他模組的行內樣式仍可能用到 */
+  --text:var(--ink);--accent:var(--blue);--gold:var(--red);--line:var(--hair);--panel:var(--sheet);--panel2:var(--paper);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,.kai{font-family:var(--kai);font-weight:700}
+a{color:var(--blue)}
+
+/* ── 按鈕：墨線框，按下像蓋章 ── */
+button,select{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:2px;padding:9px 12px;cursor:pointer;min-height:40px}
+button:hover{background:var(--bluesoft);border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,.startcard:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-family:var(--kai);font-size:17px;padding:10px 18px}
+button.primary:hover{filter:brightness(1.08);background:var(--red)}
+button.danger{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.38;cursor:not-allowed}
+
+/* ── 刊頭 ── */
+.mast{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:14px max(2vw,16px);border-bottom:3px double var(--rule);background:var(--paper);position:sticky;top:0;z-index:5}
+.seal{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:column;grid-template-rows:1fr;direction:rtl;width:62px;height:62px;padding:4px;background:var(--red);color:#fff;font-family:var(--kai);font-size:13px;line-height:1;border-radius:3px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px var(--red);transform:rotate(-3deg)}
+.seal span{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;letter-spacing:.05em}
+h1{font-size:clamp(28px,3.2vw,40px);line-height:1.05;margin:0;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.fileno{border:1px solid var(--muted);padding:0 6px;font-size:12px}
+.mast-turn{display:flex;align-items:center;gap:18px}
+.stamp{position:relative;color:var(--red);font-family:var(--kai);padding:2px 10px;transform:rotate(-2deg);text-align:center;line-height:1.15}
+.stamp b{display:block;font-size:20px}.stamp small{font-size:13px}
+.inkline{stroke:currentColor;stroke-linecap:round}
+
+/* ── 主版面：三欄像攤開的卷宗 ── */
+main{max-width:1560px;margin:auto;padding:0 max(1.2vw,12px);display:grid;grid-template-columns:270px minmax(0,1fr) 340px;gap:0}
+.panel{padding:16px 18px 24px;border-right:1px solid var(--hair);min-width:0}
+.panel.right{border-right:0}
+.panel h2{font-size:22px;line-height:1.1;margin:0 0 12px;padding-bottom:6px;border-bottom:1.5px solid var(--rule)}
+.panel h3{font-family:var(--kai);font-size:17px;margin:20px 0 6px;color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.full{width:100%;margin-top:10px}
+
+.rolebadge{font-family:var(--kai);font-size:22px;margin:2px 0 10px;color:var(--blue);border-bottom:1px dashed var(--blue);padding-bottom:4px}
+.metric{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0 2px;font-size:14px}
+.metric strong{font-family:var(--kai);font-size:19px;font-variant-numeric:tabular-nums}
+/* 刻度條：外框細墨線、25/50/75 刻度，數值用斜線陰影塗滿 */
+.bar{position:relative;height:9px;border:1px solid var(--rule);background:linear-gradient(90deg,transparent calc(25% - .5px),var(--hair) 0 calc(25% + .5px),transparent 0 calc(50% - .5px),var(--hair) 0 calc(50% + .5px),transparent 0 calc(75% - .5px),var(--hair) 0 calc(75% + .5px),transparent 0)}
+.bar span{display:block;height:100%;background:repeating-linear-gradient(-55deg,var(--ink) 0 1.4px,transparent 1.4px 3.6px)}
+.stat{padding-bottom:6px;border-bottom:1px solid var(--hair)}
+.stat.low strong,.stat.low .metric span{color:var(--red)}.stat.low .bar span{background:repeating-linear-gradient(-55deg,var(--red) 0 1.4px,transparent 1.4px 3.6px)}
+.bar.hot span{background:repeating-linear-gradient(-55deg,var(--red) 0 1.6px,transparent 1.6px 3.4px)}
+
+/* ── 分頁：卷宗索引籤 ── */
+.tabs{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1.5px solid var(--rule);padding-left:6px}
+.tabs button{font-family:var(--kai);font-size:16px;padding:7px 14px 5px;border-bottom:0;margin-bottom:-1.5px;background:var(--paper);color:var(--muted);border-color:var(--hair);border-radius:4px 4px 0 0;min-height:40px}
+.tabs button.active{background:var(--sheet);color:var(--ink);border-color:var(--rule);border-bottom:1.5px solid var(--sheet);position:relative;z-index:1}
+.tabs button.active::after{content:"";position:absolute;left:10px;right:10px;top:-1px;height:3px;background:var(--red)}
+section.panel{background:var(--sheet)}
+section.panel>div>h2:first-child{border-bottom:0;margin-bottom:6px}
+.maptitle .small{font-family:var(--sans);font-weight:400;margin-left:8px}
+
+/* ── 地圖：印刷海圖 ── */
+.map{width:min(100%,calc(62vh*1.05));margin:0 auto;aspect-ratio:21/20;border:1.5px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;position:relative;overflow:hidden;background:var(--sea);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y;cursor:grab}
+.map.zoomed{touch-action:none}
+.mapsvg{position:absolute;inset:0;width:100%;height:100%;display:block;--u:1}
+.graticule line{stroke:var(--blue);stroke-opacity:.22;stroke-width:.7;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.region{stroke:var(--rule);stroke-opacity:.55;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+.region.c-china{fill:var(--cn)}.region.c-taiwan{fill:var(--tw)}.region.c-japan{fill:var(--jp)}.region.c-philippines{fill:var(--ph)}
+.region:hover{fill:var(--sheet)}
+.region.c-taiwan:hover{fill:light-dark(#f7e7aa,#9a8538)}
+.pencil{stroke:var(--red);stroke-linecap:round;stroke-linejoin:round;pointer-events:none;opacity:.95}
+.sel-outline{fill:none;stroke:var(--red);stroke-width:2.2;vector-effect:non-scaling-stroke;pointer-events:none}
+.labels text{pointer-events:none;font-family:var(--kai);font-size:calc(12px*var(--u));paint-order:stroke;stroke:var(--halo);stroke-width:calc(3px*var(--u));stroke-linejoin:round;fill:var(--ink);display:none}
+.labels .clabel{font-size:calc(17px*var(--u));font-weight:700;letter-spacing:.35em}
+.labels .slabel{font-size:calc(13px*var(--u));fill:var(--blue);letter-spacing:.3em;stroke:var(--sea)}
+.labels .rlabel{font-size:calc(11.5px*var(--u));fill:light-dark(#3d3a35,#c9c5bb)}
+.labels .rlabel.t-taiwan{font-size:calc(12.5px*var(--u));fill:var(--ink);font-weight:700}
+.z-wide .clabel,.z-wide .slabel,.z-wide .rlabel.t-china:not(.minor){display:block}
+.z-far .clabel,.z-far .slabel,.z-far .rlabel.t-china:not(.minor){display:block}
+.z-mid .rlabel.t-china:not(.minor),.z-mid .rlabel.t-japan,.z-mid .rlabel.t-philippines,.z-mid .slabel,.z-mid .clabel.ctw{display:block}
+.z-near .rlabel,.z-near .slabel.keep{display:block}
+.map-tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;z-index:4;border:1px solid var(--rule);background:var(--sheet)}
+.map-tools button{padding:0;width:44px;height:38px;min-height:0;font-size:14px;border:0;border-bottom:1px solid var(--hair);border-radius:0;font-family:var(--kai);background:var(--sheet)}
+.map-tools button:last-child{border-bottom:0}
+.map-tools button.on{background:var(--ink);color:var(--paper)}
+.map-tip{position:absolute;z-index:5;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);color:var(--ink);padding:2px 9px;font-size:13px;white-space:nowrap;font-family:var(--kai);box-shadow:3px 3px 0 var(--hair)}
+
+/* 兵棋符號：方框＋兵種標示（陸＝交叉、海＝波線、空＝雙弧），友軍藍筆 */
+#units{position:absolute;inset:0;pointer-events:none;z-index:3}
+.unit{position:absolute;width:0;height:0;padding:0;border:0;background:none;pointer-events:auto;overflow:visible;font-size:12px;color:var(--blue);min-height:0}
+.unit:hover{background:none}
+.unit::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px}
+.unit .dot{position:absolute;left:-12px;top:-8px;width:24px;height:16px;border:2px solid var(--blue);background:light-dark(#eaf0fb,#1d2a45);overflow:hidden}
+.unit .dot i{position:absolute;inset:0}
+.k-land i{background:linear-gradient(to top right,transparent calc(50% - 1px),var(--blue) 0 calc(50% + 1px),transparent 0),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--blue) 0 calc(50% + 1px),transparent 0)}
+.k-sea i::after{content:"";position:absolute;left:3px;right:3px;top:4px;height:5px;border-bottom:2px solid var(--blue);border-radius:0 0 50% 50%}
+.k-air i::after{content:"";position:absolute;left:3px;right:3px;top:3px;height:6px;border:2px solid var(--blue);border-bottom:0;border-radius:50% 50% 0 0}
+.k-other i::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:var(--blue);border-radius:50%}
+.unit .lbl{position:absolute;left:15px;top:calc(var(--ly,0px) - 10px);white-space:nowrap;font-family:var(--kai);font-size:13px;color:var(--blue);line-height:18px;padding:0 3px;background:color-mix(in srgb,var(--sea) 80%,transparent)}
+.unit.dodged .lbl{border-left:1px dashed var(--blue)}
+.unit .ring{position:absolute;left:-27px;top:-21px;color:var(--red);pointer-events:none}
+.unit.selected .dot{border-color:var(--red)}
+.unit.selected .lbl{color:var(--red)}
+
+/* 設施圖層 */
+.inst{stroke:var(--sheet);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
+.inst:hover{stroke:var(--ink);stroke-width:2}
+.o-taiwan{fill:#d98324;background:#d98324}.o-china{fill:#b5453f;background:#b5453f}.o-japan{fill:#6f7b86;background:#6f7b86}.o-usa{fill:#2f63c4;background:#2f63c4}.o-philippines{fill:#4c8a57;background:#4c8a57}
+.idot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+.legend{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:12px 0 4px}
+#regionInfo{min-height:62px}
+#regionInfo .traits{margin:6px 0 4px;padding-left:18px;font-size:14px}
+#regionInfo .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chip{font-size:12px;padding:0 6px;border:1px dashed var(--muted);color:var(--muted)}
+#regionInfo .mil{font-size:13px}
+.insts{margin:4px 0;padding-left:0;list-style:none;font-size:13px}.insts li{margin:2px 0}
+.fdetails{margin:6px 0;font-size:13px}.fdetails summary{cursor:pointer;color:var(--blue)}
+.src{margin-top:6px}
+
+/* ── 卡片：紙條，不是圓角磚 ── */
+.card{background:var(--sheet);border:1px solid var(--hair);border-top:1.5px solid var(--rule);padding:10px 12px;margin:10px 0}
+.card p{margin:5px 0;font-size:14px}
+.card strong{font-family:var(--kai);font-size:17px}
+.unitcard{cursor:pointer}.unitcard:hover{background:var(--bluesoft)}
+.unitcard.picked{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.tag{font-size:12px;padding:0 6px;border:1px solid currentColor;color:var(--muted);font-family:var(--sans);font-weight:400;white-space:nowrap}
+.tag.lean{color:var(--blue)}
+.tag.warn{color:light-dark(#9a5a00,#ffb661)}.tag.hot{color:var(--red)}.tag.ok{color:light-dark(#2d6a3a,#7ed49a)}
+.notice{padding:8px 12px;border-left:3px solid var(--red);background:var(--redsoft);font-size:13px;margin-bottom:12px}
+
+/* 行動：條列式簽呈，左側方框 */
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.actions button{font-size:15px;text-align:left;min-height:52px;font-family:var(--kai);background:var(--paper);border-color:var(--hair);border-left:3px solid var(--rule)}
+.actions button .small{font-family:var(--sans);display:block;margin-top:2px}
+.actions button:hover{border-left-color:var(--blue)}
+
+/* ── 右欄：電報與會議紀錄 ── */
+#eventBox{border:1.5px solid var(--rule);border-top-width:1.5px;background:var(--sheet);position:relative;padding:14px 14px 12px;background-image:repeating-linear-gradient(transparent 0 27px,var(--hair) 27px 28px);background-position:0 8px}
+#eventBox::before{content:"電　報";position:absolute;top:-11px;left:10px;background:var(--paper);padding:0 6px;font-family:var(--kai);color:var(--red);font-size:14px}
+#eventBox p{font-family:var(--kai);font-size:17px;line-height:28px;margin:4px 0 0}
+#eventBox strong{font-family:var(--kai);color:var(--muted);font-size:14px;font-weight:400}
+.right>div+div{margin-top:24px}
+.log{max-height:min(56vh,560px);overflow:auto;font-size:14px}
+.log div{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair)}
+.log time{font-family:var(--kai);color:var(--red);font-size:18px;text-align:right;line-height:1.2}
+
+/* ── 事件視窗：簽呈 ── */
+.modal{position:fixed;inset:0;background:light-dark(#2a26208c,#000000b0);display:none;align-items:center;justify-content:center;z-index:10;padding:16px;overflow:auto}
+.modal.open{display:flex}
+.modalbox{max-width:600px;width:100%;background:var(--sheet);border:1px solid var(--rule);padding:22px 24px;box-shadow:10px 12px 0 light-dark(#00000026,#00000066);max-height:calc(100vh - 32px);overflow:auto}
+.memohead{display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:3px double var(--rule)}
+.redstamp{position:relative;color:var(--red);font-family:var(--kai);font-size:20px;letter-spacing:.2em;padding:0 4px 0 8px;transform:rotate(-4deg)}
+.modalbox h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:14px 0 8px}
+#modalText{font-size:16px;line-height:1.75}
+.choice{display:grid;grid-template-columns:24px 1fr;column-gap:10px;text-align:left;font-family:var(--kai);font-size:17px;padding:10px 12px;background:var(--paper);border-color:var(--hair)}
+.choice::before{content:"";grid-row:1/3;width:20px;height:20px;border:1.5px solid var(--rule);margin-top:3px;font-size:22px;line-height:14px;color:var(--red);text-align:center}
+.choice:hover:not(:disabled)::before{content:"✓"}
+.choice .small{grid-column:2;font-family:var(--sans);margin-top:3px}
+
+/* ── 開局：兩份卷宗 ── */
+.modal#startScreen{background:var(--paper)}
+.startbox{max-width:880px;border:0;box-shadow:none;background:transparent;text-align:center;padding:12px}
+.startseal{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:var(--red);color:#fff;font-family:var(--kai);font-size:20px;line-height:1.1;border-radius:4px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px #fff;transform:rotate(-4deg);margin-bottom:10px}
+.startbox h2{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:4px 0 10px}
+.startbox>p{max-width:60ch;margin:6px auto}
+.startcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px;margin-top:30px;text-align:left}
+.startcard{position:relative;display:block;cursor:pointer;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:0 4px 4px 4px;padding:22px 20px 16px;margin-top:22px;box-shadow:6px 6px 0 var(--hair)}
+.startcard::before{content:"機密";position:absolute;top:-24px;left:-1px;height:24px;padding:2px 16px;border:1px solid var(--rule);border-bottom:0;background:var(--sheet);border-radius:4px 4px 0 0;font-family:var(--kai);color:var(--red);font-size:14px}
+.startcard[data-pick=china]::before{content:"絕密"}
+.startcard:hover{background:var(--sheet);border-color:var(--blue);box-shadow:6px 6px 0 var(--blue)}
+.startcard h3{font-size:clamp(26px,3vw,34px);margin:0 0 8px;line-height:1.1}
+.startcard p{margin:0 0 10px;font-size:16px}
+.startcard ul{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6}
+.startstats{border-top:1px dashed var(--muted);padding-top:8px}
+.warnnote:empty{display:none}.warnnote{color:var(--red)}
+
+/* ── 提示紙條 ── */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:20;align-items:center}
+.toast{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--blue);padding:9px 16px;font-size:14px;box-shadow:4px 4px 0 var(--hair);max-width:min(90vw,520px)}
+.toast.warn{border-left-color:var(--red)}
+
+footer{max-width:1560px;margin:0 auto;padding:14px max(1.2vw,12px) 26px;border-top:3px double var(--rule);color:var(--muted);font-size:12px}
+
+/* ── 憲政與民調分頁（src/ui/politics-panel.js） ── */
+.civicnav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.civicnav button{font-family:var(--kai);font-size:15px;padding:5px 12px}
+.civicnav button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seatbar{position:relative;display:flex;height:28px;overflow:hidden;margin:8px 0 4px;border:1px solid var(--rule)}
+.seatbar .seg{display:flex;align-items:center;justify-content:center;font-size:12px;color:#111;font-weight:700}
+.seatbar .majline{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--ink);pointer-events:none}
+.parties{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0}
+.parties i{display:inline-block;width:10px;height:10px;margin-right:4px}
+.parties small{color:var(--muted);margin-left:5px}
+.tiers{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.tier{cursor:pointer}
+.pollcard{padding:4px 12px}
+.grouphead{font-family:var(--kai);font-size:15px;color:var(--red);margin:12px 0 2px}
+.grouphead{display:flex;justify-content:space-between;align-items:center;gap:8px}.grouphead button{font-size:13px;padding:5px 10px;min-height:32px}
+.groupcard{border:1px solid var(--hair);padding:4px 10px 6px;margin:8px 0}
+.segbar{display:flex;height:20px;border:1px solid var(--ink);margin:6px 0 2px;font-size:12px;line-height:18px;overflow:hidden}
+.segbar .seg{display:block;text-align:center;white-space:nowrap;overflow:hidden;border-right:1px solid var(--ink)}.segbar .seg:last-child{border-right:0}
+.segbar .seg0{background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}.segbar .seg1{background:transparent}.segbar .seg2{background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.22) 3px 4px)}.segbar .seg3{background:rgba(0,0,0,.08)}
+.pollrow{display:grid;grid-template-columns:minmax(120px,1.4fr) 78px 18px 120px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair)}
+.pollrow .val{font-family:var(--kai);font-size:18px;font-variant-numeric:tabular-nums}.pollrow .val small{font-family:var(--sans);font-size:12px;color:var(--muted);margin-left:3px}
+.pollrow .up{color:var(--blue)}.pollrow .down{color:var(--red)}.pollrow button{font-size:13px;padding:5px 8px;min-height:34px}
+.spark{width:120px;height:34px}.spark .line{fill:none;stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke}.spark .band{fill:var(--bluesoft);stroke:none}.spark .cdot{fill:var(--red)}
+.formrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.formrow select{flex:1 1 220px;min-width:0}
+
+/* ── 窄螢幕 ── */
+@media(max-width:1180px){
+ main{grid-template-columns:240px minmax(0,1fr)}
+ .panel.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--hair)}
+ .right>div+div{margin-top:0}
+}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .mast{grid-template-columns:auto 1fr;gap:10px 14px}
+ .mast-turn{grid-column:1/-1;justify-content:space-between}
+ .seal{width:50px;height:50px;font-size:11px}
+ main{display:flex;flex-direction:column;padding:0}
+ .panel{border-right:0;border-bottom:1px solid var(--hair)}
+ section.panel{order:-1}
+ .panel.right{display:block}.right>div+div{margin-top:24px}
+ .pollrow{grid-template-columns:1fr 70px 16px}.pollrow .spark{grid-column:1/3}.pollrow button{grid-column:3}
+ .tabs button{font-size:15px;padding:6px 10px 4px}
+}
+
+/* 分類重整：可折疊群組、暫不可用、非常手段、待辦、左欄固定 */
+.grp{margin:10px 0;border-top:1.5px solid var(--rule)}
+.grp>summary{cursor:pointer;font-family:var(--kai);font-size:17px;padding:8px 2px;list-style:none;display:flex;justify-content:space-between;align-items:baseline}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"＋";color:var(--red);margin-right:6px}.grp[open]>summary::before{content:"－"}
+.grp>summary{justify-content:flex-start}.grp .cnt{margin-left:auto;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.grp>.card,.grp>table{margin-top:0}
+.blocked{margin-top:8px}.blocked>.small{color:var(--muted);margin-bottom:4px}
+.blocked button{opacity:.7}
+.extreme{border:1.5px solid var(--red);background:var(--redsoft);padding:8px 12px;margin:10px 0}
+.extreme>summary{cursor:pointer;color:var(--red);font-family:var(--kai);font-size:17px}
+.exrow{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin:8px 0}
+.exrow button{text-align:left;font-family:var(--kai);background:var(--sheet)}
+.todo p{margin:4px 0}
+.grid2.top{align-items:start}.grid2.top>.grp{margin-top:0}.grid2.top>.card{margin-top:0}
+.aphint{color:var(--red);font-family:var(--kai);font-size:14px;max-width:9em;line-height:1.2}
+.aphint:empty{display:none}
+.leftsum{display:none}
+aside.panel.left{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 96px);overflow:auto}
+@media(max-width:1180px){aside.panel.left{position:static;max-height:none}}
+@media(max-width:760px){
+ aside.panel.left{order:-2;padding:8px 14px}
+ .leftsum{display:block;cursor:pointer;font-size:14px;color:var(--ink);padding:4px 0}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .tabs button{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* v0.5 國情簡報與財政表 */
+.brief .head{font-family:var(--kai);font-size:15px;border-bottom:1px dashed var(--hair);padding-bottom:4px}
+.brief .tag{margin-right:6px}
+table.fisc{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+table.fisc td,table.fisc th{border-bottom:1px solid var(--hair);padding:3px 6px;text-align:left;font-weight:400}
+table.fisc th{font-family:var(--kai);border-top:1.5px solid var(--ink)}
+table.fisc td:nth-child(2),table.fisc th:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+table.fisc .up{color:var(--blue)}table.fisc .down{color:var(--red)}

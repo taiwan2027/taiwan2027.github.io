@@ -1,0 +1,165 @@
+import { forcesPeaceTick } from "./theater.js";
+import { revenueRows, ratingOf, localInterest, fiscalTick } from "./fiscal.js";
+import { reportResult } from "./election_report.js";
+import { country, addLog, applyEffects, applyUnitEffects, clamp, ok, fail, AP_PER_TURN, MONTHS_PER_TURN } from "./state.js";
+import { randInt } from "./rng.js";
+import { pickEvent, scheduleEvent, eventText, eventHeadline, passesCommonFilters, EVENT_MAP } from "./events.js";
+import { advancePolls } from "./polls.js";
+import { advancePolitics } from "./politics.js";
+import { checkStreakEndings, checkTimeLimit } from "./endings.js";
+import { advanceWorld, advanceStory } from "./world.js";
+import { mainlineTick } from "./mainline.js";
+import { billTick, coalitionTick, caucusTick } from "./parliament.js";
+import { intelTick } from "./intel.js";
+import { extremeTick } from "./extreme.js";
+import { wartimeTick, warApBonus } from "./wartime.js";
+import { statecraftTick } from "./statecraft.js";
+import { modPct } from "./spirits.js";
+
+const STAT_KEYS = ["gdp", "budget", "stability", "approval", "legitimacy", "trade", "readiness"];
+/** 數值回歸：每季把極端值往中間拉（每季套用 REGRESSION_PASSES 次）。高於 70 −1、高於 85 −2；低於 30 +1、低於 15 +2。 */
+export const REGRESSION = { high: 85, low: 15, soft: 70, softLow: 30 };
+export const regressionStep = (v) =>
+  v > REGRESSION.high ? -2 : v > REGRESSION.soft ? -1 : v < REGRESSION.low ? 2 : v < REGRESSION.softLow ? 1 : 0;
+/** 緊張度連續 LADDER_STREAK 回合（季）≥ LADDER_TENSION 時，排入升級階梯事件。 */
+export const LADDER_TENSION = 60, LADDER_STREAK = 1;
+export const REGRESSION_PASSES = 2;
+/** 高緊張的經濟拖累有下限：經濟韌性 ≤ TENSION_GDP_FLOOR 時不再往下拖（避免長期貼底）。 */
+export const TENSION_GDP_FLOOR = 30;
+/** 每季財政收支 = 月度公式 × FISCAL_MULT。 */
+export const FISCAL_MULT = 2;
+const LADDER_ENTRY = { china: "cn_ladder_decision" };
+const LADDER_DEFAULT = "ladder_admin_pressure";
+
+/** 公債利息：每季 = 債務 × INTEREST_RATE（四捨五入）。 */
+export const INTEREST_RATE = 0.05;
+/** 財政見底：季末財政能力 ≤ BROKE_BUDGET 時支持率與穩定下滑（拖欠補助、延後支出）。 */
+export const BROKE_BUDGET = 5;
+
+/** 每季財政收支：收入分稅收、非稅、外部、特別與政策經常收入（src/engine/fiscal.js），固定支出看戰備與社會穩定，另付公債與地方債利息。 */
+export function fiscalFlow(c) {
+  const income = Math.round(revenueRows(c).reduce((a, r) => a + r[2], 0) * (1 + modPct(c, "income") / 100)); // 精神、法律、閣員的收入修正
+  const capUpkeep = Math.round(Math.max(0, Object.entries(c.cap ?? {}).reduce((x, [k, v]) => x + v - (c.capBase?.[k] ?? v), 0)) * 0.5); // 新增裝備的維持費：高於起始等級的部分
+  const upkeep = Math.round((c.readiness * 0.03 + c.stability * 0.02) * FISCAL_MULT * (1 + modPct(c, "upkeep") / 100)) + capUpkeep;
+  const interest = Math.round((c.debt ?? 0) * (c.fisc ? ratingOf(c).rate : INTEREST_RATE)) + localInterest(c);
+  return { income, upkeep, interest, net: income - upkeep - interest };
+}
+
+export function holdElection(S, manual = false) {
+  const c = country(S);
+  const score = clamp(c.approval * 0.45 + c.stability * 0.2 + c.legitimacy * 0.2 + c.gdp * 0.15 + randInt(S, -9, 9));
+  const win = score >= 50;
+  if (win) applyEffects(S, { legitimacy: 3, approval: 2 });
+  else applyEffects(S, { legitimacy: -8, approval: -10, stability: -4 });
+  reportResult(S, { title: `${manual ? "提前" : "定期"}選舉結果`, lead: win ? "執政團隊取得支持" : "執政團隊失去多數支持", rows: [["模擬得分", `${score}／100（≥50 勝選）`]], gap: "",
+    impact: win ? "合法性與支持率上升。" : "合法性、支持率與穩定大幅下滑。", next: win ? ["推動選前承諾"] : ["重整團隊與政策"] });
+  addLog(S, `${manual ? "提前" : "定期"}選舉結果：${win ? "執政團隊取得支持" : "執政團隊失去多數支持"}（模擬得分 ${score}）。`);
+  const message = `選舉結果：${win ? "執政團隊取得支持" : "執政團隊面臨政治挫敗"}；結果由民意、治理表現與隨機選民變動共同決定。`;
+  S.lastEvent = message;
+  return { win, score, message };
+}
+
+/** 中國：每 4 回合（一年）一次黨內人事與路線檢討（取代通用選舉）。依合法性與穩定調整支持度。 */
+export function partyReview(S) {
+  const c = country(S);
+  const score = Math.round(c.legitimacy * 0.5 + c.stability * 0.5);
+  let text;
+  if (score >= 60) { applyEffects(S, { approval: 2, legitimacy: 1 }); text = "現行路線獲得確認，人事大致延續。"; }
+  else if (score >= 40) { applyEffects(S, { approval: -1 }); text = "路線小幅修正，部分職務調整。"; }
+  else { applyEffects(S, { approval: -4, stability: -2 }); text = "路線受到質疑，多個關鍵職務更換。"; }
+  addLog(S, `黨內人事與路線檢討：${text}（內部評估 ${score}）`);
+  reportResult(S, { title: "黨內人事與路線檢討", lead: text, rows: [["內部評估", `${score}／100`], ["合法性", c.legitimacy], ["社會穩定", c.stability]], gap: "",
+    impact: score >= 60 ? "路線確認，支持度上升。" : score >= 40 ? "小幅調整，支持度微降。" : "路線受質疑，支持度與穩定下滑。", next: score >= 60 ? ["延續現行路線"] : ["加強經濟與穩定", "考慮調整對台路線"] });
+  return { score, text };
+}
+
+/** 結束回合。回傳 { ok, event, gameOver? }；event 為本回合待玩家決策的事件，平靜的回合為 null。 */
+export function endTurn(S) {
+  if (S.gameOver) return fail("遊戲已結束。");
+  if (S.pendingEvent) return fail("請先處理本回合事件。");
+  S.results = []; // 上季的選舉結果簽呈已由畫面顯示過
+  const over = () => ok({ event: null, gameOver: S.gameOver });
+  if (checkTimeLimit(S)) return over();
+
+  S.turn++;
+  S.month += MONTHS_PER_TURN;
+  if (S.month > 12) { S.month -= 12; S.year++; }
+  S.ap = AP_PER_TURN;
+  const c = country(S);
+
+  // 財政收支
+  const f = fiscalFlow(c);
+  applyEffects(S, { budget: f.net });
+  const ft = fiscalTick(c, S.turn);
+  applyEffects(S, ft.fx);
+  ft.notes.forEach((n) => addLog(S, n));
+  if (c.budget <= BROKE_BUDGET) {
+    applyEffects(S, { approval: -2, stability: -1 });
+    addLog(S, "財政見底：部分補助與建設款項延後撥付，民怨上升。");
+  }
+  statecraftTick(S); // 政治資本、國家精神、法律與閣員的持續效果
+  // 延遲生效的政策（稅制改革、招商等）
+  for (const d of (S.delayed ??= []).filter((x) => x.due <= S.turn)) { applyEffects(S, d.effects); addLog(S, d.log); }
+  S.delayed = S.delayed.filter((x) => x.due > S.turn);
+
+  // 背景經濟與制度漂移
+  if (S.world < 45) applyEffects(S, { gdp: -2, approval: -1 });
+  else if (S.world > 70) applyEffects(S, { gdp: 2 });
+  if (S.tension > 70) applyEffects(S, { gdp: c.gdp > TENSION_GDP_FLOOR ? -3 : 0, stability: -2, approval: -1, world: -2 });
+  else if (S.tension < 30) applyEffects(S, { gdp: 2, stability: 1 });
+
+  // 數值回歸：極端值往中間拉
+  for (let i = 0; i < REGRESSION_PASSES; i++) {
+    for (const k of STAT_KEYS) c[k] = clamp(c[k] + regressionStep(c[k]));
+    for (const k of Object.keys(c.relations)) c.relations[k] = clamp(c.relations[k] + regressionStep(c.relations[k])); // 關係也要維護，不經營會淡化
+  }
+
+  // 單位持續效果（一季套用兩次月度的維持效果）
+  for (const u of c.units) for (let i = 0; i < 2; i++) {
+    applyUnitEffects(u, { readiness: -1 });
+    if (u.morale < 55) applyUnitEffects(u, { morale: 1 });
+  }
+  if (!["blockade", "war"].includes(S.phase)) applyEffects(S, forcesPeaceTick(S)); // 兵力調度：平時為部署與訓練（戰時由 wartimeTick 結算）
+
+  S.tension = clamp(S.tension + randInt(S, -3, 6) + Math.round((50 - (S.crossStrait?.attitude ?? 50)) / 20) + (S.tension < 15 ? 2 : 0)); // 略偏上升：平均 +1.5／季；對岸態度好時漂移較小（−2…+2）
+  S.world = clamp(S.world + randInt(S, -4, 3));
+  if (S.crossStrait) S.crossStrait.attitude += Math.sign(50 - S.crossStrait.attitude); // 對岸態度每季往中間回落 1（善意與敵意都會淡化）
+
+  // 民調：更新真實民意並做例行民調（每季三次月度漂移，之後的選舉與事件條件都依此）
+  for (let i = 0; i < MONTHS_PER_TURN; i++) advancePolls(S);
+  if (S.player === "taiwan") {
+    // 台灣依憲政體制運作：總統與立委選舉、不信任案、公投等見 politics.js；不使用通用的「每 12 回合選舉」
+    advancePolitics(S);
+    billTick(S); coalitionTick(S); caucusTick(S);
+  } else {
+    S.electionIn--;
+    if (S.electionIn <= 0) {
+      if (S.player === "china") partyReview(S); else holdElection(S, false);
+      S.electionIn = 4;
+    }
+  }
+  extremeTick(S);
+  if (S.gameOver || checkStreakEndings(S)) return over();
+  intelTick(S);
+  advanceWorld(S);
+  advanceStory(S);
+  mainlineTick(S); // 主線章節與內閣介入
+  if (wartimeTick(S) || S.gameOver) return over();
+  S.ap = AP_PER_TURN + warApBonus(S);
+
+  // 危機升級：緊張度連續偏高 → 排入升級階梯
+  S.streaks.highTension = S.tension >= LADDER_TENSION ? S.streaks.highTension + 1 : 0;
+  const ladder = LADDER_ENTRY[S.player] ?? LADDER_DEFAULT;
+  if (S.streaks.highTension === LADDER_STREAK && passesCommonFilters(S, EVENT_MAP[ladder])) scheduleEvent(S, ladder, 0); // 尊重冷卻：緊張度上下震盪時不會每季重排
+
+  const event = pickEvent(S);
+  if (event) {
+    S.pendingEvent = event.id;
+    S.lastEvent = eventHeadline(S, event); // 日誌在決策後才寫（含選擇與結果），這裡不重複記
+  } else {
+    S.pendingEvent = null;
+    S.lastEvent = "本季平靜。";
+    addLog(S, S.lastEvent);
+  }
+  return ok({ event });
+}

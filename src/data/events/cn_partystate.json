@@ -1,0 +1,716 @@
+[
+  {
+    "id": "cn_central_local_gap",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "中央政策與地方落實落差",
+    "text": "中央下達調控與穩增長目標，地方卻因財政壓力與考核指標，出現加碼、選擇性執行或消極應付，導致政策基層走樣。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "cn_two_sessions",
+            "within": 4
+          }
+        ],
+        "mult": 1.5
+      },
+      {
+        "if": [
+          {
+            "seen": "cn_central_economic_work",
+            "within": 4
+          }
+        ],
+        "mult": 1.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "加強督查問責，要求限期落實",
+        "effects": {
+          "legitimacy": 1,
+          "gdp": -1,
+          "approval": -1,
+          "stability": -1
+        },
+        "setFlags": [
+          "cn_inspection_drive"
+        ],
+        "trigger": [
+          {
+            "event": "cn_cadre_inaction",
+            "delay": 4,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "調整考核與財政轉移支付",
+        "effects": {
+          "budget": -5,
+          "gdp": 1,
+          "stability": 1
+        },
+        "setFlags": [
+          "cn_fiscal_realign"
+        ]
+      },
+      {
+        "label": "容許地方試點，總結經驗後推廣",
+        "effects": {
+          "gdp": 1,
+          "stability": 1,
+          "approval": -1
+        },
+        "random": [
+          {
+            "weight": 6,
+            "effects": {
+              "gdp": 1
+            },
+            "text": "試點成效顯著，經驗被推廣。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "stability": -2,
+              "legitimacy": -1
+            },
+            "text": "試點在部分地方走樣，引發不滿。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_cadre_inaction",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 0,
+    "title": "「多做多錯」：基層不作為",
+    "text": "督查壓力導致幹部寧可不做事，也不願承擔做錯風險。文件流轉中，關鍵決策卻因畏懼問責而停滯。",
+    "choices": [
+      {
+        "label": "建立容錯機制，區分失誤與違紀",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "維持高壓，持續問責",
+        "effects": {
+          "legitimacy": -1,
+          "gdp": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "重新設定指標，減少一票否決項目",
+        "effects": {
+          "gdp": 1,
+          "approval": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_anti_corruption_wave",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "黨紀與反腐：威信與效率",
+    "text": "紀檢巡視持續進行。反腐維繫威信與觀感，但易導致人事不穩、決策遲緩。如何從「個案查處」轉向「制度預防」是長期課題。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "cn_autumn_plenum",
+            "within": 3
+          }
+        ],
+        "mult": 1.6
+      },
+      {
+        "if": [
+          {
+            "seen": "cn_beidaihe",
+            "within": 3
+          }
+        ],
+        "mult": 1.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大巡視，整頓金融與資源",
+        "effects": {
+          "legitimacy": 3,
+          "approval": 2,
+          "gdp": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "強調制度化，轉為監督制度",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "降低聲量，維持常態運作",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "擴大軍隊與國企紀律審查",
+        "effects": {
+          "readiness": -2,
+          "legitimacy": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_propaganda_system",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "宣傳系統",
+    "text": "宣傳系統要同時管理三種敘事：對內的民族情緒動員、對經濟前景的信心，以及對外的國家形象。",
+    "choices": [
+      {
+        "label": "強化官方敘事，加強網路內容管理",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -2,
+          "approval": 1,
+          "trade": -1
+        }
+      },
+      {
+        "label": "適度放寬，容許更多專業討論與數據公開",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1,
+          "trade": 1
+        }
+      },
+      {
+        "label": "調整對外話語，減少刺激性措辭",
+        "effects": {
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "tension": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_pla_party_control",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "黨指揮槍",
+    "text": "軍隊始終在黨的領導下，政治工作、紀律審查與聯合作戰訓練都在爭取資源。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "強化政治工作與紀律審查",
+        "effects": {
+          "readiness": -1,
+          "legitimacy": 1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "以專業化與聯合訓練為優先",
+        "effects": {
+          "readiness": 3,
+          "budget": -4,
+          "tension": 1
+        }
+      },
+      {
+        "label": "擴大軍民融合與國防工業改革",
+        "effects": {
+          "readiness": 2,
+          "gdp": 1,
+          "budget": -3,
+          "trade": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_foreign_policy_coordination",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "對外決策：部門訊號不一",
+    "text": "外交、統戰、國安、軍方與商務部門對外立場各異。危機時各說各話，導致外界難以判斷真實訊號。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "由中央協調機制統一口徑，指定單一對外窗口",
+        "effects": {
+          "legitimacy": 1,
+          "tension": -2,
+          "relations.usa": 1,
+          "approval": -1,
+          "stability": 1
+        },
+        "setFlags": [
+          "cn_unified_messaging"
+        ]
+      },
+      {
+        "label": "容許各部門分工發聲，保留彈性",
+        "effects": {
+          "tension": 1,
+          "relations.usa": -1,
+          "relations.japan": -1,
+          "approval": 1
+        },
+        "trigger": [
+          {
+            "event": "cn_mixed_signals_incident",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "以強硬口徑為準，統一對外",
+        "effects": {
+          "tension": 3,
+          "approval": 2,
+          "relations.usa": -2,
+          "relations.japan": -2,
+          "trade": -1
+        }
+      },
+      {
+        "label": "動用既有協調機制，同步經貿與軍事訊號",
+        "effects": {
+          "tension": -3,
+          "trade": 1,
+          "legitimacy": 2
+        },
+        "requires": [
+          {
+            "flag": "cn_unified_messaging"
+          }
+        ],
+        "requiresText": "需要先建立中央層級的對外協調機制"
+      }
+    ]
+  },
+  {
+    "id": "cn_mixed_signals_incident",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 0,
+    "title": "訊號不一致被解讀為升級",
+    "text": "兩個部門在同一天發出調性不同的表態，對方把較強硬的一方當成真實意圖，並作出防備性回應。你需要決定如何收拾。",
+    "choices": [
+      {
+        "label": "發布聯合澄清，說明政策一致",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "低調處理，等待對方降溫",
+        "effects": {
+          "tension": -1,
+          "legitimacy": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "把誤解歸咎於對方的解讀",
+        "effects": {
+          "tension": 2,
+          "approval": 1,
+          "relations.usa": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_taiwan_affairs_turf",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "對台工作系統：分工與競爭",
+    "text": "對台工作涉及交流、宣傳、軍事等單位。年度基調定案後，各單位為爭奪經費與績效，其評估標準將決定具體執行走向。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "cn_taiwan_work_conference",
+            "within": 8
+          }
+        ],
+        "mult": 2
+      }
+    ],
+    "choices": [
+      {
+        "label": "以經濟民生融合為主，限制施壓措施",
+        "effects": {
+          "relations.taiwan": 2,
+          "tension": -2,
+          "budget": -2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "設定可量化指標推動各單位",
+        "effects": {
+          "tension": 1,
+          "approval": 1,
+          "relations.taiwan": -1,
+          "budget": -1
+        },
+        "setFlags": [
+          "cn_kpi_pressure"
+        ]
+      },
+      {
+        "label": "整合為單一平台，統一分工與評估",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -2,
+          "tension": -1
+        },
+        "setFlags": [
+          "cn_taiwan_unified"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_security_vs_economy",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "國安審查與外資信心",
+    "text": "國安部門主張擴大審查範圍與風險宣導，商務與金融部門擔心外資與外企的預期。每一次「安全」的加碼，都有一筆「信心」的帳要算。",
+    "choices": [
+      {
+        "label": "擴大國安審查範圍與反間諜宣導",
+        "effects": {
+          "trade": -2,
+          "stability": 1,
+          "relations.usa": -1,
+          "relations.japan": -1
+        }
+      },
+      {
+        "label": "明確劃定審查清單，提高可預期性",
+        "effects": {
+          "trade": 1,
+          "gdp": 1,
+          "legitimacy": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "維持現狀，個案處理",
+        "effects": {
+          "trade": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_cadre_evaluation",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "幹部考核指標：成長與風險",
+    "text": "地方官員升遷依賴考核指標。偏重成長易誘發債務與短視；偏重穩定會壓縮創新；偏重民意則可能被視為削弱黨的領導。",
+    "choices": [
+      {
+        "label": "把財政風險與債務納入考核",
+        "effects": {
+          "gdp": -1,
+          "budget": 2,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "強化維穩與社會穩定指標",
+        "effects": {
+          "stability": 2,
+          "approval": -1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "擴大民眾滿意度與第三方評估",
+        "effects": {
+          "approval": 2,
+          "legitimacy": 2,
+          "stability": -1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_private_sector_party",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "民營經濟與黨的關係",
+    "text": "民營企業貢獻就業與創新，但政策預期不穩。如何平衡黨建、監管與產業政策，以維持方向與信心？",
+    "conditions": [
+      {
+        "stat": "gdp",
+        "lt": 90
+      }
+    ],
+    "choices": [
+      {
+        "label": "出台保障民營經濟法規與申訴機制",
+        "effects": {
+          "gdp": 2,
+          "trade": 1,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "強化黨建與監管，強調規範發展",
+        "effects": {
+          "stability": 1,
+          "gdp": -2,
+          "trade": -1
+        }
+      },
+      {
+        "label": "以產業政策引導科技與能源重點",
+        "effects": {
+          "gdp": 1,
+          "budget": -3,
+          "readiness": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_crisis_decision_lag",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "危機決策：集體授權與速度",
+    "text": "層級多且需會簽的體系，在危機中是風險控制與遲緩的來源。下放權力至專責小組與前線，是速度與控制的取捨。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "授權專責小組與前線快速處置，事後報備",
+        "effects": {
+          "tension": 1,
+          "readiness": 1,
+          "stability": -1
+        },
+        "random": [
+          {
+            "weight": 6,
+            "effects": {
+              "tension": -1
+            },
+            "text": "反應迅速，事態被穩住。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "tension": 3,
+              "legitimacy": -2
+            },
+            "text": "前線誤判，事態被放大。"
+          }
+        ]
+      },
+      {
+        "label": "維持集體決策與層層審批",
+        "effects": {
+          "tension": -1,
+          "readiness": -1,
+          "legitimacy": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "啟動熱線與對話窗口，為決策爭取時間",
+        "effects": {
+          "tension": -3,
+          "relations.usa": 1,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_grassroots_governance_cost",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "基層治理與維穩成本",
+    "text": "基層治理負擔加重：維穩、疫後復甦、債務與服務壓力集中於幹部。應增加服務、擴大網格化管理，或引入社會力量參與？",
+    "choices": [
+      {
+        "label": "增加公共服務與基層編制",
+        "effects": {
+          "budget": -5,
+          "stability": 2,
+          "approval": 2
+        }
+      },
+      {
+        "label": "擴大網格化管理與數位監測",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -2,
+          "approval": -1,
+          "budget": -2
+        }
+      },
+      {
+        "label": "引入社會組織與社區自治參與",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 2,
+          "approval": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_cn_party_coordination",
+    "category": "party",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "研判北京黨政協調訊號",
+    "text": "對岸外交、統戰、軍事與經貿部門表態不一。你需判斷是各自為政或刻意分工。誤判代價極高。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "signal_party_congress",
+            "within": 4
+          }
+        ],
+        "mult": 1.5
+      },
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 55
+          }
+        ],
+        "mult": 1.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "建立多管道溝通，對口外交、軍事與經貿",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "以最強硬訊號為判斷基準",
+        "effects": {
+          "tension": 2,
+          "readiness": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "公開指出訊號不一，爭取國際理解",
+        "effects": {
+          "legitimacy": 1,
+          "tension": 1,
+          "relations.china": -1
+        }
+      }
+    ]
+  }
+]

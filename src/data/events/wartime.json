@@ -1,0 +1,341 @@
+[
+  {
+    "id": "war_crisis_onset",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "title": "局勢進入危機階段",
+    "text": "緊張程度攀升，軍事與外交對峙加劇。國際市場出現避險反應，各國呼籲克制。你的決策將決定局勢降溫或進一步升溫。",
+    "choices": [
+      {
+        "label": "主動釋出降溫訊號、恢復溝通",
+        "effects": {
+          "tension": -6,
+          "approval": -2,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "warPhase",
+            "to": "deescalate"
+          }
+        ]
+      },
+      {
+        "label": "提高戰備、對外說明立場",
+        "effects": {
+          "readiness": 4,
+          "tension": 3,
+          "budget": -3
+        }
+      },
+      {
+        "label": "請求盟友與國際社會表態",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "tension": 2,
+          "trade": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_blockade_begins",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "title": "封鎖性管控措施",
+    "text": "局勢升級為封鎖對峙：海空運輸受到管控，航運保險費率飆升，能源與物資進口受到衝擊。國際社會緊急協商，各方都在評估下一步。",
+    "choices": [
+      {
+        "label": "透過第三方斡旋，尋求解除安排",
+        "effects": {
+          "tension": -8,
+          "legitimacy": -1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "啟動護航與物資韌性措施",
+        "effects": {
+          "readiness": 3,
+          "budget": -4,
+          "tension": 2
+        }
+      },
+      {
+        "label": "訴諸國際，要求多邊介入",
+        "effects": {
+          "world": -3,
+          "relations.usa": 3,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_blockade_talks",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "title": "封鎖解除談判窗口",
+    "text": "第三方提議初步安排：雙方各退一步，恢復部分航運與溝通。接受讓步可緩解壓力，拒絕則對峙持續，補給與經濟壓力將持續累積。",
+    "choices": [
+      {
+        "label": "接受安排，逐步解除封鎖",
+        "effects": {
+          "tension": -10,
+          "approval": -3,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "warPhase",
+            "to": "crisis"
+          }
+        ]
+      },
+      {
+        "label": "提出附條件的對案",
+        "effects": {
+          "tension": -3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "拒絕，維持對峙",
+        "effects": {
+          "tension": 3,
+          "approval": 2,
+          "trade": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_outbreak",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "title": "武裝衝突爆發",
+    "text": "局勢演變為武裝衝突，國際震驚且金融市場劇烈波動。各國緊急撤僑並召開會議。未來航道、補給、國際支持與民心士氣將決定走向。",
+    "choices": [
+      {
+        "label": "立即呼籲停火、接受國際斡旋",
+        "effects": {
+          "tension": -5,
+          "approval": -3,
+          "world": 2
+        }
+      },
+      {
+        "label": "全力防衛、穩定民心",
+        "effects": {
+          "stability": 3,
+          "readiness": 3,
+          "budget": -4
+        }
+      },
+      {
+        "label": "爭取國際制裁與支持",
+        "effects": {
+          "relations.usa": 3,
+          "relations.japan": 2,
+          "trade": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_ceasefire_talks",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "title": "停火談判",
+    "text": "國際調停者提出停火框架：雙方停止敵對行動、交換人道安排，後續再談政治問題。",
+    "choices": [
+      {
+        "label": "接受停火框架",
+        "effects": {
+          "tension": -15,
+          "approval": -4,
+          "legitimacy": -2
+        },
+        "acts": [
+          {
+            "type": "warPhase",
+            "to": "ceasefire"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_aftermath",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "要求附加條件再談",
+        "effects": {
+          "tension": -2,
+          "stability": -2
+        }
+      },
+      {
+        "label": "拒絕停火",
+        "effects": {
+          "tension": 2,
+          "approval": 1,
+          "world": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_sanctions",
+    "category": "diplomacy",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "china"
+    ],
+    "title": "國際宣布制裁",
+    "text": "多國宣布對我方實施經濟與科技制裁，凍結部分金融往來並限制關鍵零組件出口。國內市場承壓，外資撤離的消息不斷。",
+    "choices": [
+      {
+        "label": "對話降溫、尋求制裁鬆綁",
+        "effects": {
+          "tension": -5,
+          "legitimacy": -2,
+          "trade": 1
+        }
+      },
+      {
+        "label": "反制裁並擴大內需",
+        "effects": {
+          "budget": -4,
+          "trade": -3,
+          "stability": 1
+        }
+      },
+      {
+        "label": "轉向第三方市場",
+        "effects": {
+          "trade": 2,
+          "gdp": -2,
+          "relations.usa": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "war_martial_shadow",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "戒嚴的歷史陰影",
+    "text": "戒嚴已持續半年。社會開始出現對過去戒嚴時期的集體記憶與不安，人權團體、學界與部分立委要求說明戒嚴的必要性與退場時程。",
+    "choices": [
+      {
+        "label": "公布退場時程，限縮戒嚴範圍",
+        "effects": {
+          "legitimacy": 3,
+          "stability": -2,
+          "readiness": -1
+        }
+      },
+      {
+        "label": "強調戰時必要，維持現狀",
+        "effects": {
+          "legitimacy": -3,
+          "approval": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "解除戒嚴，改以法律授權處理",
+        "effects": {
+          "legitimacy": 4,
+          "stability": -3,
+          "readiness": -2
+        },
+        "acts": [
+          {
+            "type": "warPhase",
+            "to": "lift_martial"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_election_decision",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "戰時選舉如何舉行",
+    "text": "全國性選舉即將到來，但局勢仍處於封鎖或衝突。憲法沒有明文規定戰時延後選舉的程序。",
+    "choices": [
+      {
+        "label": "照常舉行，展現民主韌性",
+        "effects": {
+          "legitimacy": 3,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "warElection",
+            "option": "as_scheduled"
+          }
+        ]
+      },
+      {
+        "label": "受影響地區延期投票",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -2
+        },
+        "acts": [
+          {
+            "type": "warElection",
+            "option": "partial"
+          }
+        ]
+      },
+      {
+        "label": "推動修憲或聲請釋憲延任",
+        "effects": {
+          "legitimacy": -2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "warElection",
+            "option": "extend"
+          }
+        ]
+      },
+      {
+        "label": "以戒嚴凍結選舉",
+        "effects": {
+          "legitimacy": -10,
+          "stability": -4,
+          "relations.usa": -8
+        },
+        "acts": [
+          {
+            "type": "warElection",
+            "option": "freeze"
+          }
+        ]
+      }
+    ]
+  }
+]

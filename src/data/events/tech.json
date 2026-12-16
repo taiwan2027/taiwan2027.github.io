@@ -1,0 +1,1054 @@
+[
+  {
+    "id": "tw_chip_supply_leverage",
+    "category": "tech",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 14,
+    "title": "晶片產業：戰略價值與風險",
+    "text": "先進製程產能高度集中於島內，雖是議價籌碼卻也是單點風險。客戶與盟友在依賴你的同時，要求分散布局。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大海外設廠、分散風險",
+        "effects": {
+          "trade": 2,
+          "relations.usa": 2,
+          "relations.japan": 1,
+          "gdp": -1,
+          "budget": -3
+        }
+      },
+      {
+        "label": "堅持關鍵製程與研發留國內",
+        "effects": {
+          "gdp": 2,
+          "stability": 1,
+          "relations.usa": -1
+        }
+      },
+      {
+        "label": "與盟友建立技術安全與供應保障",
+        "effects": {
+          "relations.usa": 3,
+          "relations.japan": 2,
+          "budget": -3,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_tech_talent_security",
+    "category": "tech",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "人才外流與關鍵技術外洩",
+    "text": "高階人才被高薪挖角，關鍵製程資訊也屢傳外洩案件。業界要求政府在保護技術與維持開放之間給出明確界線。",
+    "choices": [
+      {
+        "label": "強化技術保護與出境審查",
+        "effects": {
+          "legitimacy": 1,
+          "gdp": -1,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "提高薪資與留才誘因",
+        "effects": {
+          "budget": -4,
+          "gdp": 2,
+          "approval": 1
+        },
+        "setFlags": [
+          "rd_talent"
+        ]
+      },
+      {
+        "label": "擴大國際合作研發、換取互惠保護",
+        "effects": {
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "trade": 1,
+          "budget": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_export_controls_decision",
+    "category": "tech",
+    "countries": [
+      "usa"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "出口管制範圍的抉擇",
+    "text": "針對先進晶片與製造設備的管制是否要再擴大？業界警告會失去市場與研發資金，安全部門則擔心技術流向軍事用途。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大先進晶片與設備管制",
+        "effects": {
+          "tension": 2,
+          "trade": -3,
+          "relations.china": -2,
+          "readiness": 1
+        },
+        "trigger": [
+          {
+            "event": "techwar_countermeasures",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "精準管制，並與盟友協調一致",
+        "effects": {
+          "relations.japan": 2,
+          "trade": -1,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "放寬部分管制，換取談判空間",
+        "effects": {
+          "trade": 2,
+          "tension": -2,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_ai_regulation_debate",
+    "category": "tech",
+    "countries": [
+      "usa"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "前沿 AI 的監管辯論",
+    "text": "最先進的 AI 模型能力快速提升，國會與業界在安全評估、責任歸屬與創新速度之間拉扯。",
+    "choices": [
+      {
+        "label": "立法要求安全評估與事故通報",
+        "effects": {
+          "legitimacy": 2,
+          "gdp": -1,
+          "budget": -2
+        }
+      },
+      {
+        "label": "以產業自願承諾與標準為主",
+        "effects": {
+          "gdp": 1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "以國家安全為由限制特定模型的出口",
+        "effects": {
+          "trade": -2,
+          "tension": 1,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_chip_self_reliance",
+    "category": "tech",
+    "countries": [
+      "china"
+    ],
+    "weight": 8,
+    "cooldown": 14,
+    "title": "晶片與關鍵設備自立",
+    "text": "外部管制讓先進製程與設備的取得更困難。如何配置資源、讓國內供應鏈補上缺口，成為產業政策的核心。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "大規模國家級基金集中投入",
+        "effects": {
+          "budget": -6,
+          "gdp": 2,
+          "trade": -1
+        }
+      },
+      {
+        "label": "引導民間市場化投資與競爭",
+        "effects": {
+          "budget": -2,
+          "gdp": 1
+        }
+      },
+      {
+        "label": "尋求第三方供應與技術合作",
+        "effects": {
+          "trade": 2,
+          "relations.japan": 1,
+          "budget": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_rare_earth_leverage",
+    "category": "tech",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "關鍵礦產出口管理",
+    "text": "你在稀土、鎵、鍺等關鍵礦產具備供應優勢。出口許可可作為管理工具或談判槓桿，但過度使用可能加速各國去風險化。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "收緊出口許可，作為談判槓桿",
+        "effects": {
+          "tension": 2,
+          "trade": -2,
+          "relations.usa": -2,
+          "relations.japan": -2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "維持穩定供應，強調可靠供應者形象",
+        "effects": {
+          "legitimacy": 2,
+          "trade": 1
+        }
+      },
+      {
+        "label": "以許可制度做精準、低調的管理",
+        "effects": {
+          "budget": -1,
+          "legitimacy": -1,
+          "trade": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_ai_governance_rules",
+    "category": "tech",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "生成式AI管理規範",
+    "text": "生成式 AI 的應用快速擴散，主管機關要在內容管理、安全備案與產業扶持之間取捨。",
+    "choices": [
+      {
+        "label": "強化內容審查與備案制度",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1,
+          "gdp": -1
+        }
+      },
+      {
+        "label": "偏重產業扶持、採較寬鬆的管理",
+        "effects": {
+          "gdp": 2,
+          "stability": -1
+        }
+      },
+      {
+        "label": "推動國際合作倡議與標準對接",
+        "effects": {
+          "legitimacy": 2,
+          "relations.usa": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_techwar_decision",
+    "category": "tech",
+    "countries": [
+      "china"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "科技戰：反制工具選擇",
+    "text": "對方管制持續加碼。可選工具包含關鍵礦產出口管理、外國企業審查與採購限制，或加碼自主研發。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "運用關鍵礦產出口管理",
+        "effects": {
+          "tension": 2,
+          "trade": -2,
+          "approval": 2
+        },
+        "trigger": [
+          {
+            "event": "cn_techwar_blowback",
+            "delay": 4,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "對外國企業加強審查與採購限制",
+        "effects": {
+          "tension": 2,
+          "trade": -2,
+          "approval": 1
+        },
+        "trigger": [
+          {
+            "event": "cn_techwar_blowback",
+            "delay": 4,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "加碼自主研發與補貼",
+        "effects": {
+          "budget": -5,
+          "gdp": 2,
+          "trade": -1
+        }
+      },
+      {
+        "label": "透過談判換取管制鬆綁",
+        "effects": {
+          "tension": -3,
+          "trade": 2,
+          "approval": -1,
+          "relations.usa": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_techwar_blowback",
+    "category": "tech",
+    "weight": 0,
+    "title": "反制的外溢效應",
+    "text": "反制措施讓第三方企業加速分散供應來源與市場，短期的槓桿正在轉為長期的替代。",
+    "choices": [
+      {
+        "label": "調整措施，強調穩定可預期",
+        "effects": {
+          "trade": 2,
+          "tension": -2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "加碼補貼國內替代廠商",
+        "effects": {
+          "budget": -4,
+          "gdp": 1
+        }
+      },
+      {
+        "label": "維持原案，承受外溢成本",
+        "effects": {
+          "trade": -3,
+          "approval": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_semiconductor_revival",
+    "category": "tech",
+    "countries": [
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "半導體產業復興與補助",
+    "text": "政府考慮以補助與稅制重建國內先進半導體與材料設備的競爭力，並爭取與盟友共同投資。",
+    "choices": [
+      {
+        "label": "大規模補助、提供穩定的產業環境",
+        "effects": {
+          "budget": -6,
+          "gdp": 3,
+          "trade": 1,
+          "relations.usa": 1
+        }
+      },
+      {
+        "label": "與盟友共同研發與投資",
+        "effects": {
+          "budget": -3,
+          "trade": 2,
+          "relations.usa": 2
+        }
+      },
+      {
+        "label": "維持市場導向、局部補助",
+        "effects": {
+          "budget": -1,
+          "gdp": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "g7_ai_process",
+    "category": "tech",
+    "countries": [
+      "japan",
+      "usa"
+    ],
+    "schedule": {
+      "month": 6
+    },
+    "cooldown": 11,
+    "title": "G7峰會：AI國際規範",
+    "text": "民主國家峰會將AI安全、互通性與行為準則列為重點，旨在建立共同語言，而非一次解決所有分歧。",
+    "choices": [
+      {
+        "label": "推動國際行為準則與規則互通",
+        "effects": {
+          "legitimacy": 3,
+          "trade": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "偏重安全與軍民兩用管控",
+        "effects": {
+          "tension": 1,
+          "legitimacy": 1,
+          "relations.usa": 1
+        }
+      },
+      {
+        "label": "避免過度規範以免抑制創新",
+        "effects": {
+          "gdp": 1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "techwar_new_controls",
+    "category": "tech",
+    "countries": [
+      "taiwan",
+      "japan"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "科技管制協調要求",
+    "text": "夥伴要求配合更嚴格的技術與設備出口管制。配合將損及部分出口，不配合則可能影響夥伴信任。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面配合並擴大管制",
+        "effects": {
+          "relations.usa": 2,
+          "trade": -3,
+          "tension": 1
+        },
+        "trigger": [
+          {
+            "event": "techwar_countermeasures",
+            "delay": 3,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "有限度配合，保留彈性",
+        "effects": {
+          "trade": -1,
+          "relations.usa": 1
+        },
+        "trigger": [
+          {
+            "event": "techwar_countermeasures",
+            "delay": 3,
+            "chance": 0.3
+          }
+        ]
+      },
+      {
+        "label": "公開反對，避免選邊",
+        "effects": {
+          "trade": 1,
+          "relations.usa": -2,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "techwar_countermeasures",
+    "category": "tech",
+    "weight": 0,
+    "title": "對方的反制：原料與准入",
+    "text": "反制措施生效：關鍵原料供應不穩，部分產品市場准入收緊。產業界正等待你的對策。",
+    "choices": [
+      {
+        "label": "動用戰略儲備與替代來源",
+        "effects": {
+          "budget": -4,
+          "trade": 1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "啟動關鍵供應鏈備援",
+        "effects": {
+          "budget": -2,
+          "trade": 2,
+          "stability": 2
+        },
+        "requires": [
+          {
+            "flag": "chip_resilience"
+          }
+        ],
+        "requiresText": "需要先完成半導體與關鍵供應鏈韌性計畫"
+      },
+      {
+        "label": "與夥伴協調共同因應",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "tension": 2
+        }
+      },
+      {
+        "label": "談判換取緩和",
+        "effects": {
+          "trade": 2,
+          "tension": -2,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "techwar_truce_offramp",
+            "delay": 3,
+            "chance": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "techwar_truce_offramp",
+    "category": "tech",
+    "weight": 0,
+    "title": "科技領域的暫時休戰",
+    "text": "雙方都發現全面脫鉤的成本高於預期，出現一個有限度、可檢驗的休戰方案：暫停新增管制，換取供應穩定。",
+    "choices": [
+      {
+        "label": "接受有限度休戰",
+        "effects": {
+          "tension": -4,
+          "trade": 3,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "要求更多保證與核查機制",
+        "effects": {
+          "tension": -1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "拒絕，維持現行管制",
+        "effects": {
+          "tension": 2,
+          "approval": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "ai_chip_smuggling",
+    "category": "tech",
+    "weight": 7,
+    "cooldown": 12,
+    "title": "高階晶片的轉運與規避管制",
+    "text": "調查顯示有高階 AI 晶片經由第三地轉運規避管制，各方對於誰該負責、如何稽查意見不一。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      },
+      {
+        "stat": "trade",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "加強稽查與跨境執法合作",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 2,
+          "trade": -1
+        }
+      },
+      {
+        "label": "追究企業責任與盡職調查義務",
+        "effects": {
+          "legitimacy": 2,
+          "gdp": -1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "低調處理，避免激化貿易摩擦",
+        "effects": {
+          "tension": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "ai_military_governance",
+    "category": "tech",
+    "countries": [
+      "usa",
+      "china",
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "軍事 AI 行為規範談判",
+    "text": "各國正研議 AI 輔助決策的軍事規範。共識在於核武決策須由人類掌握，但如何將原則轉化為可核查的承諾仍是難題。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "簽署負責任聲明，重申核武由人掌握",
+        "effects": {
+          "legitimacy": 2,
+          "tension": -2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "主導制定國際標準與測試方法",
+        "effects": {
+          "legitimacy": 3,
+          "tension": -1,
+          "budget": -2
+        },
+        "requires": [
+          {
+            "flag": "ai_standards"
+          }
+        ],
+        "requiresText": "需要先完成 AI 安全與標準計畫"
+      },
+      {
+        "label": "提出自訂版本並拉攏夥伴",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": 1,
+          "relations.japan": 1
+        }
+      },
+      {
+        "label": "保留彈性，拒絕具拘束力限制",
+        "effects": {
+          "readiness": 1,
+          "tension": 1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "un_ai_governance_dialogue",
+    "category": "tech",
+    "countries": [
+      "usa",
+      "china",
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "聯合國AI治理對話",
+    "text": "聯合國框架下的 AI 治理對話與科學評估機制，讓各國在能力差距很大的情況下討論共同規則：開發中國家要求公平參與。",
+    "choices": [
+      {
+        "label": "積極參與並提供技術與能力建構支持",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "trade": 1
+        }
+      },
+      {
+        "label": "強調各國主權與發展權利",
+        "effects": {
+          "legitimacy": 1,
+          "approval": 1
+        }
+      },
+      {
+        "label": "保持觀望，優先處理雙邊與小多邊機制",
+        "effects": {
+          "legitimacy": -1,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "ai_deepfake_crisis",
+    "category": "tech",
+    "weight": 8,
+    "cooldown": 10,
+    "title": "深偽影音與危機資訊操弄",
+    "text": "AI 合成官員影片在危機期間迅速傳播，真偽難辨。查核尚未完成，市場與輿論已先受影響。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "content_provenance"
+          }
+        ],
+        "mult": 0.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "推動內容來源驗證與浮水印標準",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "stability": 1
+        },
+        "setFlags": [
+          "content_provenance"
+        ]
+      },
+      {
+        "label": "立法處罰惡意的深偽散布",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "approval": 1
+        }
+      },
+      {
+        "label": "公開澄清並與平台合作下架",
+        "effects": {
+          "stability": 2,
+          "budget": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ai_labor_disruption",
+    "category": "tech",
+    "weight": 7,
+    "cooldown": 14,
+    "title": "AI 自動化對就業的衝擊",
+    "text": "AI 工具大量進入客服、行政與軟體開發，部分職位快速萎縮。工會要求保障，企業要求彈性。",
+    "choices": [
+      {
+        "label": "擴大再培訓與轉職補助",
+        "effects": {
+          "budget": -5,
+          "stability": 3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "讓市場自行調整、鼓勵採用",
+        "effects": {
+          "gdp": 2,
+          "stability": -3
+        }
+      },
+      {
+        "label": "調整稅制並強化社會安全網",
+        "effects": {
+          "budget": -4,
+          "stability": 2,
+          "approval": 1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "運用既有的研發與人才培育體系轉型",
+        "effects": {
+          "gdp": 3,
+          "stability": 2,
+          "budget": -2
+        },
+        "requires": [
+          {
+            "flag": "rd_talent"
+          }
+        ],
+        "requiresText": "需要先累積人才與研發基礎（留才計畫或科技長期計畫）"
+      }
+    ]
+  },
+  {
+    "id": "ai_compute_race",
+    "category": "tech",
+    "weight": 6,
+    "cooldown": 14,
+    "title": "算力與資料中心的投資競賽",
+    "text": "先進 AI 需要大量算力與電力。各國競相投資資料中心與電網，也把能源安全與產業政策綁在一起。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "大規模投資國家級算力基礎設施",
+        "effects": {
+          "budget": -6,
+          "gdp": 3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "與民間共同建置、分攤成本",
+        "effects": {
+          "budget": -3,
+          "gdp": 2
+        }
+      },
+      {
+        "label": "聚焦應用落地，不追逐最大模型",
+        "effects": {
+          "budget": -1,
+          "gdp": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tech_governance_plan",
+    "category": "focus",
+    "weight": 6,
+    "once": true,
+    "title": "科技與AI治理計畫",
+    "text": "跨部會提出多年期的科技治理計畫。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "gte": 30
+      },
+      {
+        "stat": "legitimacy",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "主軸：半導體與關鍵供應鏈韌性",
+        "effects": {
+          "budget": -5,
+          "readiness": 2,
+          "opinion.chinaDeter": 1
+        },
+        "setFlags": [
+          "focus_chip"
+        ],
+        "trigger": [
+          {
+            "event": "focus_chip_milestone",
+            "delay": 6
+          }
+        ]
+      },
+      {
+        "label": "主軸：AI 安全評測與國際標準",
+        "effects": {
+          "budget": -5,
+          "relations.usa": 1,
+          "opinion.usaTrust": 1
+        },
+        "setFlags": [
+          "focus_ai_safety"
+        ],
+        "trigger": [
+          {
+            "event": "focus_ai_safety_milestone",
+            "delay": 6
+          }
+        ]
+      },
+      {
+        "label": "主軸：人才培育與基礎研發",
+        "effects": {
+          "budget": -5,
+          "trade": 1,
+          "opinion.chinaEngage": 1
+        },
+        "setFlags": [
+          "focus_talent"
+        ],
+        "trigger": [
+          {
+            "event": "focus_talent_milestone",
+            "delay": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_chip_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "關鍵供應鏈韌性計畫",
+    "text": "關鍵材料的儲備、備援供應商與跨國協調機制已就位，在演練中通過了中斷情境的測試。",
+    "choices": [
+      {
+        "label": "擴大到更多關鍵材料與設備",
+        "effects": {
+          "budget": -4,
+          "trade": 3,
+          "stability": 2
+        },
+        "setFlags": [
+          "chip_resilience"
+        ]
+      },
+      {
+        "label": "轉為常態預算、定期演練",
+        "effects": {
+          "trade": 2,
+          "stability": 1
+        },
+        "setFlags": [
+          "chip_resilience"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_ai_safety_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "AI安全標準：首階段完成",
+    "text": "測試方法、評測機構與國際標準小組已成形，並開始被夥伴採用為參考。",
+    "choices": [
+      {
+        "label": "擴大國際合作與互認",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 3,
+          "relations.usa": 1,
+          "relations.japan": 1
+        },
+        "setFlags": [
+          "ai_standards"
+        ]
+      },
+      {
+        "label": "先鞏固國內評測量能",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "ai_standards"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_talent_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "人才與基礎研發計畫",
+    "text": "獎學金、研究據點與產學合作陸續運作，人才流失的趨勢開始趨緩。",
+    "choices": [
+      {
+        "label": "擴大研究據點與國際招募",
+        "effects": {
+          "budget": -4,
+          "gdp": 3,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "rd_talent"
+        ]
+      },
+      {
+        "label": "聚焦少數重點領域深耕",
+        "effects": {
+          "gdp": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "rd_talent"
+        ]
+      }
+    ]
+  }
+]

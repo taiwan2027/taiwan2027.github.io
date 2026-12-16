@@ -1,0 +1,314 @@
+[
+  {
+    "id": "tw_poll_support_slump",
+    "category": "polling",
+    "weight": 12,
+    "cooldown": 10,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "民調顯示政府支持率下滑",
+    "text": "最新民調顯示支持率偏低。雖有抽樣誤差，但趨勢已引起內部討論。你可以委託更大樣本調查，或直接調整施政。",
+    "conditions": [
+      {
+        "poll": "govApproval",
+        "lt": 42
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開檢討施政，強化政策溝通",
+        "effects": {
+          "approval": 2,
+          "budget": -2,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "強調民調抽樣誤差，維持既定方向",
+        "effects": {
+          "approval": -1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "回應民生訴求，推出補強措施",
+        "effects": {
+          "approval": 3,
+          "budget": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_poll_high_support",
+    "category": "polling",
+    "weight": 8,
+    "cooldown": 12,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "民調顯示政府支持度升高",
+    "text": "多項民調顯示政府支持度相對較高。這提供了推動政策的空間，也可能讓人傾向冒進——民調只是一個月的快照，而且附帶誤差。",
+    "conditions": [
+      {
+        "poll": "govApproval",
+        "gte": 62
+      }
+    ],
+    "choices": [
+      {
+        "label": "把握空間推動較具爭議的改革",
+        "effects": {
+          "approval": -2,
+          "legitimacy": 1,
+          "gdp": 1
+        }
+      },
+      {
+        "label": "維持穩健路線，擴大跨黨派協商",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 1
+        }
+      },
+      {
+        "label": "不做特別調整",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_poll_dispute",
+    "category": "polling",
+    "weight": 7,
+    "cooldown": 14,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "兩份民調數據落差顯著",
+    "text": "兩家機構民調數字差異明顯，主因在於問卷措辭、訪問方式、加權與樣本數不同，誤差範圍亦有差異，媒體常各取所需。",
+    "choices": [
+      {
+        "label": "呼籲附上抽樣方法與誤差",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "引用有利政府的民調質疑",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -2
+        }
+      },
+      {
+        "label": "不評論民調，專注施政",
+        "effects": {
+          "approval": 1,
+          "stability": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_status_debate",
+    "category": "polling",
+    "weight": 8,
+    "cooldown": 12,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "兩岸關係與國家定位辯論",
+    "text": "民調顯示社會對「維持現狀」與「更進一步」看法分歧。公民團體要求制度化討論，政府需決定如何啟動此公共辯論。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "poll": "statusQuo",
+            "lt": 60
+          },
+          {
+            "poll": "independence",
+            "gte": 28
+          },
+          {
+            "poll": "unification",
+            "gte": 16
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "設立公民審議機制，邀請各立場參與",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "重申現行政策與憲政體制，不變框架",
+        "effects": {
+          "stability": 2,
+          "approval": -1
+        },
+        "random": [
+          {
+            "weight": 6,
+            "effects": {
+              "tension": -1
+            },
+            "text": "各方反應平穩。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "approval": -1
+            },
+            "text": "部分團體批評政府迴避討論。"
+          }
+        ]
+      },
+      {
+        "label": "交由立法院各黨團自行處理",
+        "effects": {
+          "stability": -1,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_poll_defense_support",
+    "category": "polling",
+    "weight": 7,
+    "cooldown": 12,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "民調：國防投入支持度較高",
+    "text": "民調顯示支持提高國防投入比例較高，但民眾亦關心預算排擠與徵兵、役期配套。支持度隨局勢起伏。",
+    "conditions": [
+      {
+        "poll": "defenseSpending",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "提出分年編列的國防整備計畫",
+        "effects": {
+          "budget": -5,
+          "readiness": 4,
+          "approval": 1,
+          "opinion.defenseSpending": -1
+        }
+      },
+      {
+        "label": "先舉辦公聽會，說明成本與配套",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "維持現行編列水準",
+        "effects": {
+          "approval": -1,
+          "stability": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_poll_engage_pressure",
+    "category": "polling",
+    "weight": 7,
+    "cooldown": 12,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "民調：期待擴大交流",
+    "text": "民調顯示支持擴大兩岸交流與對話的比例升高。這與對防衛的支持並不衝突——很多受訪者兩者都支持。如何落實，各方看法不一。",
+    "conditions": [
+      {
+        "poll": "chinaEngage",
+        "gte": 56
+      }
+    ],
+    "choices": [
+      {
+        "label": "在既有程序與民意監督下增加交流管道",
+        "effects": {
+          "tension": -2,
+          "relations.china": 3,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "強調交流必須對等、透明，並維持防衛整備",
+        "effects": {
+          "stability": 1,
+          "readiness": 1
+        }
+      },
+      {
+        "label": "暫不調整",
+        "effects": {
+          "approval": -1,
+          "relations.china": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_poll_usa_doubt",
+    "category": "polling",
+    "weight": 6,
+    "cooldown": 14,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "民調：對美可靠度疑慮升高",
+    "text": "民調顯示對美承諾信任下降，疑慮源於對美國內政與全球議題排序的不同解讀。",
+    "conditions": [
+      {
+        "poll": "usaTrust",
+        "lt": 63
+      }
+    ],
+    "choices": [
+      {
+        "label": "加強與美溝通並公開合作內容",
+        "effects": {
+          "relations.usa": 3,
+          "opinion.usaTrust": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "擴大與日等夥伴合作，降低單一依賴",
+        "effects": {
+          "relations.japan": 3,
+          "trade": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "強調自我防衛能力是根本",
+        "effects": {
+          "readiness": 2,
+          "opinion.defenseSpending": 1
+        }
+      }
+    ]
+  }
+]

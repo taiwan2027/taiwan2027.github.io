@@ -1,0 +1,429 @@
+[
+  {
+    "id": "trade_slowdown",
+    "category": "economy",
+    "weight": 10,
+    "cooldown": 10,
+    "title": "主要貿易夥伴需求放緩",
+    "text": "外部市場需求轉弱，出口產業面臨壓力。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "stat": "world",
+            "lt": 50
+          }
+        ],
+        "mult": 2
+      }
+    ],
+    "choices": [
+      {
+        "label": "提供產業紓困",
+        "effects": {
+          "budget": -5,
+          "gdp": 2,
+          "approval": 2
+        }
+      },
+      {
+        "label": "加速市場多元化",
+        "effects": {
+          "budget": -3,
+          "trade": 5
+        }
+      },
+      {
+        "label": "維持財政紀律",
+        "effects": {
+          "approval": -2,
+          "budget": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "energy_volatility",
+    "category": "economy",
+    "weight": 10,
+    "cooldown": 10,
+    "title": "能源市場價格波動",
+    "text": "國際能源價格出現波動，民生與產業成本可能受到影響。",
+    "choices": [
+      {
+        "label": "短期穩定民生價格",
+        "effects": {
+          "budget": -5,
+          "stability": 4,
+          "approval": 2
+        }
+      },
+      {
+        "label": "加速能源轉型投資",
+        "effects": {
+          "budget": -6,
+          "gdp": 3,
+          "trade": 2
+        }
+      },
+      {
+        "label": "由市場機制調整",
+        "effects": {
+          "stability": -3,
+          "budget": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "supply_chain_disruption",
+    "category": "economy",
+    "weight": 9,
+    "cooldown": 12,
+    "title": "關鍵物資供應鏈中斷",
+    "text": "上游供應出現缺口，關鍵零組件與原物料交期拉長，製造業開始減產。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "trade",
+            "lt": 60
+          },
+          {
+            "stat": "world",
+            "lt": 50
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "strategic_reserve"
+          }
+        ],
+        "mult": 0.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "建立戰略儲備與備援供應",
+        "effects": {
+          "budget": -6,
+          "trade": 4,
+          "stability": 2
+        },
+        "setFlags": [
+          "strategic_reserve"
+        ]
+      },
+      {
+        "label": "緊急改採替代供應商",
+        "effects": {
+          "budget": -3,
+          "trade": 3,
+          "approval": -1
+        }
+      },
+      {
+        "label": "由市場自行調整",
+        "effects": {
+          "gdp": -2,
+          "stability": -3,
+          "budget": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inflation_pressure",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "物價壓力升高",
+    "text": "民生物價持續上漲，民眾對生活成本的不滿在輿論中擴散。",
+    "conditions": [
+      {
+        "stat": "world",
+        "gt": 55
+      },
+      {
+        "stat": "stability",
+        "lt": 70
+      }
+    ],
+    "choices": [
+      {
+        "label": "實施暫時性價格穩定措施",
+        "effects": {
+          "budget": -5,
+          "stability": 3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "維持緊縮並加強溝通",
+        "effects": {
+          "budget": 3,
+          "approval": -3,
+          "gdp": -1
+        }
+      },
+      {
+        "label": "針對弱勢家庭精準補貼",
+        "effects": {
+          "budget": -3,
+          "stability": 2,
+          "approval": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tech_investment_opportunity",
+    "category": "economy",
+    "weight": 8,
+    "once": true,
+    "title": "先進產業投資窗口",
+    "text": "國內外資金正在尋找下一波成長產業，政府若積極投入，有機會搶得先機。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "gte": 45
+      },
+      {
+        "stat": "gdp",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "大規模投資先進產業",
+        "effects": {
+          "budget": -8,
+          "gdp": 5,
+          "trade": 3
+        },
+        "setFlags": [
+          "tech_push"
+        ],
+        "requires": [
+          {
+            "stat": "budget",
+            "gte": 20
+          }
+        ],
+        "requiresText": "需要財政能力 ≥ 20",
+        "trigger": [
+          {
+            "event": "tech_dividend",
+            "delay": 8,
+            "chance": 0.8
+          }
+        ]
+      },
+      {
+        "label": "與民間共同試辦",
+        "effects": {
+          "budget": -4,
+          "gdp": 3
+        }
+      },
+      {
+        "label": "維持現有產業布局",
+        "effects": {
+          "budget": 1,
+          "gdp": -1,
+          "trade": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tech_dividend",
+    "category": "economy",
+    "weight": 0,
+    "title": "先進產業投資開始回收",
+    "text": "先前的產業投資陸續帶來稅收與就業，政府面臨如何運用這筆成果的選擇。",
+    "choices": [
+      {
+        "label": "把收益再投入研發",
+        "effects": {
+          "gdp": 3,
+          "budget": -2
+        }
+      },
+      {
+        "label": "擴大社福回饋民眾",
+        "effects": {
+          "stability": 4,
+          "approval": 3
+        }
+      },
+      {
+        "label": "充實財政、保留彈性",
+        "effects": {
+          "budget": 6,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "fiscal_pressure",
+    "category": "economy",
+    "weight": 14,
+    "cooldown": 8,
+    "title": "財政吃緊",
+    "text": "預算缺口擴大，各部會的支出需求同時湧現，必須決定如何補足缺口。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lt": 25
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "debt_burden"
+          }
+        ],
+        "mult": 1.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "調整稅制、增加稅收",
+        "effects": {
+          "approval": -5,
+          "budget": 8,
+          "stability": -2
+        }
+      },
+      {
+        "label": "刪減非核心支出",
+        "effects": {
+          "budget": 6,
+          "readiness": -3,
+          "stability": -3
+        }
+      },
+      {
+        "label": "擴大發債",
+        "effects": {
+          "budget": 7,
+          "legitimacy": -2
+        },
+        "setFlags": [
+          "debt_burden"
+        ],
+        "trigger": [
+          {
+            "event": "debt_review",
+            "delay": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "debt_review",
+    "category": "economy",
+    "weight": 0,
+    "title": "債務利息負擔浮現",
+    "text": "先前擴大發債的利息支出開始壓縮預算空間，評等機構與在野勢力要求提出還本計畫。",
+    "choices": [
+      {
+        "label": "編列還本預算",
+        "effects": {
+          "budget": -5,
+          "legitimacy": 2
+        },
+        "clearFlags": [
+          "debt_burden"
+        ]
+      },
+      {
+        "label": "借新還舊、延後處理",
+        "effects": {
+          "stability": -1,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "debt_review",
+            "delay": 8,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "與民意機關協商財政重建",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -2,
+          "budget": 2
+        },
+        "clearFlags": [
+          "debt_burden"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "export_boom",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 14,
+    "title": "出口訂單暢旺",
+    "text": "全球需求回溫，出口訂單明顯增加，稅收與就業同步改善。",
+    "conditions": [
+      {
+        "stat": "world",
+        "gt": 68
+      },
+      {
+        "stat": "trade",
+        "gte": 65
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "tech_push"
+          }
+        ],
+        "mult": 1.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "協助廠商擴大產能",
+        "effects": {
+          "budget": -3,
+          "gdp": 4,
+          "trade": 2
+        }
+      },
+      {
+        "label": "把稅收存入準備金",
+        "effects": {
+          "budget": 6,
+          "gdp": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "與勞工分享成果、提高薪資",
+        "effects": {
+          "approval": 4,
+          "stability": 3,
+          "budget": -2
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,633 @@
+[
+  {
+    "id": "fin_rating_downgrade",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "信用評等遭調降",
+    "text": "國際評等機構指出債務率攀升、財政餘裕不足，將評等下調一級。借款成本隨之上升。",
+    "conditions": [
+      {
+        "fisc": "ratingIndex",
+        "gte": 2
+      }
+    ],
+    "choices": [
+      {
+        "label": "提出中期財政整頓計畫",
+        "effects": {
+          "fisc.base": 1,
+          "approval": -3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "發行短天期債券應急",
+        "effects": {
+          "budget": 6,
+          "debt": 8,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "與主要夥伴洽談融資安排",
+        "effects": {
+          "fisc.swap": 4,
+          "budget": -1,
+          "legitimacy": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "fin_rollover_pressure",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "債務展期壓力",
+    "text": "大筆公債即將到期，市場要求更高利率才願意承接新債。",
+    "conditions": [
+      {
+        "fisc": "ratio",
+        "gte": 80
+      }
+    ],
+    "choices": [
+      {
+        "label": "以較高利率展期換債",
+        "effects": {
+          "budget": -3,
+          "debt": 3
+        }
+      },
+      {
+        "label": "動用預算餘額部分還本",
+        "effects": {
+          "budget": -8,
+          "debt": -8,
+          "stability": -1
+        }
+      },
+      {
+        "label": "凍結新增支出換取市場信心",
+        "effects": {
+          "approval": -3,
+          "gdp": -1,
+          "legitimacy": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "fin_revenue_surplus",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "稅收超徵",
+    "text": "景氣佳加上稅基擴大，本年度稅收明顯超出預算，各方都提出用途主張。",
+    "conditions": [
+      {
+        "stat": "gdp",
+        "gte": 70
+      },
+      {
+        "stat": "budget",
+        "gte": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "普發退稅回饋民眾",
+        "effects": {
+          "budget": -6,
+          "approval": 5
+        }
+      },
+      {
+        "label": "補足國防與韌性預算",
+        "effects": {
+          "budget": -5,
+          "readiness": 3
+        }
+      },
+      {
+        "label": "優先償還公債",
+        "effects": {
+          "budget": -6,
+          "debt": -8,
+          "approval": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "ruling": "ca"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "fin_revenue_shortfall",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "稅收短徵",
+    "text": "景氣轉弱，所得稅與營業稅收入都低於預估，年度預算出現缺口。",
+    "conditions": [
+      {
+        "stat": "gdp",
+        "lt": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面刪減非必要支出",
+        "effects": {
+          "budget": 3,
+          "stability": -2
+        }
+      },
+      {
+        "label": "舉債補足缺口",
+        "effects": {
+          "budget": 5,
+          "debt": 6
+        }
+      },
+      {
+        "label": "暫緩公共建設",
+        "effects": {
+          "budget": 4,
+          "gdp": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "fin_soe_shortfall",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "國營事業盈餘落差",
+    "text": "主要國營事業受成本上升與政策價格影響，繳庫盈餘遠低於預算。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "fisc": "dependency",
+            "gte": 25
+          },
+          {
+            "stat": "trade",
+            "lt": 50
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "由國庫補貼國營事業",
+        "effects": {
+          "budget": -4,
+          "stability": 1
+        }
+      },
+      {
+        "label": "要求國營事業裁減成本",
+        "effects": {
+          "fisc.soe": 1,
+          "stability": -2
+        }
+      },
+      {
+        "label": "接受盈餘下修",
+        "effects": {
+          "fisc.soe": -1,
+          "approval": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "fin_local_gap",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "地方財政缺口",
+    "text": "多個省份的土地收入下滑，地方政府財政出現缺口，請求中央支援。",
+    "conditions": [
+      {
+        "fisc": "localDebt",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大中央轉移支付",
+        "effects": {
+          "budget": -6,
+          "fisc.localDebt": -6,
+          "stability": 1
+        }
+      },
+      {
+        "label": "允許地方債務展期",
+        "effects": {
+          "fisc.localDebt": 6,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "整頓問責、收緊舉債",
+        "effects": {
+          "fisc.localDebt": -8,
+          "gdp": -2,
+          "stability": -2
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "fin_local_default_risk",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "地方融資平台違約風險",
+    "text": "部分地方融資平台無法如期付息，金融機構要求明確的處置方向。",
+    "conditions": [
+      {
+        "fisc": "localDebt",
+        "gte": 75
+      }
+    ],
+    "choices": [
+      {
+        "label": "由中央兜底",
+        "effects": {
+          "budget": -10,
+          "fisc.localDebt": -15
+        }
+      },
+      {
+        "label": "有序重整、損失分擔",
+        "effects": {
+          "fisc.localDebt": -10,
+          "stability": -3,
+          "gdp": -2
+        }
+      },
+      {
+        "label": "拖延處理",
+        "effects": {
+          "fisc.localDebt": 5,
+          "legitimacy": -2
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "fin_special_tax_dispute",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "特別稅爭議",
+    "text": "特別稅開徵後，工商團體與在野黨質疑用途不透明，要求提前停徵。",
+    "conditions": [
+      {
+        "fisc": "special",
+        "gte": 1
+      }
+    ],
+    "choices": [
+      {
+        "label": "提前停徵",
+        "effects": {
+          "fisc.special": -2,
+          "approval": 2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "公布用途與執行進度",
+        "effects": {
+          "budget": -1,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "維持原案",
+        "effects": {
+          "approval": -2,
+          "stability": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "ruling": "hc"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "fin_aid_strings",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "援助附帶條件",
+    "text": "盟友表示後續援助與軍售抵減，將與採購項目及政策協調掛鉤。",
+    "conditions": [
+      {
+        "fisc": "aid",
+        "gte": 2
+      }
+    ],
+    "choices": [
+      {
+        "label": "接受條件",
+        "effects": {
+          "relations.usa": 2,
+          "legitimacy": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "協商調整條件",
+        "effects": {
+          "fisc.aid": -1,
+          "relations.usa": -1
+        }
+      },
+      {
+        "label": "婉拒部分援助",
+        "effects": {
+          "fisc.aid": -2,
+          "legitimacy": 1,
+          "relations.usa": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "ruling": "ca"
+          }
+        ],
+        "mult": 1.4
+      }
+    ]
+  },
+  {
+    "id": "fin_tariff_retaliation",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "關稅遭反制",
+    "text": "主要貿易夥伴對新關稅措施祭出反制，關稅收入與出口訂單同時下滑。",
+    "conditions": [
+      {
+        "fisc": "tariff",
+        "gte": 1
+      }
+    ],
+    "choices": [
+      {
+        "label": "對等反制",
+        "effects": {
+          "relations.usa": -3,
+          "trade": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "調降部分關稅",
+        "effects": {
+          "fisc.tariff": -1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "轉向其他市場",
+        "effects": {
+          "budget": -3,
+          "trade": 1
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "fin_property_slump",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "房市下行拖累土地收入",
+    "text": "房地產銷售連續下滑，土地出讓金大減，地方收支更加吃緊。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "fisc": "land",
+            "lte": -1
+          },
+          {
+            "stat": "gdp",
+            "lt": 45
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "放寬購房與信貸",
+        "effects": {
+          "fisc.land": 1,
+          "fisc.localDebt": 4,
+          "stability": 1
+        }
+      },
+      {
+        "label": "設立保交樓專項資金",
+        "effects": {
+          "budget": -6,
+          "stability": 3
+        }
+      },
+      {
+        "label": "任其調整",
+        "effects": {
+          "fisc.land": -1,
+          "stability": -2
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "fin_deficit_deadlock",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "預算赤字與立法院僵局",
+    "text": "總預算赤字擴大，立法院在野黨團要求刪減，否則不排審查。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lt": 25
+      }
+    ],
+    "choices": [
+      {
+        "label": "與在野協商刪減",
+        "effects": {
+          "budget": 3,
+          "approval": -2
+        }
+      },
+      {
+        "label": "提出追加預算",
+        "effects": {
+          "budget": 6,
+          "debt": 6,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "動用第二預備金",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "fin_dependency_shock",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "財源過度集中",
+    "text": "財政研究機構警告：收入過度依賴單一來源，一旦變動就會出現大缺口。",
+    "conditions": [
+      {
+        "fisc": "dependency",
+        "gte": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "加強查稅、分散財源",
+        "effects": {
+          "fisc.base": 1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "建立財政安定基金",
+        "effects": {
+          "budget": -4,
+          "stability": 1
+        }
+      },
+      {
+        "label": "暫不處理",
+        "effects": {
+          "stability": -1,
+          "legitimacy": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "fin_utility_backlash",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "電價調漲民怨",
+    "text": "電價與水價調整後，民生團體發起連署，要求凍漲。",
+    "conditions": [
+      {
+        "fisc": "soe",
+        "gte": 1
+      }
+    ],
+    "choices": [
+      {
+        "label": "分級電價照顧弱勢",
+        "effects": {
+          "budget": -3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "凍漲一年",
+        "effects": {
+          "fisc.soe": -1,
+          "approval": 2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "堅持價格合理化",
+        "effects": {
+          "approval": -2,
+          "legitimacy": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  }
+]

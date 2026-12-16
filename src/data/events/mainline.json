@@ -1,0 +1,132 @@
+[
+  {
+    "id": "main_c1_open", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "主線第一章：站穩腳步",
+    "text": "新政府上路，未來十年分成四章。第一章的目標是累積「內部團結」：讓內閣、國會與社會願意跟著同一套方針走。本章的方針由你定調，閣員會依各自立場表態。",
+    "choices": [
+      { "label": "先開跨部會與朝野溝通會議，凝聚共識", "effects": { "main.cohesion": 2, "pc": -2, "budget": -1 } },
+      { "label": "以政績說話：優先推動民生與經濟方案", "effects": { "main.cohesion": 1, "main.resil": 1, "budget": -3 } },
+      { "label": "交由政務首長統籌協調（需在任且信任度 ≥ 50）", "requires": [{ "cab": "chief", "gte": 50 }], "requiresText": "需要在任且信任度 ≥ 50 的政務首長", "effects": { "main.cohesion": 3, "pc": -1, "stability": -1 } }
+    ]
+  },
+  {
+    "id": "main_c1_ok", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "第一章結算：內部團結達成",
+    "text": "兩年下來，內閣與社會大致站在同一邊。接下來的壓力測試，政府有較多籌碼可以動員。{recap}",
+    "choices": [
+      { "label": "把團結化為改革動能", "setFlags": ["main_c1_ok"], "effects": { "pc": 3, "budget": -2 } },
+      { "label": "穩住現況，留著籌碼備用", "setFlags": ["main_c1_ok"], "effects": { "stability": 2, "approval": -1 } }
+    ]
+  },
+  {
+    "id": "main_c1_fail", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "第一章結算：內部團結未達成",
+    "text": "內閣與社會的分歧沒有收斂。外界開始質疑政府能否撐過下一階段的外部壓力。{recap}",
+    "choices": [
+      { "label": "內閣改組，換一批人重新出發", "setFlags": ["main_c1_fail"], "effects": { "cabinet.fire": 1, "legitimacy": -1, "pc": 2 } },
+      { "label": "公開檢討，承諾修正施政節奏", "setFlags": ["main_c1_fail"], "effects": { "approval": -2, "main.cohesion": 2 } }
+    ]
+  },
+  {
+    "id": "main_c2_open", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "主線第二章：壓力測試",
+    "text": "外部壓力進入新階段。第二章的目標是累積「韌性」：經濟、財政、庫存與戰備要撐得住長期施壓。",
+    "textVariants": [{ "if": [{ "flag": "main_c1_fail" }], "text": "外部壓力進入新階段，而上一章留下的內部分歧還沒收拾乾淨。第二章的目標是累積「韌性」：經濟、財政、庫存與戰備要撐得住長期施壓。" }],
+    "choices": [
+      { "label": "全面盤點能源、糧食與關鍵物資庫存", "effects": { "main.resil": 2, "budget": -3 } },
+      { "label": "強化經濟韌性：分散市場與供應鏈", "effects": { "main.resil": 1, "trade": 2, "gdp": -1 } },
+      { "label": "由國防首長主導戰備整備（需在任且信任度 ≥ 50）", "requires": [{ "cab": "defense", "gte": 50 }], "requiresText": "需要在任且信任度 ≥ 50 的國防首長", "effects": { "main.resil": 3, "tension": 2, "budget": -2 } },
+      { "label": "借助第一章累積的共識，推動特別預算", "requires": [{ "flag": "main_c1_ok" }], "requiresText": "第一章需達成內部團結", "effects": { "main.resil": 3, "pc": -2, "approval": -1 } }
+    ]
+  },
+  {
+    "id": "main_c2_ok", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "第二章結算：韌性達成",
+    "text": "幾波施壓都沒有讓經濟與民生失序。下一章要決定的，是往哪個方向找出路。{recap}",
+    "choices": [
+      { "label": "對外展示韌性，爭取更多夥伴", "setFlags": ["main_c2_ok"], "effects": { "world": 2, "tension": 1 } },
+      { "label": "低調鞏固，不刺激對方", "setFlags": ["main_c2_ok"], "effects": { "stability": 1, "tension": -1, "approval": -1 } }
+    ]
+  },
+  {
+    "id": "main_c2_fail", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "第二章結算：韌性未達成",
+    "text": "施壓暴露了缺口：庫存、財政或戰備有一環明顯偏弱。之後的危機事件會更常找上門。{recap}",
+    "choices": [
+      { "label": "緊急補強，接受財政代價", "setFlags": ["main_c2_fail"], "effects": { "budget": -3, "main.resil": 2 } },
+      { "label": "先求降溫，爭取補強的時間", "setFlags": ["main_c2_fail"], "effects": { "tension": -2, "legitimacy": -1 } }
+    ]
+  },
+  {
+    "id": "main_c3_open", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "主線第三章：十字路口",
+    "text": "第三章要選一條主路：靠「外部支持」把夥伴拉進來，或靠「兩岸溝通」把風險降下來。選定後，本章目標就是累積那一條軸；相關的支線事件也會更常出現。",
+    "choices": [
+      { "label": "主路：爭取外部支持", "effects": { "main.path.backing": 1, "main.backing": 1, "tension": 2 } },
+      { "label": "主路：重建兩岸溝通管道", "effects": { "main.path.channel": 1, "main.channel": 1, "relations.usa": -2 } },
+      { "label": "主路：外部支持，由外交首長操盤（需在任且信任度 ≥ 50）", "requires": [{ "cab": "foreign", "gte": 50 }], "requiresText": "需要在任且信任度 ≥ 50 的外交首長", "effects": { "main.path.backing": 1, "main.backing": 2, "pc": -2 } },
+      { "label": "主路：兩岸溝通，以第二章的韌性為後盾", "requires": [{ "flag": "main_c2_ok" }], "requiresText": "第二章需達成韌性", "effects": { "main.path.channel": 1, "main.channel": 2, "readiness": -1 } }
+    ]
+  },
+  {
+    "id": "main_c3_ok", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "第三章結算：主路走通",
+    "text": "選定的主路有了成果。最後一章，局勢會依前三章累積的結果收束。{recap}",
+    "choices": [
+      { "label": "乘勢鞏固成果", "setFlags": ["main_c3_ok"], "effects": { "legitimacy": 2, "budget": -2 } },
+      { "label": "見好就收，留下降溫空間", "setFlags": ["main_c3_ok"], "effects": { "tension": -2, "approval": -1 } }
+    ]
+  },
+  {
+    "id": "main_c3_fail", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "第三章結算：主路受阻",
+    "text": "選定的主路沒有走通。最後一章只能在較少的籌碼下收束局面。{recap}",
+    "choices": [
+      { "label": "改走另一條路補救", "setFlags": ["main_c3_fail"], "effects": { "pc": -3, "main.backing": 1, "main.channel": 1 } },
+      { "label": "承認受阻，把重心轉回國內", "setFlags": ["main_c3_fail"], "effects": { "approval": -2, "main.cohesion": 2 } }
+    ]
+  },
+  {
+    "id": "main_c4_open", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "主線第四章：定局",
+    "text": "最後一章。前三章的成敗會寫進結局評語，本章的選擇決定你要把剩下的籌碼押在哪裡。",
+    "textVariants": [
+      { "if": [{ "flag": "main_c3_ok" }, { "flag": "main_c2_ok" }], "text": "最後一章。韌性與主路都已站穩，剩下的是把成果制度化，讓下一任也接得住。" },
+      { "if": [{ "flag": "main_c3_fail" }], "text": "最後一章。主路受阻後，局勢多由外力決定；本章要避免最壞的結果。" }
+    ],
+    "choices": [
+      { "label": "把成果制度化，留給下一任", "requires": [{ "flag": "main_c3_ok" }], "requiresText": "第三章需走通主路", "effects": { "legitimacy": 3, "pc": -3 } },
+      { "label": "穩住基本盤，避免最壞結果", "effects": { "stability": 2, "tension": -2, "approval": -1 } },
+      { "label": "放手一搏，加速推進", "effects": { "approval": 2, "tension": 3, "budget": -2 } },
+      { "label": "請政務首長整合跨黨共識（需在任且信任度 ≥ 50）", "requires": [{ "cab": "chief", "gte": 50 }], "requiresText": "需要在任且信任度 ≥ 50 的政務首長", "effects": { "main.cohesion": 2, "legitimacy": 1, "pc": -2 } }
+    ]
+  },
+  {
+    "id": "cab_dissent", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "閣員公開表態",
+    "text": "{minister}接連幾次反對政府的決定，今天在公開場合表達不同意見，媒體追問內閣是否失和。",
+    "choices": [
+      { "label": "讓步：採納部分主張，修補關係", "effects": { "cab.focus": 30, "pc": -3 } },
+      { "label": "撤換，重申內閣紀律", "effects": { "cabinet.fire": 1, "stability": -2, "legitimacy": -1 } },
+      { "label": "冷處理", "effects": { "approval": -1, "cab.focus": -5 }, "trigger": [{ "event": "cab_resign", "delay": 3 }] }
+    ]
+  },
+  {
+    "id": "cab_resign", "category": "politics", "weight": 0, "cooldown": 0,
+    "title": "閣員請辭",
+    "text": "{minister}在冷處理之後遞出辭呈，並發表聲明批評政府的決策過程。",
+    "choices": [
+      { "label": "接受辭呈", "effects": { "cabinet.fire": 1, "stability": -2 } },
+      { "label": "慰留，承諾調整路線", "effects": { "cab.focus": 25, "pc": -4, "approval": -1 } }
+    ]
+  },
+  {
+    "id": "cab_initiative", "category": "politics", "weight": 0, "cooldown": 0, "engineQueued": true,
+    "title": "閣員主動提案",
+    "text": "{minister}對政府路線高度認同，主動提出一份跨部會方案，希望你拍板。",
+    "choices": [
+      { "label": "採納方案，授權推動", "effects": { "cab.bonus": 1, "main.focus": 2, "budget": -2, "pc": -1 } },
+      { "label": "婉拒，維持現有優先順序", "effects": { "cab.focus": -8, "pc": 1 } }
+    ]
+  }
+]

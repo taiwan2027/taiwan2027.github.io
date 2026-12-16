@@ -1,0 +1,779 @@
+[
+  {
+    "id": "shipping_insurance_spike",
+    "category": "crisis",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "航運保險費率飆升",
+    "text": "航行風險評估上調，保險費率與運費同步上漲，部分船公司暫停掛靠。港口出現壅塞。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 50
+      },
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "設立政府再保險機制",
+        "effects": {
+          "budget": -5,
+          "trade": 3,
+          "stability": 1
+        }
+      },
+      {
+        "label": "協助改道與分散港口",
+        "effects": {
+          "budget": -2,
+          "trade": 1,
+          "gdp": -1
+        }
+      },
+      {
+        "label": "由市場自行承擔",
+        "effects": {
+          "trade": -4,
+          "gdp": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "third_party_spillover",
+    "category": "crisis",
+    "countries": [
+      "usa",
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "第三方受波及：供應鏈外溢",
+    "text": "即便未直接參與，企業與港口仍受供應鏈牽連影響，盟友與夥伴要求協調一致立場。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "建立跨國供應鏈協調機制",
+        "effects": {
+          "budget": -4,
+          "trade": 3,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "優先保護本國產業與就業",
+        "effects": {
+          "approval": 3,
+          "trade": -3,
+          "relations.usa": -1,
+          "relations.japan": -1
+        }
+      },
+      {
+        "label": "要求各方降溫、保持中立姿態",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "undersea_cable_damage",
+    "category": "crisis",
+    "countries": [
+      "taiwan",
+      "japan",
+      "usa"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "海底通訊電纜受損",
+    "text": "跨海通訊電纜接連受損，來源不明，部分地區網路延遲與金融結算受影響。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "comms_redundancy"
+          }
+        ],
+        "mult": 0.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "啟用衛星與跨境備援通訊",
+        "effects": {
+          "budget": -4,
+          "stability": 2
+        },
+        "setFlags": [
+          "comms_redundancy"
+        ]
+      },
+      {
+        "label": "公開調查並尋求國際協助",
+        "effects": {
+          "legitimacy": 2,
+          "tension": 2,
+          "relations.usa": 1
+        }
+      },
+      {
+        "label": "低調修復、避免擴大",
+        "effects": {
+          "stability": -3,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "financial_stress_rumors",
+    "category": "crisis",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "金融市場恐慌與資金外流",
+    "text": "社群傳播資金外流與銀行流動性危機，導致匯率與股市劇烈波動。金融與資訊面的脆弱往往先於軍事面爆發。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 50
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "financial_backstop"
+          }
+        ],
+        "mult": 0.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "央行與金融監理聯合穩定市場",
+        "effects": {
+          "budget": -6,
+          "gdp": 1,
+          "stability": 3
+        },
+        "setFlags": [
+          "financial_backstop"
+        ],
+        "requires": [
+          {
+            "stat": "budget",
+            "gte": 10
+          }
+        ],
+        "requiresText": "需要財政能力 ≥ 10"
+      },
+      {
+        "label": "實施暫時性資本流動管理",
+        "effects": {
+          "trade": -4,
+          "gdp": -2,
+          "stability": 2,
+          "legitimacy": -2
+        }
+      },
+      {
+        "label": "公開揭露事實與預期管理",
+        "effects": {
+          "legitimacy": 2,
+          "approval": 1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "financial_resilience_exercise",
+    "category": "crisis",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "once": true,
+    "title": "金融韌性壓力測試",
+    "text": "金融業與主管機關希望模擬極端情境下的支付、結算與流動性，找出系統性弱點。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面壓力測試並建立流動性後盾",
+        "effects": {
+          "budget": -5,
+          "stability": 2,
+          "legitimacy": 2
+        },
+        "setFlags": [
+          "financial_backstop"
+        ]
+      },
+      {
+        "label": "僅針對系統重要機構測試",
+        "effects": {
+          "budget": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "暫緩",
+        "effects": {
+          "budget": 1,
+          "readiness": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "energy_diversification_offer",
+    "category": "economy",
+    "countries": [
+      "taiwan",
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 16,
+    "title": "能源來源多元化提案",
+    "text": "多家供應商提出長期能源供應與儲存方案，可降低對單一航線與來源的依賴，但需要提前鎖定成本。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "簽署多元來源長約並擴建儲存",
+        "effects": {
+          "budget": -6,
+          "trade": 2,
+          "stability": 2
+        },
+        "setFlags": [
+          "energy_buffer"
+        ],
+        "requires": [
+          {
+            "stat": "budget",
+            "gte": 12
+          }
+        ],
+        "requiresText": "需要財政能力 ≥ 12"
+      },
+      {
+        "label": "小規模試辦",
+        "effects": {
+          "budget": -2,
+          "trade": 1
+        }
+      },
+      {
+        "label": "暫不調整",
+        "effects": {
+          "budget": 1,
+          "readiness": -1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "nationals_abroad_crisis",
+    "category": "crisis",
+    "weight": 7,
+    "cooldown": 14,
+    "title": "海外公民滯留與撤離需求",
+    "text": "航班縮減與出入境限制，使一批海外公民與商旅被困。家屬陸續聚集，媒體直播。這類時間壓力，是兵推裡最考驗決策的情境之一。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "啟動撤離機制並協調第三方",
+        "effects": {
+          "budget": -5,
+          "legitimacy": 2,
+          "approval": 3
+        }
+      },
+      {
+        "label": "發布旅遊警示並提供領事協助",
+        "effects": {
+          "approval": 1,
+          "trade": -2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "等待情勢明朗再行動",
+        "effects": {
+          "approval": -3,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "ship_detained",
+    "category": "crisis",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "商船與船員遭扣留審查",
+    "text": "一艘商船在例行航行中被要求靠港審查，船員被留置。時間拖得越久，輿論壓力越大；任何強硬回應都可能被解讀為升級。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "透過領事與外交管道協商",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 1
+        },
+        "trigger": [
+          {
+            "event": "ship_release_outcome",
+            "delay": 2,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "訴諸國際輿論與法律管道",
+        "effects": {
+          "legitimacy": 3,
+          "tension": 1
+        },
+        "trigger": [
+          {
+            "event": "ship_release_outcome",
+            "delay": 3,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "協調船東與保險方自行處理",
+        "effects": {
+          "budget": -2,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "ship_release_outcome",
+            "delay": 2,
+            "chance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ship_release_outcome",
+    "category": "crisis",
+    "weight": 0,
+    "title": "船員獲釋，附帶條件",
+    "text": "船員與船舶獲准離開，但對方要求一份帶有政治意涵的聲明作為交換。",
+    "choices": [
+      {
+        "label": "拒絕簽署，僅接受無條件放行",
+        "effects": {
+          "legitimacy": 3,
+          "approval": 2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "發表措辭中性的技術性說明",
+        "effects": {
+          "tension": -2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "接受條件、優先保障人員安全",
+        "effects": {
+          "approval": 3,
+          "legitimacy": -3,
+          "tension": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "ally_wavering",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan",
+      "japan"
+    ],
+    "weight": 8,
+    "cooldown": 14,
+    "title": "對盟友承諾的疑慮",
+    "text": "國內外輿論開始質疑：在代價升高時，盟友的承諾是否依然可靠？不同的回應方式，會被盟友與對手同時解讀。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "relation": "usa",
+            "lt": 65
+          },
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開強調共同利益並擴大對話",
+        "effects": {
+          "relations.usa": 3,
+          "budget": -2,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "展現自主投入、釋出自助訊號",
+        "effects": {
+          "budget": -5,
+          "readiness": 3,
+          "relations.usa": 2,
+          "approval": 2
+        }
+      },
+      {
+        "label": "分散外交、避免過度依賴單一夥伴",
+        "effects": {
+          "trade": 2,
+          "relations.usa": -2,
+          "relations.japan": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_commitment_debate",
+    "category": "diplomacy",
+    "countries": [
+      "usa"
+    ],
+    "weight": 8,
+    "cooldown": 14,
+    "title": "國內對區域承諾的辯論",
+    "text": "國會與輿論對於承擔區域安全義務的成本與風險意見分歧，盟友與對手都在解讀你的措辭。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "明確重申承諾與共同防衛原則",
+        "effects": {
+          "relations.taiwan": 3,
+          "relations.japan": 2,
+          "tension": 2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "維持戰略模糊、避免鎖死選項",
+        "effects": {
+          "tension": -1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "強調盟友應分擔成本",
+        "effects": {
+          "budget": 2,
+          "relations.taiwan": -1,
+          "relations.japan": -2,
+          "approval": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "tension_threshold_60",
+    "category": "crisis",
+    "weight": 25,
+    "once": true,
+    "title": "區域局勢跨越門檻",
+    "text": "緊張程度首次升至危險區間，各國開始重新計算風險。就像冷戰時期的警戒等級一樣，一旦跨過去，回頭就更難。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "設立常態危機溝通小組",
+        "effects": {
+          "tension": -3,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "setFlags": [
+          "crisis_cell"
+        ]
+      },
+      {
+        "label": "強化嚇阻訊號",
+        "effects": {
+          "readiness": 3,
+          "tension": 2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "呼籲國際社會介入斡旋",
+        "effects": {
+          "tension": -1,
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "offramp_window",
+    "category": "crisis",
+    "weight": 18,
+    "cooldown": 10,
+    "title": "降溫窗口開啟",
+    "text": "危機溝通機制發揮作用，雙方在局勢失控前找到了一個短暫的降溫窗口。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      },
+      {
+        "flag": "crisis_cell"
+      }
+    ],
+    "choices": [
+      {
+        "label": "把握窗口、談定互相克制的安排",
+        "effects": {
+          "tension": -8,
+          "legitimacy": 2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "只做低調的技術性默契",
+        "effects": {
+          "tension": -4,
+          "relations.china": 2,
+          "opinion.chinaEngage": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "放棄窗口、維持強硬",
+        "effects": {
+          "tension": 2,
+          "approval": 2,
+          "readiness": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "lawfare_narrative",
+    "category": "crisis",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "法律戰與敘事框架之爭",
+    "text": "對方發布一套說法，重新定義海域與航行的法律地位，並向國際社會積極遊說。誰的敘事被採信，會影響第三方的選邊。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "發布法律立場說明並尋求盟友背書",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "relations.usa": 1
+        }
+      },
+      {
+        "label": "與學界和媒體夥伴合作回應",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "最小化回應、避免被牽著走",
+        "effects": {
+          "tension": -1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "引用先前累積的法律紀錄與裁決先例",
+        "effects": {
+          "legitimacy": 4,
+          "tension": 1
+        },
+        "requires": [
+          {
+            "flag": "legal_record"
+          }
+        ],
+        "requiresText": "需要先累積法律紀錄（國際法長期計畫，或提出過海事法律程序）"
+      }
+    ]
+  },
+  {
+    "id": "leaders_summit_offer",
+    "category": "diplomacy",
+    "weight": 6,
+    "cooldown": 14,
+    "title": "領袖級會晤提議",
+    "text": "有第三方居中提議，安排一場領袖級的會晤，主要目標是建立風險管控的共同語言，而非解決根本分歧。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "multilateral_credibility"
+          }
+        ],
+        "mult": 1.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "參加並尋求風險管控框架",
+        "effects": {
+          "tension": -4,
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "trigger": [
+          {
+            "event": "summit_followup",
+            "delay": 2,
+            "chance": 0.7
+          }
+        ]
+      },
+      {
+        "label": "附帶條件才參加",
+        "effects": {
+          "tension": -2,
+          "approval": 1
+        },
+        "trigger": [
+          {
+            "event": "summit_followup",
+            "delay": 2,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "婉拒",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -1,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "summit_followup",
+    "category": "diplomacy",
+    "weight": 0,
+    "title": "會晤後的落實",
+    "text": "會晤留下一份簡短的共同聲明，接下來要看各方是否把它變成可運作的機制。",
+    "choices": [
+      {
+        "label": "落實熱線與透明化機制",
+        "effects": {
+          "tension": -4,
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "crisis_cell"
+        ]
+      },
+      {
+        "label": "把議題延伸到經貿合作",
+        "effects": {
+          "trade": 3,
+          "tension": -2
+        }
+      },
+      {
+        "label": "各自回到原本立場",
+        "effects": {
+          "approval": 1,
+          "tension": 1
+        }
+      }
+    ]
+  }
+]

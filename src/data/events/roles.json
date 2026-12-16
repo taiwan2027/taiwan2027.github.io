@@ -1,0 +1,375 @@
+[
+  {
+    "id": "opp_party_review",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "敗選黨內檢討",
+    "text": "大選失利，黨內要求檢討路線與人事。你要先穩住黨團，還是推動改革？",
+    "choices": [
+      {
+        "label": "公開檢討、推動世代交替",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1,
+            "unity": -8
+          }
+        ]
+      },
+      {
+        "label": "先團結黨團、暫緩究責",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 6,
+            "momentum": -0.5
+          }
+        ]
+      },
+      {
+        "label": "調整路線向中間靠攏",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1.5,
+            "unity": -5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_strategy",
+    "category": "party",
+    "audience": "opposition",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 3,
+    "cooldown": 12,
+    "title": "在野布局",
+    "text": "新政府施政剛起步。黨團要全面監督、選擇性合作，還是集中火力在少數議題？",
+    "choices": [
+      {
+        "label": "全面監督、逐案挑戰",
+        "effects": {
+          "stability": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 6,
+            "momentum": 0.5
+          }
+        ]
+      },
+      {
+        "label": "民生議題合作、國安議題監督",
+        "effects": {
+          "stability": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3,
+            "momentum": 0.5
+          }
+        ]
+      },
+      {
+        "label": "集中火力在預算與弊案",
+        "effects": {
+          "approval": -2,
+          "budget": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 4,
+            "momentum": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_caucus_drill",
+    "category": "party",
+    "audience": "opposition",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 3,
+    "cooldown": 9,
+    "title": "國會黨團整備",
+    "text": "新會期開議前，黨團要分配委員會席次、議題分工與發言人。",
+    "choices": [
+      {
+        "label": "資深委員坐鎮關鍵委員會",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 5,
+            "unity": -3
+          }
+        ]
+      },
+      {
+        "label": "讓新生代上前線",
+        "effects": {
+          "approval": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1,
+            "influence": -2
+          }
+        ]
+      },
+      {
+        "label": "與小黨協調分工",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 4,
+            "unity": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_budget_showdown",
+    "category": "party",
+    "audience": "opposition",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 3,
+    "cooldown": 12,
+    "title": "總預算攻防",
+    "text": "行政院送來總預算。刪減能展現監督，但刪太多會被說成杯葛民生。",
+    "choices": [
+      {
+        "label": "大刀刪減爭議項目",
+        "effects": {
+          "budget": 2,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 5,
+            "momentum": -0.5
+          }
+        ]
+      },
+      {
+        "label": "凍結部分、要求專案報告",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3
+          }
+        ]
+      },
+      {
+        "label": "放行、換取己方法案排審",
+        "effects": {
+          "stability": -1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": -2,
+            "momentum": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_probe",
+    "category": "party",
+    "audience": "opposition",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 2,
+    "cooldown": 12,
+    "title": "政府爭議案調查",
+    "text": "一件政府採購案引發爭議。黨團可以要求調查，但證據還不完整。",
+    "choices": [
+      {
+        "label": "成立調查小組、公開質詢",
+        "effects": {
+          "approval": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1,
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "移送監察與審計機關",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "證據不足先不炒作",
+        "effects": {
+          "stability": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.5,
+            "unity": -3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_media_war",
+    "category": "party",
+    "audience": "opposition",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 2,
+    "cooldown": 9,
+    "title": "在野媒體戰",
+    "text": "政府聲量占優。黨團要搶話題、推政策白皮書，還是讓地方首長發聲？",
+    "choices": [
+      {
+        "label": "每日記者會搶議題",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1
+          }
+        ]
+      },
+      {
+        "label": "發表政策白皮書",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.5,
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "由地方首長發聲",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.5,
+            "unity": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trans_handover",
+    "category": "party",
+    "audience": "transition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "新政府交接",
+    "text": "新舊政府交接，前任團隊與你協調移交。交接基調會影響開局民意與穩定。",
+    "choices": [
+      {
+        "label": "低調交接、維持施政延續",
+        "effects": {
+          "stability": 2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "公布新政府施政藍圖",
+        "effects": {
+          "approval": 2,
+          "stability": -1
+        }
+      },
+      {
+        "label": "邀在野與專家參與交接",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1
+        }
+      }
+    ],
+    "roles": [
+      "president_elect",
+      "president"
+    ],
+    "once": true
+  }
+]

@@ -1,0 +1,705 @@
+[
+ {
+  "event": "tech_investment_opportunity",
+  "choice": 2,
+  "add": {
+   "readiness": 2,
+   "opinion.chinaHard": 1,
+   "trade": -1
+  }
+ },
+ {
+  "event": "tech_dividend",
+  "choice": 2,
+  "add": {
+   "gdp": 2,
+   "trade": 1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "export_boom",
+  "choice": 1,
+  "add": {
+   "gdp": 2,
+   "trade": 2,
+   "approval": -1
+  }
+ },
+ {
+  "event": "regional_military_activity",
+  "choice": 2,
+  "add": {
+   "tension": 2,
+   "readiness": 1
+  }
+ },
+ {
+  "event": "hotline_followup",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "readiness": -1
+  }
+ },
+ {
+  "event": "conscription_debate",
+  "choice": 2,
+  "add": {
+   "readiness": 2,
+   "stability": -1
+  }
+ },
+ {
+  "event": "partner_initiative",
+  "choice": 1,
+  "add": {
+   "relations.usa": 1,
+   "trade": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "partner_initiative",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "approval": -1,
+   "trade": -1
+  }
+ },
+ {
+  "event": "allied_consultation",
+  "choice": 2,
+  "add": {
+   "relations.usa": 1,
+   "readiness": 1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "international_forum_invite",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "legitimacy": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_energy_security",
+  "choice": 2,
+  "add": {
+   "readiness": 1,
+   "stability": -1,
+   "budget": -1
+  }
+ },
+ {
+  "event": "us_burden_sharing",
+  "choice": 2,
+  "add": {
+   "relations.usa": 1,
+   "opinion.defenseSpending": -1,
+   "budget": -1
+  }
+ },
+ {
+  "event": "financial_resilience_exercise",
+  "choice": 2,
+  "add": {
+   "readiness": 2,
+   "budget": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "energy_diversification_offer",
+  "choice": 2,
+  "add": {
+   "readiness": 2,
+   "budget": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "offramp_window",
+  "choice": 1,
+  "add": {
+   "relations.china": 2,
+   "tension": -2,
+   "opinion.chinaEngage": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "un_unga_resolution_vote",
+  "choice": 1,
+  "add": {
+   "relations.usa": 1,
+   "legitimacy": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "icj_advisory_request",
+  "choice": 1,
+  "add": {
+   "relations.usa": 1,
+   "legitimacy": 1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "advisory_opinion_issued",
+  "choice": 0,
+  "add": {
+   "relations.usa": 1,
+   "legitimacy": 3,
+   "approval": -1
+  }
+ },
+ {
+  "event": "multilateral_plan",
+  "choice": 0,
+  "add": {
+   "relations.usa": 1,
+   "budget": -4,
+   "readiness": 1
+  }
+ },
+ {
+  "event": "multilateral_plan",
+  "choice": 1,
+  "add": {
+   "relations.usa": 1,
+   "budget": -4,
+   "legitimacy": 1
+  }
+ },
+ {
+  "event": "multilateral_plan",
+  "choice": 2,
+  "add": {
+   "trade": 2,
+   "budget": -4,
+   "relations.china": -1
+  }
+ },
+ {
+  "event": "cn_taiwan_work_conference",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "legitimacy": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "cn_beidaihe",
+  "choice": 2,
+  "add": {
+   "relations.china": 2,
+   "tension": 1,
+   "readiness": -1
+  }
+ },
+ {
+  "event": "signal_taiwan_work_conference",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "tension": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_two_sessions_language",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "approval": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "signal_party_congress",
+  "choice": 2,
+  "add": {
+   "relations.china": 1,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "signal_central_economic_work",
+  "choice": 2,
+  "add": {
+   "trade": 1,
+   "budget": 1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "cn_rare_earth_leverage",
+  "choice": 2,
+  "add": {
+   "trade": -2,
+   "legitimacy": -1,
+   "budget": -1
+  }
+ },
+ {
+  "event": "tech_governance_plan",
+  "choice": 0,
+  "add": {
+   "readiness": 2,
+   "budget": -5,
+   "opinion.chinaDeter": 1
+  }
+ },
+ {
+  "event": "tech_governance_plan",
+  "choice": 1,
+  "add": {
+   "relations.usa": 1,
+   "budget": -5,
+   "opinion.usaTrust": 1
+  }
+ },
+ {
+  "event": "tech_governance_plan",
+  "choice": 2,
+  "add": {
+   "trade": 1,
+   "budget": -5,
+   "opinion.chinaEngage": 1
+  }
+ },
+ {
+  "event": "tw_nc_filed",
+  "choice": 3,
+  "add": {
+   "stability": -1,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_nc_passed",
+  "choice": 0,
+  "add": {
+   "stability": -2,
+   "approval": -2,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_nc_passed",
+  "choice": 1,
+  "add": {
+   "approval": -1,
+   "stability": -1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_nc_passed",
+  "choice": 2,
+  "add": {
+   "legitimacy": 2,
+   "approval": 1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "tw_nc_passed",
+  "choice": 3,
+  "add": {
+   "stability": 1,
+   "approval": -1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_snap_campaign",
+  "choice": 0,
+  "add": {
+   "stability": -1,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_snap_campaign",
+  "choice": 1,
+  "add": {
+   "budget": -2,
+   "approval": 1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_snap_campaign",
+  "choice": 2,
+  "add": {
+   "legitimacy": 2,
+   "stability": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_post_election_cabinet",
+  "choice": 0,
+  "add": {
+   "approval": 2,
+   "legitimacy": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "tw_post_election_cabinet",
+  "choice": 1,
+  "add": {
+   "legitimacy": 2,
+   "approval": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "tw_post_election_cabinet",
+  "choice": 2,
+  "add": {
+   "stability": 2,
+   "approval": 1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_post_election_cabinet",
+  "choice": 3,
+  "add": {
+   "approval": 2,
+   "legitimacy": -1,
+   "readiness": -1
+  }
+ },
+ {
+  "event": "tw_impeachment_filed",
+  "choice": 1,
+  "add": {
+   "stability": 1,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_recall_filed",
+  "choice": 1,
+  "add": {
+   "legitimacy": 2,
+   "stability": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_recall_filed",
+  "choice": 2,
+  "add": {
+   "stability": 1,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_bill_dispute",
+  "choice": 1,
+  "add": {
+   "stability": -1,
+   "tension": 0,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_bill_dispute",
+  "choice": 2,
+  "add": {
+   "legitimacy": 1,
+   "stability": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_budget_review",
+  "choice": 1,
+  "add": {
+   "approval": -1,
+   "stability": -1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_budget_review",
+  "choice": 2,
+  "add": {
+   "budget": -1,
+   "approval": -2,
+   "stability": -1
+  }
+ },
+ {
+  "event": "tw_court_organ_dispute",
+  "choice": 0,
+  "add": {
+   "legitimacy": 2,
+   "stability": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_court_law_review",
+  "choice": 0,
+  "add": {
+   "legitimacy": 2,
+   "stability": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_court_law_review",
+  "choice": 1,
+  "add": {
+   "stability": -1,
+   "approval": -1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_emergency_option",
+  "choice": 0,
+  "add": {
+   "stability": 2,
+   "approval": -2,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_emergency_option",
+  "choice": 1,
+  "add": {
+   "budget": -2,
+   "stability": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_poll_high_support",
+  "choice": 2,
+  "add": {
+   "approval": 2,
+   "stability": 1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_poll_dispute",
+  "choice": 0,
+  "add": {
+   "legitimacy": 2,
+   "approval": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "tw_poll_dispute",
+  "choice": 2,
+  "add": {
+   "approval": 1,
+   "stability": -1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "tw_poll_engage_pressure",
+  "choice": 2,
+  "add": {
+   "approval": -1,
+   "relations.china": 1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_ref_init_status_quo",
+  "choice": 0,
+  "add": {
+   "legitimacy": 2,
+   "approval": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "tw_ref_init_engagement",
+  "choice": 0,
+  "add": {
+   "legitimacy": 2,
+   "relations.china": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_ref_init_defense",
+  "choice": 0,
+  "add": {
+   "legitimacy": 2,
+   "readiness": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_ref_init_defense",
+  "choice": 1,
+  "add": {
+   "approval": 1,
+   "stability": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "tw_ref_init_energy",
+  "choice": 0,
+  "add": {
+   "legitimacy": 1,
+   "readiness": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "tw_ref_aftermath",
+  "choice": 2,
+  "add": {
+   "stability": 1,
+   "approval": -1,
+   "legitimacy": -1
+  }
+ },
+ {
+  "event": "party_small_party_agenda",
+  "choice": 2,
+  "add": {
+   "legitimacy": -1,
+   "approval": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "cn_central_local_gap",
+  "choice": 2,
+  "add": {
+   "gdp": 1,
+   "stability": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "cn_mixed_signals_incident",
+  "choice": 1,
+  "add": {
+   "tension": 1,
+   "relations.china": -1,
+   "stability": -1
+  }
+ },
+ {
+  "event": "cn_security_vs_economy",
+  "choice": 2,
+  "add": {
+   "legitimacy": 0,
+   "trade": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "inf_narrative_wave",
+  "choice": 3,
+  "add": {
+   "stability": 0,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "inf_local_organization_influence",
+  "choice": 3,
+  "add": {
+   "legitimacy": -1,
+   "stability": -1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "inf_espionage_law_debate",
+  "choice": 2,
+  "add": {
+   "stability": -1,
+   "readiness": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "inf_law_review",
+  "choice": 1,
+  "add": {
+   "legitimacy": 0,
+   "stability": 0,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "inf_foreign_agent_transparency",
+  "choice": 2,
+  "add": {
+   "budget": -1,
+   "relations.usa": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "inf_election_interference",
+  "choice": 1,
+  "add": {
+   "stability": 1,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "inf_influencer_sponsorship",
+  "choice": 2,
+  "add": {
+   "stability": -1,
+   "legitimacy": 0,
+   "approval": -1,
+   "tension": 1
+  }
+ },
+ {
+  "event": "allies_info_support",
+  "choice": 2,
+  "add": {
+   "relations.taiwan": -1,
+   "relations.usa": 1,
+   "approval": -1
+  }
+ },
+ {
+  "event": "jp_inf_land_acquisition",
+  "choice": 1,
+  "add": {
+   "legitimacy": 0,
+   "budget": -1,
+   "relations.japan": 1,
+   "approval": -1
+  }
+ }
+]

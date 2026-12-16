@@ -1,0 +1,1291 @@
+[
+  {
+    "id": "war_under_attack",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 6,
+    "title": "我方遭到攻擊",
+    "text": "{warReport}對方本季發動新一波攻擊，造成人員與設施損失。國安會緊急召開，各部會等待你的決定。每個回應都有代價；升高的回應之後都還有降級的機會。",
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "嚴正抗議，蒐證訴諸國際",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 3,
+              "will": -2
+            }
+          }
+        ]
+      },
+      {
+        "label": "有限反擊（僅限軍事設施）",
+        "effects": {
+          "readiness": -1,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "enemy": -5,
+              "intl": -2
+            }
+          }
+        ],
+        "requires": [
+          {
+            "war": "retal",
+            "gte": 1
+          }
+        ],
+        "requiresText": "反擊強度指令為「克制：僅防禦」，請先在戰況面板調整指令。",
+        "trigger": [
+          {
+            "event": "war_story_tit_for_tat",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "擴大反擊範圍",
+        "effects": {
+          "budget": -4,
+          "readiness": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "enemy": -10,
+              "intl": -8,
+              "will": 3
+            }
+          }
+        ],
+        "requires": [
+          {
+            "war": "retal",
+            "eq": 2
+          }
+        ],
+        "requiresText": "反擊強度指令需為「擴大範圍」。",
+        "trigger": [
+          {
+            "event": "war_story_restraint_call",
+            "delay": 3
+          }
+        ],
+        "setFlags": [
+          "war_escalated"
+        ]
+      },
+      {
+        "label": "全力防空與飛彈攔截",
+        "effects": {
+          "budget": -4,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 4,
+              "supply": -0.5
+            }
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_interceptor_stock",
+            "delay": 6,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "護航運補，突破封鎖",
+        "effects": {
+          "budget": -3,
+          "world": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 10,
+              "supply": 1,
+              "intl": -1
+            }
+          }
+        ],
+        "requires": [
+          {
+            "war": "lanes",
+            "lt": 70
+          }
+        ],
+        "requiresText": "航道仍暢通（≥70），不需要冒險突破。",
+        "trigger": [
+          {
+            "event": "war_story_convoy_standoff",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "疏散與民防",
+        "effects": {
+          "stability": 2,
+          "gdp": -2,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_civil_defense",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "向盟友求援",
+        "effects": {
+          "ally.usa.commit": 2,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 4
+            }
+          }
+        ],
+        "requires": [
+          {
+            "ally": "usa.commit",
+            "gte": 40
+          }
+        ],
+        "requiresText": "美國承諾強度需 ≥40。",
+        "trigger": [
+          {
+            "event": "war_story_ally_yes",
+            "delay": 3,
+            "if": [
+              {
+                "ally": "usa.commit",
+                "gte": 60
+              }
+            ]
+          },
+          {
+            "event": "war_story_ally_no",
+            "delay": 3,
+            "if": [
+              {
+                "ally": "usa.commit",
+                "lt": 60
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "提出緊急停火談判",
+        "effects": {
+          "approval": -3,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -2
+            }
+          },
+          {
+            "type": "warTalks"
+          }
+        ]
+      }
+    ],
+    "engineQueued": true,
+    "warPool": true
+  },
+  {
+    "id": "cn_war_under_attack",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 6,
+    "title": "我方遭到反擊",
+    "text": "{warReport}對方本季的反擊造成我方人員與設施損失，國內輿論沸騰。中央軍委與國安部門等待你的決定。每個回應都有代價；升高的回應之後都還有降級的機會。",
+    "countries": [
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "外交抗議並定調為防衛",
+        "effects": {
+          "approval": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2,
+              "will": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "有限回應（僅限軍事設施）",
+        "effects": {
+          "readiness": -1,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "enemy": -5,
+              "intl": -3
+            }
+          }
+        ],
+        "requires": [
+          {
+            "war": "retal",
+            "gte": 1
+          }
+        ],
+        "requiresText": "反擊強度指令為「克制：僅防禦」，請先在戰況面板調整指令。",
+        "trigger": [
+          {
+            "event": "war_story_tit_for_tat",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "擴大打擊範圍",
+        "effects": {
+          "budget": -4,
+          "readiness": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "enemy": -10,
+              "intl": -8,
+              "will": 3
+            }
+          }
+        ],
+        "requires": [
+          {
+            "war": "retal",
+            "eq": 2
+          }
+        ],
+        "requiresText": "反擊強度指令需為「擴大範圍」。",
+        "trigger": [
+          {
+            "event": "war_story_restraint_call",
+            "delay": 3
+          }
+        ],
+        "setFlags": [
+          "war_escalated"
+        ]
+      },
+      {
+        "label": "加強防空反導",
+        "effects": {
+          "budget": -4,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3,
+              "supply": -0.3
+            }
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_interceptor_stock",
+            "delay": 6,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "護航保障海上補給",
+        "effects": {
+          "budget": -3,
+          "world": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 8,
+              "supply": 0.5,
+              "intl": -1
+            }
+          }
+        ],
+        "requires": [
+          {
+            "war": "lanes",
+            "lt": 70
+          }
+        ],
+        "requiresText": "海上補給仍暢通（≥70）。",
+        "trigger": [
+          {
+            "event": "war_story_convoy_standoff",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "國內民防與維穩",
+        "effects": {
+          "stability": 3,
+          "legitimacy": -1,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_civil_defense",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "尋求友好國家支持",
+        "effects": {
+          "budget": -2,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "提出緊急停火談判",
+        "effects": {
+          "approval": -3,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -2
+            }
+          },
+          {
+            "type": "warTalks"
+          }
+        ]
+      }
+    ],
+    "engineQueued": true,
+    "warPool": true
+  },
+  {
+    "id": "war_mediation_plan",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "第三方斡旋方案",
+    "text": "{warReport}數個國家與國際組織聯合提出斡旋方案：雙方停止敵對行動、恢復航運與人道通道，政治問題留待後續談判。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "接受斡旋",
+        "effects": {
+          "approval": -2,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "warPhase",
+            "to": "ceasefire"
+          },
+          {
+            "type": "warPhase",
+            "to": "crisis"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_aftermath",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "提出修正案，繼續談",
+        "effects": {
+          "tension": -3,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2
+            }
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_mediation_round2",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "拒絕斡旋",
+        "effects": {
+          "approval": 2,
+          "world": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": -6
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_mediation_round2",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "斡旋第二輪",
+    "text": "{warReport}斡旋方帶回修正後的方案，部分回應了你的條件。這可能是近期最好的條件。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "接受修正方案",
+        "effects": {
+          "approval": -1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warPhase",
+            "to": "ceasefire"
+          },
+          {
+            "type": "warPhase",
+            "to": "crisis"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "war_story_aftermath",
+            "delay": 3
+          }
+        ]
+      },
+      {
+        "label": "拒絕，談判破裂",
+        "effects": {
+          "approval": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": -4,
+              "will": -1
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_restraint_call",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "國際要求克制",
+    "text": "擴大反擊之後，國際社會強烈關切，多國要求雙方克制、避免戰火擴大，並暗示支持將取決於你接下來的做法。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "收斂為有限反擊",
+        "effects": {
+          "approval": -1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 5
+            }
+          },
+          {
+            "type": "warCmd",
+            "set": {
+              "retal": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "轉為克制、僅防禦",
+        "effects": {
+          "approval": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 8,
+              "will": -2
+            }
+          },
+          {
+            "type": "warCmd",
+            "set": {
+              "retal": 0
+            }
+          }
+        ]
+      },
+      {
+        "label": "堅持現行方針",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": -5
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_tit_for_tat",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "對等報復",
+    "text": "對方針對上次的反擊進行對等報復，雙方陷入「你來我往」的循環。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "再次回應",
+        "effects": {
+          "budget": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "enemy": -3,
+              "will": -2,
+              "intl": -2
+            }
+          }
+        ]
+      },
+      {
+        "label": "不再回應，轉向防禦",
+        "effects": {
+          "approval": -1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 3
+            }
+          },
+          {
+            "type": "warCmd",
+            "set": {
+              "retal": 0
+            }
+          }
+        ]
+      },
+      {
+        "label": "透過管道傳話，互不擴大",
+        "effects": {
+          "stability": 1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2,
+              "will": -1
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_interceptor_stock",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "攔截彈藥告急",
+    "text": "幾季下來的高強度防空消耗，攔截彈藥庫存見底，後續補充需要時間與預算。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "緊急追加預算擴產",
+        "effects": {
+          "budget": -6,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "防禦重點改為民生與人口",
+        "effects": {
+          "approval": -1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warCmd",
+            "set": {
+              "defense": "civil"
+            }
+          }
+        ]
+      },
+      {
+        "label": "接受較低的攔截率",
+        "effects": {
+          "stability": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -4
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_convoy_standoff",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "護航船隊遭遇對峙",
+    "text": "護航的船隊在途中與對方艦船對峙，雙方都在等對方先讓步。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "堅持通過",
+        "effects": {
+          "readiness": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 5,
+              "intl": -2,
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "返航，改由第三方安排人道運補",
+        "effects": {
+          "approval": -1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": -3,
+              "intl": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "請斡旋方介入協調",
+        "effects": {
+          "world": 1,
+          "trade": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2,
+              "lanes": 2
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_civil_defense",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "民防志工潮",
+    "text": "疏散與民防動員之後，社區自發組成志工網絡，協助避難、醫療與物資發放，成為社會撐下去的力量。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大民防體系",
+        "effects": {
+          "budget": -3,
+          "stability": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "維持現狀",
+        "effects": {
+          "stability": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_ally_yes",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "盟友回應求援",
+    "text": "盟友在你的請求後宣布擴大支援：情報、物資與外交上全面配合，並公開呼籲對方停止攻擊。",
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開致謝，配合國際行動",
+        "effects": {
+          "approval": 2,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 5,
+              "supply": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "低調接受，避免被說成代理人",
+        "effects": {
+          "stability": 1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 3,
+              "supply": 1
+            }
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_ally_no",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "盟友回應冷淡",
+    "text": "盟友回應你的請求時措辭謹慎，只承諾「持續關注」，國內出現被拋棄的焦慮。",
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "向社會說明，強調自我防衛",
+        "effects": {
+          "approval": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "轉向其他夥伴與國際組織",
+        "effects": {
+          "budget": -2,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "考慮提出停火談判",
+        "effects": {
+          "approval": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warTalks"
+          }
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "war_story_energy_start",
+    "category": "crisis",
+    "weight": 8,
+    "cooldown": 8,
+    "title": "能源告急的戰時",
+    "text": "戰時一開始，平時累積的能源缺口就浮上檯面：限電、工廠停工、民生用電排隊。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "stock": "energy",
+        "lt": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面能源配給",
+        "effects": {
+          "gdp": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "向國際緊急調度",
+        "effects": {
+          "budget": -5,
+          "world": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1.5,
+              "intl": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "防禦重點轉向能源設施",
+        "effects": {
+          "approval": -1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warCmd",
+            "set": {
+              "defense": "energy"
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true
+  },
+  {
+    "id": "war_story_war_bonds",
+    "category": "crisis",
+    "weight": 8,
+    "cooldown": 8,
+    "title": "戰時財政",
+    "text": "戰事讓財政捉襟見肘，財政部門提出發行戰時公債與臨時稅的方案。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "stat": "budget",
+        "lt": 20
+      }
+    ],
+    "choices": [
+      {
+        "label": "發行戰時公債",
+        "effects": {
+          "budget": 8,
+          "approval": -1,
+          "fisc.special": 1
+        }
+      },
+      {
+        "label": "開徵臨時戰時稅",
+        "effects": {
+          "budget": 6,
+          "approval": -3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "削減非戰時支出",
+        "effects": {
+          "budget": 4,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true
+  },
+  {
+    "id": "war_story_alliance_test",
+    "category": "crisis",
+    "weight": 8,
+    "cooldown": 10,
+    "title": "盟約的考驗",
+    "text": "平時建立的安全承諾，在戰時被放到檯面上檢驗：盟友國內在討論，要支援到什麼程度。",
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "spirit": "alliance_assured"
+      }
+    ],
+    "choices": [
+      {
+        "label": "請盟友兌現承諾",
+        "effects": {
+          "ally.usa.commit": 3,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "只請求非軍事支援",
+        "effects": {
+          "stability": 1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2,
+              "supply": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true
+  },
+  {
+    "id": "war_story_aftermath",
+    "category": "crisis",
+    "weight": 0,
+    "cooldown": 1,
+    "title": "停火之後",
+    "text": "槍聲停了，清算才開始：傷亡、重建、責任與下一步，都在等你回答。",
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "conditions": [],
+    "choices": [
+      {
+        "label": "成立獨立調查委員會",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "全力投入重建",
+        "effects": {
+          "budget": -6,
+          "gdp": 3,
+          "stability": 2
+        }
+      },
+      {
+        "label": "檢討戰時缺失，強化國防",
+        "effects": {
+          "readiness": 4,
+          "tension": 3,
+          "budget": -3
+        }
+      }
+    ],
+    "engineQueued": true
+  }
+]

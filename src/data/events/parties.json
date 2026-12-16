@@ -1,0 +1,1719 @@
+[
+  {
+    "id": "party_defense_budget",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 9,
+    "cooldown": 12,
+    "title": "國防預算案：各黨態度分歧",
+    "text": "新年度的國防預算與特別條例草案即將送進國會。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 55
+          }
+        ],
+        "mult": 1.5
+      },
+      {
+        "if": [
+          {
+            "seen": "tw_two_sessions_language",
+            "within": 3
+          }
+        ],
+        "mult": 1.4
+      },
+      {
+        "if": [
+          {
+            "pol": "budgetDeadlock",
+            "gte": 1
+          }
+        ],
+        "mult": 1.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "全額提出，強調安全急迫性",
+        "effects": {
+          "budget": -6,
+          "readiness": 3,
+          "tension": 1,
+          "legitimacy": -1,
+          "opinion.defenseSpending": 1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_npp_warm"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "pty_npp_cold"
+        ],
+        "trigger": [
+          {
+            "event": "party_budget_passed",
+            "delay": 2,
+            "if": [
+              {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "pol": "lyMajority",
+                    "eq": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "event": "party_budget_stalled",
+            "delay": 2,
+            "if": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pol": "lyMajority",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "附條件版本：分年編列",
+        "effects": {
+          "budget": -4,
+          "readiness": 2,
+          "legitimacy": 2
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_dpp_warm",
+          "pty_dpp_cold"
+        ],
+        "trigger": [
+          {
+            "event": "party_budget_passed",
+            "delay": 2,
+            "if": [
+              {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "pol": "lyMajority",
+                    "eq": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "event": "party_budget_stalled",
+            "delay": 2,
+            "if": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pol": "lyMajority",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "縮小規模，聚焦後備、民防與韌性",
+        "effects": {
+          "budget": -2,
+          "readiness": 1,
+          "stability": 1,
+          "relations.usa": -1,
+          "opinion.defenseSpending": -1
+        },
+        "setFlags": [
+          "pty_tpp_warm",
+          "pty_gp_warm",
+          "pty_dpp_cold",
+          "pty_npp_cold"
+        ],
+        "clearFlags": [
+          "pty_tpp_cold",
+          "pty_gp_cold",
+          "pty_dpp_warm",
+          "pty_npp_warm"
+        ],
+        "trigger": [
+          {
+            "event": "party_budget_passed",
+            "delay": 2,
+            "if": [
+              {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "pol": "lyMajority",
+                    "eq": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "event": "party_budget_stalled",
+            "delay": 2,
+            "if": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pol": "lyMajority",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "先在朝野協商平台達成共識，再送案",
+        "effects": {
+          "budget": -4,
+          "readiness": 2,
+          "legitimacy": 3,
+          "relations.usa": 1
+        },
+        "requires": [
+          {
+            "flag": "cross_party_channel"
+          }
+        ],
+        "requiresText": "需要先建立朝野協商平台（朝野協商或危機中的超黨派會議）",
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "trigger": [
+          {
+            "event": "party_budget_passed",
+            "delay": 2,
+            "if": [
+              {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_dpp_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "noFlag": "pty_kmt_cold"
+                          },
+                          {
+                            "noFlag": "pty_tpp_cold"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "pol": "lyMajority",
+                    "eq": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "event": "party_budget_stalled",
+            "delay": 2,
+            "if": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_dpp_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "noFlag": "pty_kmt_cold"
+                            },
+                            {
+                              "noFlag": "pty_tpp_cold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pol": "lyMajority",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_budget_passed",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "預算案三讀通過",
+    "text": "大黨達成共識，預算案經調整通過。後續執行方式將影響戰備轉化成效，並決定下次協商的信任基礎。",
+    "choices": [
+      {
+        "label": "依審查條件執行，定期公開報告",
+        "effects": {
+          "readiness": 2,
+          "legitimacy": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "全速執行，優先補強戰備缺口",
+        "effects": {
+          "readiness": 3,
+          "budget": -2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "制度化協商成果：設置採購監督小組",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "cross_party_channel"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_budget_stalled",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "預算案卡關：朝野僵持",
+    "text": "兩大黨對立導致預算案卡在委員會。盟友與軍方在觀望，社會對此視為民主制衡或戰備空窗，輿論兩極化。",
+    "choices": [
+      {
+        "label": "公開訴諸民意，說明缺口",
+        "effects": {
+          "approval": 1,
+          "stability": -2,
+          "tension": 1
+        },
+        "setFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ]
+      },
+      {
+        "label": "啟動朝野協商，願意修改",
+        "effects": {
+          "legitimacy": 2,
+          "readiness": -1,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "cross_party_channel"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "trigger": [
+          {
+            "event": "party_cross_party_forum",
+            "delay": 2,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "以既有預算移緩，延後案件",
+        "effects": {
+          "readiness": -3,
+          "budget": -1,
+          "relations.usa": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "party_conscription_terms",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "兵役與後備",
+    "text": "各黨都說要強化後備，但做法不同：海潮黨主張延長役期與整合後備；長安黨要求先講清楚待遇、訓練品質與招募配套。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "conscription_debate",
+            "within": 8
+          }
+        ],
+        "mult": 1.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "維持現行役期，提高訓練品質與待遇",
+        "effects": {
+          "budget": -4,
+          "readiness": 1,
+          "approval": 1,
+          "stability": 1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_dpp_warm",
+          "pty_dpp_cold"
+        ]
+      },
+      {
+        "label": "延長役期並擴大後備整合",
+        "effects": {
+          "budget": -5,
+          "readiness": 3,
+          "approval": -3,
+          "stability": -1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_tpp_warm"
+        ]
+      },
+      {
+        "label": "分齡分級全民防衛訓練",
+        "effects": {
+          "budget": -3,
+          "readiness": 2,
+          "stability": 2
+        },
+        "setFlags": [
+          "pty_gp_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_gp_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "擱置議題，專注募兵誘因",
+        "effects": {
+          "budget": -2,
+          "readiness": -1,
+          "approval": 1
+        },
+        "setFlags": [
+          "pty_dpp_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_warm"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_exchange_red_lines",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "兩岸交流底線：申報與審查",
+    "text": "兩岸交流頻繁，社會要求守住國安底線且不窒息正常往來。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "signal_taiwan_work_conference",
+            "within": 6
+          }
+        ],
+        "mult": 1.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大申報與事前審查範圍",
+        "effects": {
+          "stability": 1,
+          "tension": 1,
+          "relations.china": -2,
+          "legitimacy": -1,
+          "opinion.chinaEngage": -2
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "exchange_rules_tight"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "exchange_rules_precise"
+        ],
+        "trigger": [
+          {
+            "event": "inf_chilling_effect",
+            "delay": 5,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "精準版：僅針對涉密與關鍵職務",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "budget": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "exchange_rules_precise"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_dpp_warm",
+          "pty_dpp_cold",
+          "exchange_rules_tight"
+        ]
+      },
+      {
+        "label": "維持現行規範，加強資訊公開",
+        "effects": {
+          "approval": -1,
+          "stability": -1,
+          "opinion.chinaEngage": 1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_dpp_cold"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_dpp_warm"
+        ]
+      },
+      {
+        "label": "與各黨協商「交流自律公約'",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 2
+        },
+        "requires": [
+          {
+            "flag": "cross_party_channel"
+          }
+        ],
+        "requiresText": "需要先建立朝野協商平台（朝野協商或危機中的超黨派會議）",
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "exchange_rules_precise"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "exchange_rules_tight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_us_japan_policy",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "軍購、供應鏈與經貿條件",
+    "text": "盟友期待更多自我防衛投入，也在經貿與供應鏈上提出條件。",
+    "choices": [
+      {
+        "label": "加速軍購與聯合研發，爭取更穩固的安全承諾",
+        "effects": {
+          "relations.usa": 3,
+          "relations.japan": 2,
+          "budget": -4,
+          "readiness": 2,
+          "tension": 1,
+          "opinion.usaTrust": 1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_tpp_warm"
+        ]
+      },
+      {
+        "label": "平衡：分批軍購並爭取對等的經貿條件",
+        "effects": {
+          "relations.usa": 1,
+          "trade": 1,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "公開表態保留彈性，避免被視為外交選邊",
+        "effects": {
+          "relations.usa": -2,
+          "relations.japan": -1,
+          "tension": -1,
+          "approval": 1,
+          "opinion.usaTrust": -1
+        },
+        "setFlags": [
+          "pty_tpp_warm",
+          "pty_pfp_warm",
+          "pty_dpp_cold"
+        ],
+        "clearFlags": [
+          "pty_tpp_cold",
+          "pty_pfp_cold",
+          "pty_dpp_warm"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_energy_clash",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "能源組合之爭",
+    "text": "供電與電價壓力讓能源再成朝野攻防：再生能源加儲能，還是有條件重啟核能？",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "tw_energy_security",
+            "within": 8
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "seen": "energy_volatility",
+            "within": 4
+          }
+        ],
+        "mult": 1.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "加速再生能源與儲能，維持非核方向",
+        "effects": {
+          "gdp": -1,
+          "budget": -4,
+          "stability": -1,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_gp_warm",
+          "pty_kmt_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_gp_cold",
+          "pty_kmt_warm"
+        ]
+      },
+      {
+        "label": "啟動核能安全評估，討論有條件的延役與重啟",
+        "effects": {
+          "budget": -2,
+          "gdp": 1,
+          "stability": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "pty_gp_cold"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_gp_warm",
+          "pty_dpp_warm",
+          "pty_dpp_cold"
+        ]
+      },
+      {
+        "label": "交由公民審議與獨立專家委員會",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_tpp_warm",
+          "pty_gp_warm"
+        ],
+        "clearFlags": [
+          "pty_tpp_cold",
+          "pty_gp_cold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_trade_deal_dispute",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "對美經貿與關稅談判",
+    "text": "與主要貿易夥伴的關稅與投資談判進入尾聲。條件牽涉農產品、關鍵產業的投資承諾與市場開放。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "接受條件，換取關稅與供應鏈保障",
+        "effects": {
+          "trade": 2,
+          "gdp": 1,
+          "relations.usa": 2,
+          "stability": -2,
+          "approval": -2
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ]
+      },
+      {
+        "label": "逐項談判，並提出國會監督機制",
+        "effects": {
+          "trade": 1,
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "加強市場多元化，降低對單一市場的依賴",
+        "effects": {
+          "trade": -1,
+          "relations.japan": 1,
+          "relations.usa": -1,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_tpp_cold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_budget_tradeoff",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "福利、國防與稅源的權衡",
+    "text": "各黨皆主張提升國防與福利，分歧在於優先順序與稅源。財政緊縮時，每項選擇皆是優先權的宣示。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "調整稅率與移轉，同步支持國防與福利",
+        "effects": {
+          "budget": 3,
+          "approval": -4,
+          "gdp": -1,
+          "stability": -1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ]
+      },
+      {
+        "label": "以特別預算與公債分年攤提",
+        "effects": {
+          "budget": 2,
+          "gdp": 1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "檢討支出優先順序，刪減低效益計畫",
+        "effects": {
+          "budget": 2,
+          "approval": -2,
+          "stability": -1,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "pty_tpp_warm",
+          "pty_kmt_warm"
+        ],
+        "clearFlags": [
+          "pty_tpp_cold",
+          "pty_kmt_cold"
+        ]
+      },
+      {
+        "label": "凍結新增支出，等待稅收",
+        "effects": {
+          "budget": 1,
+          "readiness": -1,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "party_cross_party_forum",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "朝野僵持：建立協商平台？",
+    "text": "國會因國防、能源、國安立場分歧多次停擺。各黨不願被指責拖垮國家，但協商過程恐遭質疑為密室政治。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "not": {
+              "anyOf": [
+                {
+                  "allOf": [
+                    {
+                      "noFlag": "pty_dpp_cold"
+                    },
+                    {
+                      "noFlag": "pty_kmt_cold"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "noFlag": "pty_dpp_cold"
+                    },
+                    {
+                      "noFlag": "pty_tpp_cold"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "noFlag": "pty_kmt_cold"
+                    },
+                    {
+                      "noFlag": "pty_tpp_cold"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "mult": 3
+      },
+      {
+        "if": [
+          {
+            "pol": "friction",
+            "gte": 60
+          }
+        ],
+        "mult": 1.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "設立常態朝野協商平台",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -1,
+          "budget": -1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "cross_party_channel"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "僅與關鍵少數黨團逐案協商",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -1
+        },
+        "setFlags": [
+          "pty_tpp_warm",
+          "pty_kmt_cold"
+        ],
+        "clearFlags": [
+          "pty_tpp_cold",
+          "pty_kmt_warm"
+        ]
+      },
+      {
+        "label": "公開表決，不另設協商",
+        "effects": {
+          "stability": -2,
+          "approval": 1
+        },
+        "setFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "cross_party_channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_small_party_agenda",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "無席次小黨的議題倡議",
+    "text": "幾個沒有席次的小黨（皆為虛構）仍持續倡議國防、主權、交流或環境議題。政府對它們的態度，反映民主社會的價值。",
+    "choices": [
+      {
+        "label": "保障言論自由並重申法律底線",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_npp_warm",
+          "pty_gp_warm",
+          "pty_np_warm",
+          "pty_tsp_warm",
+          "pty_pfp_warm",
+          "pluralism_open"
+        ],
+        "clearFlags": [
+          "pty_npp_cold",
+          "pty_gp_cold",
+          "pty_np_cold",
+          "pty_tsp_cold",
+          "pty_pfp_cold"
+        ]
+      },
+      {
+        "label": "與理念相近小黨結盟推動議程",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -2,
+          "stability": -2
+        },
+        "setFlags": [
+          "pty_npp_warm",
+          "pty_tsp_warm",
+          "pty_np_cold",
+          "pty_pfp_cold"
+        ],
+        "clearFlags": [
+          "pty_npp_cold",
+          "pty_tsp_cold",
+          "pty_np_warm",
+          "pty_pfp_warm"
+        ]
+      },
+      {
+        "label": "忽略小黨，專注大黨協商",
+        "effects": {
+          "legitimacy": -1,
+          "approval": -1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "party_referendum_mobilization",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "公投議題動員與資源界線",
+    "text": "民間連署推動國防、能源或兩岸公投。各黨動員宣導，公投亦是資源與資訊戰競技場。行政部門能否運用資源表態，是敏感的界線。",
+    "choices": [
+      {
+        "label": "維持中立：提供平衡資訊與投票指南",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "行政部門公開表態並動員",
+        "effects": {
+          "approval": 2,
+          "legitimacy": -3,
+          "stability": -2
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm"
+        ]
+      },
+      {
+        "label": "要求公投期間降溫，政府資源不介入宣傳",
+        "effects": {
+          "legitimacy": 4,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "pty_gp_warm",
+          "pty_npp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_gp_cold",
+          "pty_npp_cold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_crisis_unity",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 10,
+    "title": "危機之下的朝野關係",
+    "text": "局勢升高，外界關注朝野能否在安全議題上同聲一氣。各黨有各自的支持者與競爭壓力；團結是資產，卻也可能被指為壓縮異議。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "召開超黨派國安會議，定期通報",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 2,
+          "approval": 1,
+          "readiness": -1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "cross_party_channel"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "以緊急條例要求快速授權",
+        "effects": {
+          "readiness": 2,
+          "legitimacy": -3,
+          "stability": -1,
+          "tension": 1
+        },
+        "setFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_dpp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "pty_dpp_cold"
+        ]
+      },
+      {
+        "label": "提供透明簡報，決策權維持在行政部門",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_kmt_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold"
+        ]
+      },
+      {
+        "label": "動用既有協商平台，快速形成共同聲明",
+        "effects": {
+          "tension": -2,
+          "stability": 3,
+          "legitimacy": 3,
+          "approval": 2
+        },
+        "requires": [
+          {
+            "flag": "cross_party_channel"
+          }
+        ],
+        "requiresText": "需要先建立朝野協商平台（朝野協商或危機中的超黨派會議）",
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "party_crisis_blame",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 10,
+    "title": "危機後的責任歸屬之爭",
+    "text": "對岸施壓與危機接連發生，各黨開始檢討：是對岸的壓力，還是政府的應對不足？檢討若變成互相指責，只會讓對方的敘事更容易落地。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "seen": "gray_zone_pressure",
+            "within": 4
+          },
+          {
+            "seen": "airspace_incident",
+            "within": 4
+          },
+          {
+            "seen": "ladder_admin_pressure",
+            "within": 4
+          },
+          {
+            "seen": "cyber_incident",
+            "within": 4
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開檢討，邀請各黨與獨立專家檢視",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -2,
+          "stability": 1
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "強調外部壓力是主因，呼籲團結",
+        "effects": {
+          "approval": 2,
+          "tension": 1,
+          "stability": 1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm"
+        ]
+      },
+      {
+        "label": "低調處理，不公開談責任歸屬",
+        "effects": {
+          "approval": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "party_election_depoliticize_defense",
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "選戰將近：國防與兩岸議題",
+    "text": "選舉將近，兩岸與國防議題易成動員工具。各黨在權衡：強調差異有利動員但易遭外部利用，淡化議題則可能被指迴避。",
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 6
+      }
+    ],
+    "choices": [
+      {
+        "label": "簽署「國安議題不選舉化」共識",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 2,
+          "approval": -1
+        },
+        "requires": [
+          {
+            "flag": "cross_party_channel"
+          }
+        ],
+        "requiresText": "需要先建立朝野協商平台（朝野協商或危機中的超黨派會議）",
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "各自論述，讓選民決定",
+        "effects": {
+          "stability": -1,
+          "approval": 1
+        }
+      },
+      {
+        "label": "凸顯對手兩岸與國防立場差異",
+        "effects": {
+          "approval": 3,
+          "stability": -3,
+          "legitimacy": -2
+        },
+        "setFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ],
+        "clearFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ]
+      },
+      {
+        "label": "專注民生，淡化安全議題",
+        "effects": {
+          "approval": 1,
+          "readiness": -1,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_tw_party_politics",
+    "category": "party",
+    "countries": [
+      "usa",
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "研判台灣朝野：預算與溝通",
+    "text": "國會預算與兩岸政策攻防影響夥伴評估。可選擇與行政部門往來或與朝野溝通，但公開偏袒特定方可能被指干預內政。",
+    "choices": [
+      {
+        "label": "與朝野建立常態透明溝通",
+        "effects": {
+          "relations.taiwan": 2,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "僅與行政部門往來",
+        "effects": {
+          "relations.taiwan": -1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "公開支持特定預算版本",
+        "effects": {
+          "relations.taiwan": 2,
+          "legitimacy": -2,
+          "tension": 1
+        },
+        "random": [
+          {
+            "weight": 5,
+            "effects": {},
+            "text": "被視為合理的盟友表態。"
+          },
+          {
+            "weight": 5,
+            "effects": {
+              "relations.taiwan": -2,
+              "legitimacy": -2
+            },
+            "text": "被批評為干預台灣內政，反而讓議題更政治化。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_taiwan_party_channels",
+    "category": "party",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "對台各政黨接觸的方針",
+    "text": "官方表述在九二共識與反對台獨基礎上往來。面對立場各異且變動的政黨，內部對接觸管道的政治前提與開放對象仍有長期爭論。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "cn_taiwan_work_conference",
+            "within": 6
+          }
+        ],
+        "mult": 1.6
+      }
+    ],
+    "choices": [
+      {
+        "label": "堅持政治前提，僅與接受對象往來",
+        "effects": {
+          "approval": 1,
+          "relations.taiwan": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "擴大基層民生交流，淡化政治前提",
+        "effects": {
+          "relations.taiwan": 2,
+          "trade": 1,
+          "budget": -2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "對各政黨保持接觸，不預設立場",
+        "effects": {
+          "relations.taiwan": 1,
+          "legitimacy": 1,
+          "approval": -2
+        }
+      }
+    ]
+  }
+]

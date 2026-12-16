@@ -1,0 +1,2259 @@
+[
+  {
+    "id": "inf_narrative_wave",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 9,
+    "cooldown": 8,
+    "title": "敘事戰：「抵抗無意義」",
+    "text": "社群出現「抵抗無意義」、「盟友靠不住」、「政府隱瞞」等敘事。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 30
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "media_literacy"
+          }
+        ],
+        "mult": 0.6
+      },
+      {
+        "if": [
+          {
+            "flag": "factcheck_network"
+          }
+        ],
+        "mult": 0.6
+      },
+      {
+        "if": [
+          {
+            "flag": "trust_deficit"
+          }
+        ],
+        "mult": 1.6
+      },
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "mult": 1.4
+      },
+      {
+        "if": [
+          {
+            "seen": "ai_deepfake_crisis",
+            "within": 6
+          }
+        ],
+        "mult": 1.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開澄清並提供可查證資料",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "建立快速與公民查核網絡",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 2,
+          "stability": 2
+        },
+        "setFlags": [
+          "factcheck_network"
+        ],
+        "trigger": [
+          {
+            "event": "inf_factcheck_dilemma",
+            "delay": 6,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "要求平台限縮散播並下架",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -2,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "inf_speech_controversy",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "不回應，避免替謠言放大",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "random": [
+          {
+            "weight": 5,
+            "effects": {},
+            "text": "謠言自然消退。"
+          },
+          {
+            "weight": 5,
+            "effects": {
+              "stability": -3,
+              "legitimacy": -2,
+              "opinion.usaTrust": -2
+            },
+            "text": "資訊空白被別人填補，信任受損。",
+            "setFlags": [
+              "trust_deficit"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_content_farm_network",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "內容農場與網軍：流量武器",
+    "text": "查核發現某內容農場網絡（虛構）製造聳動內容，部分敘事與外部宣傳重疊，資金與指揮關係難以確認。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 30
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "platform_rules"
+          }
+        ],
+        "mult": 0.6
+      },
+      {
+        "if": [
+          {
+            "flag": "ad_traceback"
+          }
+        ],
+        "mult": 0.7
+      }
+    ],
+    "choices": [
+      {
+        "label": "與平台協商：廣告斷流與標示",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 2,
+          "stability": 1
+        },
+        "setFlags": [
+          "ad_traceback"
+        ]
+      },
+      {
+        "label": "公開溯源報告，僅陳述事實",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "立法加重商業不實資訊責任",
+        "effects": {
+          "legitimacy": -1,
+          "stability": 2,
+          "approval": 1
+        },
+        "setFlags": [
+          "platform_rules"
+        ],
+        "trigger": [
+          {
+            "event": "inf_speech_controversy",
+            "delay": 4,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "動用查核網絡快速標示反駁",
+        "effects": {
+          "stability": 3,
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "requires": [
+          {
+            "flag": "factcheck_network"
+          }
+        ],
+        "requiresText": "需要先建立事實查核網絡"
+      }
+    ]
+  },
+  {
+    "id": "inf_deepfake_election",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "選前深偽：虛構候選人音檔",
+    "text": "選前流傳某候選人（虛構）的合成音檔，真偽難辨。選務機關要判斷是否影響公平，各黨都怕被牽連。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "ai_deepfake_crisis"
+          }
+        ],
+        "mult": 2
+      },
+      {
+        "if": [
+          {
+            "stat": "electionIn",
+            "lte": 6
+          }
+        ],
+        "mult": 1.8
+      },
+      {
+        "if": [
+          {
+            "flag": "content_provenance"
+          }
+        ],
+        "mult": 0.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "選務、司法與平台聯合鑑識並公布結果",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 2,
+          "budget": -2
+        },
+        "setFlags": [
+          "content_provenance"
+        ]
+      },
+      {
+        "label": "依現行法令追訴散布者",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "呼籲各黨自律，不傳播未經驗證內容",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "各黨聯合聲明拒絕使用深偽",
+        "effects": {
+          "legitimacy": 4,
+          "stability": 3
+        },
+        "requires": [
+          {
+            "flag": "cross_party_channel"
+          }
+        ],
+        "requiresText": "需要先建立朝野協商平台",
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_united_front_exchange",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "民間交流與統戰：如何區分",
+    "text": "青年營隊、學術宗教交流多屬正常往來，但少數活動含統戰目的。社會要求政府處理，卻擔心一刀切傷害正常交流，導致民眾避談兩岸。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "exchange_rules_tight"
+          }
+        ],
+        "mult": 0.7
+      }
+    ],
+    "choices": [
+      {
+        "label": "要求具政治目的活動揭露主辦與資金",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "relations.china": -1
+        }
+      },
+      {
+        "label": "全面審查赴陸交流補助與活動",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -2,
+          "approval": -1,
+          "relations.china": -2,
+          "tension": 1,
+          "opinion.chinaEngage": -2
+        },
+        "setFlags": [
+          "chilling_effect"
+        ],
+        "trigger": [
+          {
+            "event": "inf_chilling_effect",
+            "delay": 4,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "維持自由交流，加強辨識統戰教育",
+        "effects": {
+          "budget": -2,
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "擴大雙向對等交流，由政府主辦增加選擇",
+        "effects": {
+          "budget": -3,
+          "relations.china": 1,
+          "tension": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_political_donations",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "政治獻金與利益輸送透明度",
+    "text": "調查發現多家公司與協會（虛構）的資金與政治活動有灰色地帶。各黨對修法範圍意見分歧。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "funding_transparency"
+          }
+        ],
+        "mult": 0.6
+      },
+      {
+        "if": [
+          {
+            "stat": "electionIn",
+            "lte": 8
+          }
+        ],
+        "mult": 1.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "修法：公開政治獻金並加強境外查核",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "stability": 1
+        },
+        "setFlags": [
+          "pty_npp_warm",
+          "pty_gp_warm",
+          "pty_tpp_warm",
+          "funding_transparency"
+        ],
+        "clearFlags": [
+          "pty_npp_cold",
+          "pty_gp_cold",
+          "pty_tpp_cold"
+        ]
+      },
+      {
+        "label": "強化稽核與司法偵辦，個案處理",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "不處理，避免被指控政治追殺",
+        "effects": {
+          "legitimacy": -3,
+          "stability": -1
+        },
+        "setFlags": [
+          "trust_deficit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_local_organization_influence",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "地方組織與宗教場域污名",
+    "text": "某地方組織（虛構）少數幹部利用活動轉送政治資助與宣傳。政府要處理個人與制度漏洞，不是這一整類團體。",
+    "choices": [
+      {
+        "label": "協作制定自律與透明準則",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "針對個案查處，不限制整類",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "擴大稽查並公開名單",
+        "effects": {
+          "stability": -3,
+          "legitimacy": -3
+        },
+        "setFlags": [
+          "chilling_effect"
+        ],
+        "trigger": [
+          {
+            "event": "inf_witch_hunt",
+            "delay": 3,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "不介入，尊重地方自治",
+        "effects": {
+          "legitimacy": -1,
+          "stability": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_media_ownership",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "媒體所有權與廣告流向",
+    "text": "社會質疑某媒體集團（虛構）的股權與廣告來源，要求揭露資金；揭露過頭又像控制媒體。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "media_transparency"
+          }
+        ],
+        "mult": 0.6
+      }
+    ],
+    "choices": [
+      {
+        "label": "要求媒體所有權與廣告來源公開揭露",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "media_transparency"
+        ]
+      },
+      {
+        "label": "強化公共媒體與地方新聞補助",
+        "effects": {
+          "budget": -4,
+          "legitimacy": 2,
+          "stability": 2
+        }
+      },
+      {
+        "label": "尊重新聞自由，由媒體自律與公民監督",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "以行政處分限制該集團",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -4,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "inf_speech_controversy",
+            "delay": 3,
+            "chance": 0.7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_retired_officer_exchange",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "退役軍人與境外活動",
+    "text": "一名退役軍官（虛構）受邀出席境外的政治性活動，引起社會議論。",
+    "choices": [
+      {
+        "label": "修法明確規範退休人員的保密與境外活動申報",
+        "effects": {
+          "legitimacy": 2,
+          "readiness": 1,
+          "stability": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "retiree_rules"
+        ]
+      },
+      {
+        "label": "改善退伍後的生活保障與榮譽制度",
+        "effects": {
+          "budget": -4,
+          "readiness": 1,
+          "stability": 2,
+          "approval": 1
+        },
+        "setFlags": [
+          "veteran_care"
+        ]
+      },
+      {
+        "label": "個案調查，依現行法處理",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "不處理",
+        "effects": {
+          "readiness": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_military_leak_case",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "軍公教人員資訊外洩案",
+    "text": "某單位（虛構）少數人員涉嫌外洩資訊。待遇、申訴與保密制度都有漏洞；全面懷疑會傷士氣。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "security_screening"
+          },
+          {
+            "flag": "staff_welfare"
+          }
+        ],
+        "mult": 0.7
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開司法程序，說明案情與制度漏洞",
+        "effects": {
+          "legitimacy": 3,
+          "readiness": -1,
+          "stability": 1
+        },
+        "trigger": [
+          {
+            "event": "inf_espionage_law_debate",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "強化人員安全查核與保密教育",
+        "effects": {
+          "readiness": 2,
+          "budget": -2
+        },
+        "setFlags": [
+          "security_screening"
+        ],
+        "trigger": [
+          {
+            "event": "inf_screening_morale",
+            "delay": 4,
+            "chance": 0.5
+          },
+          {
+            "event": "inf_espionage_law_debate",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "同步改善待遇與申訴管道，降低被利用的誘因",
+        "effects": {
+          "budget": -3,
+          "readiness": 2,
+          "stability": 2
+        },
+        "setFlags": [
+          "staff_welfare"
+        ],
+        "trigger": [
+          {
+            "event": "inf_espionage_law_debate",
+            "delay": 4,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "低調處理，避免引起恐慌",
+        "effects": {
+          "readiness": -2,
+          "legitimacy": -2
+        },
+        "setFlags": [
+          "trust_deficit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_screening_morale",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "擴大查核後的士氣與誤傷",
+    "text": "查核範圍擴大引發基層抱怨，人員因被懷疑或家屬因素遭調職。如何在強化安全與維護信任間取得平衡？",
+    "choices": [
+      {
+        "label": "設立申訴與覆核機制，限縮高風險職務",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "stability": 1
+        },
+        "setFlags": [
+          "overreach_remedy"
+        ]
+      },
+      {
+        "label": "維持現狀，強調安全優先",
+        "effects": {
+          "readiness": 1,
+          "stability": -2
+        }
+      },
+      {
+        "label": "簡化流程並聚焦明確風險指標",
+        "effects": {
+          "readiness": 1,
+          "stability": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_critical_industry_leak",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "關鍵產業資訊外洩事件",
+    "text": "某廠商（虛構）傳出製程資訊外洩，客戶要求說明。審查過嚴會影響人才與合作，盟友在看你的應對。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 50
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "tw_tech_talent_security",
+            "within": 10
+          }
+        ],
+        "mult": 1.4
+      },
+      {
+        "if": [
+          {
+            "flag": "industry_security_compact"
+          }
+        ],
+        "mult": 0.6
+      }
+    ],
+    "choices": [
+      {
+        "label": "強化核心技術法制與刑責",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "relations.usa": 1,
+          "gdp": -1
+        },
+        "trigger": [
+          {
+            "event": "inf_espionage_law_debate",
+            "delay": 3,
+            "chance": 0.4
+          }
+        ]
+      },
+      {
+        "label": "共訂資安準則並政府補貼",
+        "effects": {
+          "budget": -3,
+          "gdp": 1,
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "industry_security_compact"
+        ]
+      },
+      {
+        "label": "改善留才待遇與研發環境",
+        "effects": {
+          "budget": -4,
+          "gdp": 2,
+          "stability": 1
+        },
+        "setFlags": [
+          "rd_talent"
+        ]
+      },
+      {
+        "label": "低調處理避免影響訂單",
+        "effects": {
+          "gdp": 1,
+          "relations.usa": -2,
+          "legitimacy": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_espionage_law_debate",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "國安法修正：補漏洞或擴權",
+    "text": "接連案件促成修法。各黨爭議在於權重：是迅速補強缺口，還是堅持正當程序與比例原則。修法過鬆漏洞仍存，過緊則恐侵害言論自由。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "seen": "inf_military_leak_case"
+          },
+          {
+            "seen": "inf_critical_industry_leak"
+          },
+          {
+            "stat": "tension",
+            "gte": 45
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "seen": "inf_military_leak_case",
+            "within": 6
+          }
+        ],
+        "mult": 1.6
+      },
+      {
+        "if": [
+          {
+            "flag": "counter_espionage_safeguarded"
+          }
+        ],
+        "mult": 0.3
+      },
+      {
+        "if": [
+          {
+            "flag": "counter_espionage_strict"
+          }
+        ],
+        "mult": 0.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "嚴修版：擴大要件、加重刑責",
+        "effects": {
+          "stability": 1,
+          "readiness": 1,
+          "legitimacy": -2,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "counter_espionage_strict",
+          "chilling_effect"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "counter_espionage_safeguarded"
+        ],
+        "trigger": [
+          {
+            "event": "inf_chilling_effect",
+            "delay": 5,
+            "chance": 0.6
+          },
+          {
+            "event": "inf_misidentified_case",
+            "delay": 7,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "平衡版：精準要件、司法審查",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "setFlags": [
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "pty_gp_warm",
+          "counter_espionage_safeguarded"
+        ],
+        "clearFlags": [
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "pty_gp_cold",
+          "counter_espionage_strict"
+        ],
+        "trigger": [
+          {
+            "event": "inf_law_review",
+            "delay": 8
+          }
+        ]
+      },
+      {
+        "label": "僅強化行政機制，不修法",
+        "effects": {
+          "stability": -1,
+          "readiness": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "pty_dpp_cold"
+        ],
+        "clearFlags": [
+          "pty_dpp_warm"
+        ]
+      },
+      {
+        "label": "朝野共同提案，設監督小組",
+        "effects": {
+          "legitimacy": 4,
+          "stability": 2,
+          "budget": -2
+        },
+        "requires": [
+          {
+            "flag": "cross_party_channel"
+          }
+        ],
+        "requiresText": "需要先建立朝野協商平台",
+        "setFlags": [
+          "pty_dpp_warm",
+          "pty_kmt_warm",
+          "pty_tpp_warm",
+          "counter_espionage_safeguarded",
+          "intel_judicial_oversight"
+        ],
+        "clearFlags": [
+          "pty_dpp_cold",
+          "pty_kmt_cold",
+          "pty_tpp_cold",
+          "counter_espionage_strict"
+        ],
+        "trigger": [
+          {
+            "event": "inf_law_review",
+            "delay": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_law_review",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "日落條款到期：法制檢討",
+    "text": "檢討期限屆滿。數據顯示查獲案件、誤傷申訴、國際評價與社會信任度各異，需決定後續走向。",
+    "choices": [
+      {
+        "label": "公開完整報告並調整",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 1,
+          "budget": -1
+        },
+        "setFlags": [
+          "intel_judicial_oversight"
+        ]
+      },
+      {
+        "label": "維持原規定並延長",
+        "effects": {
+          "approval": -1,
+          "legitimacy": -1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "縮小範圍回應公民團體",
+        "effects": {
+          "legitimacy": 2,
+          "readiness": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_foreign_agent_transparency",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "外國代理人透明化辯論",
+    "text": "「境外資金與政治活動」的透明度辯論再起。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "foreign_agent_registry"
+          }
+        ],
+        "mult": 0.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "一視同仁登記",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "budget": -1
+        },
+        "setFlags": [
+          "foreign_agent_registry"
+        ],
+        "trigger": [
+          {
+            "event": "inf_registry_ngo_concern",
+            "delay": 4,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "僅針對選舉與政黨相關活動的境外資金揭露",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "budget": -1
+        },
+        "setFlags": [
+          "funding_transparency"
+        ]
+      },
+      {
+        "label": "自願揭露加抽查，不設登記制",
+        "effects": {
+          "budget": -1,
+          "relations.usa": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "暫緩，先做影響評估與公開聽證",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_registry_ngo_concern",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "登記制的副作用",
+    "text": "登記制上路後，人權、環保與學術團體反映：申報成本高、被貼上標籤、國際合作受阻。友邦也問：這是否會影響合作計畫？",
+    "choices": [
+      {
+        "label": "設定豁免與比例原則，區分政治性與公益活動",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "維持原案，強調透明",
+        "effects": {
+          "legitimacy": -2,
+          "relations.usa": -1,
+          "relations.japan": -1
+        }
+      },
+      {
+        "label": "簡化申報並設立救濟與申訴管道",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1,
+          "stability": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_election_interference",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 10,
+    "cooldown": 12,
+    "title": "選前境外影響：預警與公信",
+    "text": "發現資訊異常、不明資金與虛假社群，但證據不全。過早公布恐被視為干預，過晚則錯失時機。政府行動易被解讀為偏袒特定政黨。",
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 6
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "info_partners"
+          }
+        ],
+        "mult": 0.7
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開預警與透明報告",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "情治司法低調偵辦",
+        "effects": {
+          "stability": 1,
+          "approval": -1,
+          "legitimacy": -1
+        },
+        "random": [
+          {
+            "weight": 6,
+            "effects": {
+              "legitimacy": 2
+            },
+            "text": "案件於選後依法公布，程序獲得肯定。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "legitimacy": -3,
+              "stability": -2
+            },
+            "text": "被質疑選擇性辦案、選擇性公布。"
+          }
+        ]
+      },
+      {
+        "label": "與國際夥伴協作監測",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 2,
+          "stability": 2,
+          "relations.usa": 1
+        },
+        "setFlags": [
+          "info_partners"
+        ]
+      },
+      {
+        "label": "不處理以保公信",
+        "effects": {
+          "stability": -2,
+          "legitimacy": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_chilling_effect",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "寒蟬效應：交流與言論萎縮",
+    "text": "新規範後，學者與記者反映正常交流需三思。雖無起訴，但自我審查擴散成為隱性成本。",
+    "choices": [
+      {
+        "label": "設立獨立救濟與申訴機制，並公開檢討成效",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "stability": 1
+        },
+        "setFlags": [
+          "overreach_remedy"
+        ],
+        "clearFlags": [
+          "chilling_effect"
+        ]
+      },
+      {
+        "label": "修正法規，縮小模糊空間",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "budget": -1
+        },
+        "clearFlags": [
+          "chilling_effect"
+        ]
+      },
+      {
+        "label": "強調國安優先，不調整",
+        "effects": {
+          "legitimacy": -3,
+          "stability": -1,
+          "relations.usa": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_misidentified_case",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "誤傷：學者調查終不起訴",
+    "text": "一名學者（虛構）因交流被調查數月，最終不起訴，名譽與研究受損。政府的回應將影響社會對制度的信任。",
+    "choices": [
+      {
+        "label": "公開道歉並補償，檢討證據標準",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -1,
+          "stability": 1
+        },
+        "setFlags": [
+          "overreach_remedy"
+        ]
+      },
+      {
+        "label": "強調依法辦理，不評論個案",
+        "effects": {
+          "legitimacy": -2,
+          "stability": -1
+        }
+      },
+      {
+        "label": "修法補強偵辦前的獨立審查",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "intel_judicial_oversight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_witch_hunt",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 12,
+    "title": "社會獵巫與信任成本",
+    "text": "社群出現互相檢舉與人肉搜索，導致無辜者受害。社會信任是反滲透資產，恐慌中的相互懷疑足以瓦解信任。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "flag": "chilling_effect"
+          },
+          {
+            "flag": "trust_deficit"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "呼籲理性，以司法程序取代私人審判",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "與公民團體推動「信任修復」對話",
+        "effects": {
+          "budget": -2,
+          "stability": 3,
+          "legitimacy": 2
+        },
+        "clearFlags": [
+          "trust_deficit"
+        ]
+      },
+      {
+        "label": "沉默以對",
+        "effects": {
+          "stability": -3,
+          "legitimacy": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_factcheck_dilemma",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "查核機制的獨立性",
+    "text": "政府資助的查核網絡成果顯著，也招來質疑：查核是不是變成官方審查？資助、董事會與查核準則是否獨立？",
+    "choices": [
+      {
+        "label": "設立獨立基金會與多元董事會，公開準則",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 3
+        },
+        "setFlags": [
+          "factcheck_network"
+        ]
+      },
+      {
+        "label": "由部會直接主導，以求快速",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -3
+        }
+      },
+      {
+        "label": "採國際查核準則自律並接受第三方認證",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "factcheck_network"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inf_speech_controversy",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "title": "管制與言論自由的拉鋸",
+    "text": "下架或處分措施引發爭議：批評者視為審查，支持者稱為止血。公開標準與救濟管道，決定此舉是「治理」或「壓制」。",
+    "choices": [
+      {
+        "label": "公開下架標準，設申訴與獨立覆核",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1
+        }
+      },
+      {
+        "label": "堅持原做法，強調國安與社會穩定",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -3,
+          "approval": -1
+        }
+      },
+      {
+        "label": "交由法院與獨立機構審查個案",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_platform_rules",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "平台透明與責任立法",
+    "text": "大型平台是資訊流通的樞紐。要求透明度報告與廣告資料庫，大致爭議較小；要求下架義務，則牽動言論自由與跨國企業的配合意願。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "platform_rules"
+          }
+        ],
+        "mult": 0.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "要求平台公布透明度報告與廣告資料庫",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "stability": 1
+        },
+        "setFlags": [
+          "platform_rules"
+        ]
+      },
+      {
+        "label": "加重平台對不實資訊的下架責任",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -2,
+          "gdp": -1
+        },
+        "setFlags": [
+          "platform_rules"
+        ],
+        "trigger": [
+          {
+            "event": "inf_speech_controversy",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "自律公約加政府監測",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "與盟邦及平台共同建立跨境通報機制",
+        "effects": {
+          "stability": 2,
+          "legitimacy": 2
+        },
+        "requires": [
+          {
+            "flag": "info_partners"
+          }
+        ],
+        "requiresText": "需要先建立國際合作機制"
+      }
+    ]
+  },
+  {
+    "id": "inf_media_literacy_program",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "媒體素養與公民教育",
+    "text": "長期而言，最便宜的防線是讓人們有辨識與討論資訊的能力。但成效不會立刻出現，也很難在選舉週期內獲得掌聲。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "media_literacy"
+          }
+        ],
+        "mult": 0.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "納入學校與社區的課程與活動",
+        "effects": {
+          "budget": -3,
+          "stability": 2,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "針對長者與偏鄉的專案",
+        "effects": {
+          "budget": -3,
+          "stability": 2,
+          "approval": 1
+        },
+        "setFlags": [
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "交由民間與媒體自辦，政府補助",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 2
+        },
+        "setFlags": [
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "暫緩，資源先給其他項目",
+        "effects": {
+          "budget": 1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_intl_cooperation",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "與盟友合作反制資訊操弄",
+    "text": "夥伴提議分享案例、聯合演練與共同標準。合作可提升效率，但需考量對外依賴與主權問題，應先釐清分享範圍與保密規範。",
+    "choices": [
+      {
+        "label": "建立案例與經驗分享機制",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "info_partners"
+        ]
+      },
+      {
+        "label": "加入多邊反資訊操弄倡議",
+        "effects": {
+          "legitimacy": 2,
+          "relations.usa": 1,
+          "budget": -1
+        },
+        "setFlags": [
+          "info_partners"
+        ]
+      },
+      {
+        "label": "僅限雙邊技術交流，不簽框架",
+        "effects": {
+          "relations.usa": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "自主處理，避免被指為外部勢力介入",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_intel_judicial",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "情治與司法：偵辦界線",
+    "text": "國安案件需保密，但搜索與羈押須受司法節制。社會在偵辦效率、法律正義與情治監督權力間拉扯。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "intel_judicial_oversight"
+          }
+        ],
+        "mult": 0.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "設立獨立監督委員，定期向國會報告",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1
+        },
+        "setFlags": [
+          "intel_judicial_oversight"
+        ]
+      },
+      {
+        "label": "擴大偵辦權限、縮短程序",
+        "effects": {
+          "readiness": 1,
+          "stability": 1,
+          "legitimacy": -3
+        }
+      },
+      {
+        "label": "維持現行制度並加強內部稽核",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_politicized_probe",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "調查遭指政治化",
+    "text": "選舉前調查行動被質疑時機。程序不透明易淪為政治攻防，助長社會不信任。",
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 8
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "intel_judicial_oversight"
+          }
+        ],
+        "mult": 0.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "公布時程與程序，邀請專家檢視",
+        "effects": {
+          "legitimacy": 3,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "強調個案與選舉無關，不作說明",
+        "effects": {
+          "legitimacy": -2,
+          "stability": -1
+        }
+      },
+      {
+        "label": "暫緩公開行動，待選後處理",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 0,
+          "readiness": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_influencer_sponsorship",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "網路KOL與不透明業配",
+    "text": "短影音與直播成為主流資訊源，但常有來源不明的業配。過度規範恐被批管制創作，不規範則是易被利用的漏洞。",
+    "choices": [
+      {
+        "label": "要求政治與公共議題揭露贊助來源",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "approval": -1
+        },
+        "setFlags": [
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "由平台與業界自律公約處理",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "不處理，視為言論自由範圍",
+        "effects": {
+          "stability": -1,
+          "approval": -1,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "inf_wartime_cognitive",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 9,
+    "cooldown": 8,
+    "title": "危機高峰：認知戰與民心",
+    "text": "局勢升溫，資訊戰進入高峰。假消息混雜真實，傳播速度凌駕品質。每一次反應都在為下一波敘事鋪路。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 60
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "factcheck_network"
+          }
+        ],
+        "mult": 0.7
+      },
+      {
+        "if": [
+          {
+            "flag": "media_literacy"
+          }
+        ],
+        "mult": 0.8
+      }
+    ],
+    "choices": [
+      {
+        "label": "啟動查核網絡與官方單一窗口",
+        "effects": {
+          "stability": 3,
+          "legitimacy": 2,
+          "tension": -1
+        },
+        "requires": [
+          {
+            "flag": "factcheck_network"
+          }
+        ],
+        "requiresText": "需要先建立事實查核網絡"
+      },
+      {
+        "label": "領導人公開說明處境與準備",
+        "effects": {
+          "approval": 2,
+          "stability": 2,
+          "legitimacy": 1,
+          "tension": 1
+        }
+      },
+      {
+        "label": "強化平台管控與內容下架",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -3,
+          "approval": -1
+        },
+        "trigger": [
+          {
+            "event": "inf_speech_controversy",
+            "delay": 3,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "與盟友發表聯合聲明，強化信心",
+        "effects": {
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "tension": 1,
+          "stability": 1,
+          "opinion.usaTrust": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_inf_united_front_resources",
+    "category": "influence",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "對台統戰資源與績效檢討",
+    "text": "各單位以活動數量與曝光量作為績效，但台灣民意顯示部分活動無效甚至引起反感。是否該檢討現行績效邏輯？",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "cn_kpi_pressure"
+          }
+        ],
+        "mult": 1.6
+      },
+      {
+        "if": [
+          {
+            "flag": "cn_taiwan_unified"
+          }
+        ],
+        "mult": 0.7
+      }
+    ],
+    "choices": [
+      {
+        "label": "改以成效與民意回饋調整，砍掉低效專案",
+        "effects": {
+          "budget": 2,
+          "relations.taiwan": 1,
+          "tension": -1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "擴大經費與活動量",
+        "effects": {
+          "budget": -4,
+          "relations.taiwan": -1,
+          "approval": 1,
+          "tension": 1
+        }
+      },
+      {
+        "label": "聚焦民生、基層與經貿實質交流",
+        "effects": {
+          "budget": -2,
+          "relations.taiwan": 2,
+          "trade": 1,
+          "tension": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_inf_outsourced_content",
+    "category": "influence",
+    "countries": [
+      "china"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "外包內容製作：失控風險",
+    "text": "部分單位把網路內容外包給商業公司（虛構），以點擊為績效，內容失控，讓外交部門難堪。",
+    "choices": [
+      {
+        "label": "收緊審核並歸口管理",
+        "effects": {
+          "stability": 1,
+          "budget": -1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "維持分散，以成效說話",
+        "effects": {
+          "tension": 1,
+          "relations.usa": -1,
+          "approval": 1
+        }
+      },
+      {
+        "label": "縮減網路操作，轉向官方溝通",
+        "effects": {
+          "relations.taiwan": 1,
+          "relations.usa": 1,
+          "legitimacy": 1,
+          "approval": -1,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_inf_exposure_response",
+    "category": "influence",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "國際調查揭露網路輿論行動",
+    "text": "一份國際調查報告（虛構）指稱存在協調的網路輿論行動。否認、沉默或反指控都有代價。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "否認並反指控對方也在做",
+        "effects": {
+          "tension": 2,
+          "relations.usa": -2,
+          "approval": 1,
+          "legitimacy": -2
+        }
+      },
+      {
+        "label": "低調調整，不公開回應",
+        "effects": {
+          "tension": -1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "有限度表示將檢討不當的網路行為",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 2,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_inf_exchange_reciprocity",
+    "category": "influence",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "對手加強審查：反制或爭取",
+    "text": "對方強化兩岸交流審查，影響部分項目。內部對「對等反制」與「透過民間管道與優惠換取好感」產生分歧。",
+    "choices": [
+      {
+        "label": "對等反制：限縮交流與簽證",
+        "effects": {
+          "tension": 2,
+          "relations.taiwan": -3,
+          "approval": 1
+        }
+      },
+      {
+        "label": "持續提供優惠，吸引基層與青年",
+        "effects": {
+          "budget": -3,
+          "relations.taiwan": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "透過民間管道溝通調整",
+        "effects": {
+          "tension": -1,
+          "relations.taiwan": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_inf_ai_content",
+    "category": "influence",
+    "countries": [
+      "china"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "AI生成內容要不要用",
+    "text": "內部評估：生成式 AI 讓內容製作的成本大幅下降，但可歸因風險與反效果也升高。",
+    "choices": [
+      {
+        "label": "訂定審批與歸屬規範，不用於對外政治性內容",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": 1,
+          "tension": -1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "鼓勵各單位試用以提升效率",
+        "effects": {
+          "budget": -1,
+          "tension": 1,
+          "relations.usa": -1
+        }
+      },
+      {
+        "label": "僅限於對內服務與翻譯",
+        "effects": {
+          "gdp": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_inf_own_elections",
+    "category": "influence",
+    "countries": [
+      "usa"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "本國選舉面臨外部資訊干預",
+    "text": "情報機構與平台發現外部行動者試圖影響選前輿論。政府公布資訊，可能被批評為政治化；不公布，又可能錯失防線。",
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 8
+      }
+    ],
+    "choices": [
+      {
+        "label": "跨部門公開預警，解密可公開的資訊",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "與平台自願合作，避免政府直接指令",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "立法要求政治廣告與資金透明",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "不介入，避免政治化",
+        "effects": {
+          "legitimacy": -2,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "allies_info_support",
+    "category": "influence",
+    "countries": [
+      "usa",
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "支援夥伴反制資訊操弄",
+    "text": "台灣尋求經驗與培訓交流。支援可提升對方韌性，但若缺乏透明度，恐被指責介入他國內政，反而助長對方的敘事。",
+    "choices": [
+      {
+        "label": "公開透明的能力建構援助",
+        "effects": {
+          "relations.taiwan": 2,
+          "budget": -2,
+          "legitimacy": 1,
+          "opinion.taiwanSupport": 1
+        }
+      },
+      {
+        "label": "擴大案例分享與聯合演練",
+        "effects": {
+          "relations.taiwan": 3,
+          "tension": 1,
+          "budget": -2,
+          "relations.china": -1
+        }
+      },
+      {
+        "label": "維持現狀，避免介入內政",
+        "effects": {
+          "relations.taiwan": -1,
+          "relations.usa": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_inf_espionage_gap",
+    "category": "influence",
+    "countries": [
+      "japan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "反間諜法制的缺口與辯論",
+    "text": "日本的相關法制比外界想像的少，社會對補強有不同意見：支持者強調缺口與盟友合作的需要，反對者強調公民自由與歷史經驗。",
+    "choices": [
+      {
+        "label": "推動立法補強並設置第三方審查",
+        "effects": {
+          "legitimacy": 1,
+          "readiness": 1,
+          "stability": -1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "強化現有機構與情報整合，不新立專法",
+        "effects": {
+          "readiness": 1,
+          "budget": -2
+        }
+      },
+      {
+        "label": "擱置，優先維護公民自由",
+        "effects": {
+          "legitimacy": 1,
+          "readiness": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_inf_land_acquisition",
+    "category": "influence",
+    "countries": [
+      "japan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "重要設施周邊土地取得規範",
+    "text": "社會關切重要設施與離島周邊土地取得不透明。規範應對內外資一視同仁並設救濟，避免淪為針對特定國家或族群的歧視。",
+    "choices": [
+      {
+        "label": "擴大調查與申報，一視同仁設救濟",
+        "effects": {
+          "legitimacy": 1,
+          "readiness": 1,
+          "gdp": -1
+        }
+      },
+      {
+        "label": "維持現行規定，加強資訊公開",
+        "effects": {
+          "budget": -1,
+          "relations.japan": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "限制特定區域外資取得",
+        "effects": {
+          "readiness": 2,
+          "gdp": -1,
+          "trade": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_inf_narrative_wave",
+    "category": "influence",
+    "countries": [
+      "japan"
+    ],
+    "weight": 5,
+    "cooldown": 14,
+    "title": "跨境不實訊息：敘事攻勢",
+    "text": "某項政策議題出現多語言、跨平台的不實訊息，影響國內與周邊民意及貿易。",
+    "choices": [
+      {
+        "label": "多語言與科學數據說明，合作國際機構",
+        "effects": {
+          "legitimacy": 2,
+          "trade": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "外交抗議與要求平台處理",
+        "effects": {
+          "tension": 1,
+          "relations.china": -1
+        }
+      },
+      {
+        "label": "不回應，避免擴大",
+        "effects": {
+          "trade": -2,
+          "approval": -1
+        }
+      }
+    ]
+  }
+]

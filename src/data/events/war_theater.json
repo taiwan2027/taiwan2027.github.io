@@ -1,0 +1,1313 @@
+[
+  {
+    "id": "war_supply_crunch",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "物資配給",
+    "text": "{warReport}庫存下降，民生與軍需搶同一批物資。",
+    "choices": [
+      {
+        "label": "民生優先配給",
+        "effects": {
+          "approval": 2,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": -0.5,
+              "will": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "軍需優先，民生限量",
+        "effects": {
+          "approval": -3,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1,
+              "will": -3
+            }
+          }
+        ]
+      },
+      {
+        "label": "向盟友緊急調度（花錢）",
+        "effects": {
+          "budget": -4,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1.5,
+              "intl": -2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "supply",
+        "lt": 8
+      }
+    ]
+  },
+  {
+    "id": "war_casualty_opinion",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "傷亡與輿論",
+    "text": "{warReport}傷亡數字公布後，輿論分裂：有人要求停戰，有人要求加強反擊。",
+    "choices": [
+      {
+        "label": "公開完整數字並致哀",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3,
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "延後公布、統一口徑",
+        "effects": {
+          "legitimacy": -3,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "intl": -2
+            }
+          }
+        ]
+      },
+      {
+        "label": "訴諸團結、擴大撫卹",
+        "effects": {
+          "budget": -3,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 5
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "war"
+        ]
+      },
+      {
+        "war": "will",
+        "lt": 75
+      }
+    ]
+  },
+  {
+    "id": "war_ally_aid",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "盟友援助條件",
+    "text": "{warReport}盟友願提供援助，但附帶條件：公開協調機制、承擔政治風險。",
+    "choices": [
+      {
+        "label": "接受並公開協調",
+        "effects": {
+          "relations.usa": 4,
+          "relations.china": -4
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 6,
+              "supply": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "只接受人道與物資",
+        "effects": {
+          "relations.usa": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1,
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "婉拒，保持自主",
+        "effects": {
+          "approval": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": -3,
+              "will": 2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "intl",
+        "gte": 45
+      }
+    ]
+  },
+  {
+    "id": "war_mediation",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "第三方斡旋",
+    "text": "{warReport}中立國提議派出特使穿梭斡旋，先談人道走廊。",
+    "choices": [
+      {
+        "label": "同意人道走廊",
+        "effects": {
+          "world": 3,
+          "tension": -3
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 4,
+              "will": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "要求對方先停止行動",
+        "effects": {
+          "tension": -1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "拒絕，避免被迫讓步",
+        "effects": {
+          "world": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "intl": -3
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_energy_food",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "能源與糧食",
+    "text": "{warReport}進口能源與糧食運量下降，限電與物價上漲的壓力浮現。",
+    "choices": [
+      {
+        "label": "分區限電、保住產業",
+        "effects": {
+          "approval": -2,
+          "gdp": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 0.5,
+              "will": -2
+            }
+          }
+        ]
+      },
+      {
+        "label": "動用儲備、維持民生",
+        "effects": {
+          "budget": -3,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": -0.5,
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "全力護航運補",
+        "effects": {
+          "budget": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 5,
+              "supply": 0.5
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "lanes",
+        "lt": 70
+      }
+    ]
+  },
+  {
+    "id": "war_mobilization_fatigue",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "動員疲乏",
+    "text": "{warReport}後備動員多季，企業缺工、家庭負擔加重，社會出現疲態。",
+    "choices": [
+      {
+        "label": "輪替動員，分批返家",
+        "effects": {
+          "approval": 2,
+          "readiness": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "維持全面動員",
+        "effects": {
+          "approval": -3,
+          "gdp": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -3
+            }
+          }
+        ]
+      },
+      {
+        "label": "補貼企業與家庭",
+        "effects": {
+          "budget": -4,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "war"
+        ]
+      },
+      {
+        "war": "will",
+        "lt": 65
+      }
+    ]
+  },
+  {
+    "id": "war_info_war",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "資訊戰",
+    "text": "{warReport}大量謠言稱政府已準備撤離，社群恐慌擴散。",
+    "choices": [
+      {
+        "label": "即時澄清並公開資訊",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "暫時限制特定平台",
+        "effects": {
+          "legitimacy": -3,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "intl": -2
+            }
+          }
+        ]
+      },
+      {
+        "label": "交由民間查核網絡處理",
+        "effects": {
+          "stability": -1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_civil_defense",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "民防與避難",
+    "text": "{warReport}地方政府回報避難設施與物資分配不均。",
+    "choices": [
+      {
+        "label": "中央統籌補足",
+        "effects": {
+          "budget": -3,
+          "stability": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "授權地方自行調度",
+        "effects": {
+          "stability": -1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "動員志工與民間組織",
+        "effects": {
+          "stability": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "supply": -0.3
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_shipping_insurance",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "航運保險",
+    "text": "{warReport}國際保險業調高戰爭險費率，商船開始繞道或停航。",
+    "choices": [
+      {
+        "label": "政府提供戰爭險擔保",
+        "effects": {
+          "budget": -4,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 6
+            }
+          }
+        ]
+      },
+      {
+        "label": "只保障能源與糧食船",
+        "effects": {
+          "budget": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": 3,
+              "supply": 0.3
+            }
+          }
+        ]
+      },
+      {
+        "label": "不介入，交由市場",
+        "effects": {
+          "trade": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "lanes": -3
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_frontline_morale",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "前線士氣",
+    "text": "{warReport}部隊輪替延後，前線單位回報士氣下滑。",
+    "choices": [
+      {
+        "label": "提前輪替，接受戰力空窗",
+        "effects": {
+          "readiness": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "加發津貼、延後輪替",
+        "effects": {
+          "budget": -3,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "最高層親赴慰問",
+        "effects": {
+          "approval": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "intl": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_war_economy",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "china"
+    ],
+    "cooldown": 9,
+    "title": "戰時經濟",
+    "text": "{warReport}外部制裁與航運中斷衝擊出口，地方財政告急。",
+    "choices": [
+      {
+        "label": "擴大內需刺激",
+        "effects": {
+          "budget": -5,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "轉向友好市場出口",
+        "effects": {
+          "trade": 2,
+          "relations.usa": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "壓縮非必要支出",
+        "effects": {
+          "approval": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 0.5
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_war_opinion",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "china"
+    ],
+    "cooldown": 9,
+    "title": "國內輿情",
+    "text": "{warReport}戰事延長，社群出現質疑聲音，宣傳部門請示口徑。",
+    "choices": [
+      {
+        "label": "強化宣傳、壓制雜音",
+        "effects": {
+          "legitimacy": -2,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "適度公開、承認困難",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1,
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "轉移焦點至外部壓力",
+        "effects": {
+          "tension": 2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "intl": -2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_war_mediation",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "china"
+    ],
+    "cooldown": 9,
+    "title": "第三國斡旋",
+    "text": "{warReport}友好國家提議居中傳話，條件是暫停部分行動。",
+    "choices": [
+      {
+        "label": "接受傳話管道",
+        "effects": {
+          "world": 3,
+          "tension": -3
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "只同意人道安排",
+        "effects": {
+          "world": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "拒絕外部介入",
+        "effects": {
+          "world": -3,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2,
+              "intl": -3
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_war_logistics",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "china"
+    ],
+    "cooldown": 9,
+    "title": "遠程後勤",
+    "text": "{warReport}長時間行動使後勤負擔加重，軍方要求追加預算。",
+    "choices": [
+      {
+        "label": "追加預算",
+        "effects": {
+          "budget": -5,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1.5
+            }
+          }
+        ]
+      },
+      {
+        "label": "縮小行動規模",
+        "effects": {
+          "tension": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 0.5,
+              "will": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "徵用民間運力",
+        "effects": {
+          "gdp": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_ceasefire_terms",
+    "category": "crisis",
+    "weight": 40,
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "cooldown": 12,
+    "title": "停火監督",
+    "text": "停火後需要監督機制；第三方監督較可信，但限制雙方行動。",
+    "choices": [
+      {
+        "label": "同意第三方監督",
+        "effects": {
+          "world": 3,
+          "tension": -4,
+          "approval": -1
+        }
+      },
+      {
+        "label": "雙方自行通報",
+        "effects": {
+          "tension": -1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "拒絕監督，保留行動自由",
+        "effects": {
+          "tension": 3,
+          "world": -2
+        }
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "ceasefire"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_reconstruction",
+    "category": "crisis",
+    "weight": 40,
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "cooldown": 24,
+    "title": "戰後重建",
+    "text": "受損的港口、電網與產業需要重建，預算排擠其他政策。",
+    "choices": [
+      {
+        "label": "發行重建特別預算",
+        "effects": {
+          "budget": 3,
+          "gdp": 2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "優先能源與通訊",
+        "effects": {
+          "budget": -3,
+          "gdp": 3
+        }
+      },
+      {
+        "label": "引入國際重建基金",
+        "effects": {
+          "gdp": 2,
+          "relations.usa": 2,
+          "approval": -1
+        }
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "ceasefire"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_accountability",
+    "category": "crisis",
+    "weight": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 24,
+    "title": "戰爭問責",
+    "text": "國會要求成立調查委員會，檢討開戰前的判斷與應變。",
+    "choices": [
+      {
+        "label": "支持獨立調查",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -2
+        }
+      },
+      {
+        "label": "由行政部門內部檢討",
+        "effects": {
+          "legitimacy": -1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "以國安為由延後",
+        "effects": {
+          "legitimacy": -3,
+          "stability": 1
+        }
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "ceasefire"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_caucus_budget",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 6,
+    "title": "戰時特別預算",
+    "text": "{warReport}政府送來戰時特別預算，你的黨團要決定立場。",
+    "choices": [
+      {
+        "label": "全力支持，團結一致",
+        "effects": {
+          "stability": 2,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.5,
+            "unity": 3
+          }
+        ]
+      },
+      {
+        "label": "支持但要求監督條款",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.5
+          }
+        ]
+      },
+      {
+        "label": "刪減非必要項目",
+        "effects": {
+          "budget": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1,
+            "unity": -3
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_caucus_oversight",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 6,
+    "title": "戰時監督",
+    "text": "{warReport}政府擴大戰時權限，黨內有人要求監督，有人怕被扣上不團結的帽子。",
+    "choices": [
+      {
+        "label": "設跨黨監督小組",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.5
+          }
+        ]
+      },
+      {
+        "label": "暫停政治攻防",
+        "effects": {
+          "stability": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.5,
+            "unity": 2
+          }
+        ]
+      },
+      {
+        "label": "公開質詢戰情",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 1,
+            "unity": -2
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_caucus_peace",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 6,
+    "title": "和平倡議",
+    "text": "{warReport}黨內鴿派主張由國會發起和平倡議，鷹派反對。",
+    "choices": [
+      {
+        "label": "提出國會和平決議",
+        "effects": {
+          "tension": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.5,
+            "unity": -3
+          }
+        ]
+      },
+      {
+        "label": "支持政府談判立場",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 2
+          }
+        ]
+      },
+      {
+        "label": "暫不表態",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.5
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      }
+    ]
+  }
+]

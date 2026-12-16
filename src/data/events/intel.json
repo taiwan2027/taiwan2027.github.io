@@ -1,0 +1,412 @@
+[
+  {
+    "id": "intel_spy_case",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "共諜案曝光",
+    "text": "公務員涉嫌洩密給對岸，引發社會高度關注。處理過強恐導致外交緊張，過軟則損及國家安全信譽。",
+    "choices": [
+      {
+        "label": "公開起訴並說明",
+        "effects": {
+          "approval": 3,
+          "relations.china": -4,
+          "tension": 2
+        }
+      },
+      {
+        "label": "低調處理避免外交風暴",
+        "effects": {
+          "stability": -2,
+          "relations.china": 2,
+          "tension": -1
+        }
+      },
+      {
+        "label": "要求對岸說明並暫停交流",
+        "effects": {
+          "relations.china": -2,
+          "readiness": 1,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_leak",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "機敏資訊外洩",
+    "text": "一份關於國防與經濟評估的內部文件流出網路，內容涉及敏感戰略佈局。此事件可能導致盟友對我方資訊保護能力產生質疑。",
+    "choices": [
+      {
+        "label": "全面清查並究責",
+        "effects": {
+          "budget": -2,
+          "stability": 2,
+          "opinion.usaTrust": 2
+        }
+      },
+      {
+        "label": "冷處理、淡化影響",
+        "effects": {
+          "approval": -2,
+          "opinion.usaTrust": -2,
+          "tension": -1
+        }
+      },
+      {
+        "label": "向盟友主動通報",
+        "effects": {
+          "relations.usa": 3,
+          "opinion.usaTrust": 3,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_false_alarm",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "title": "誤判警訊",
+    "text": "情報偵測到對方可能異常調動，但來源可信度存疑。反應過度會造成恐慌與資源浪費。",
+    "choices": [
+      {
+        "label": "立即提高戒備",
+        "effects": {
+          "tension": 4,
+          "readiness": 3,
+          "approval": -2
+        }
+      },
+      {
+        "label": "多方核實再決定",
+        "effects": {
+          "stability": 2,
+          "tension": -1,
+          "readiness": -1
+        }
+      },
+      {
+        "label": "透過管道向對方查詢",
+        "effects": {
+          "tension": -2,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_ally_hesitation",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "盟友分享情報猶豫",
+    "text": "由於近期資訊安全環境惡化，重要盟友表示擔心資訊外洩，放慢與我方分享關鍵情報的速度。這將影響我方對區域局勢的預判能力。",
+    "choices": [
+      {
+        "label": "強化安全審查換取信任",
+        "effects": {
+          "budget": -3,
+          "opinion.usaTrust": 3,
+          "readiness": 2
+        }
+      },
+      {
+        "label": "提出互惠交換",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "自建能力降低依賴",
+        "effects": {
+          "budget": -4,
+          "readiness": -2,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_wrongful_case",
+    "category": "politics",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "反情報誤傷無辜",
+    "text": "一名學者因被錯誤指控為涉外情報活動參與者，在法院審理後獲判無罪。此案引發人權組織與學界對反滲透手段的強烈抨擊。",
+    "choices": [
+      {
+        "label": "公開道歉並賠償",
+        "effects": {
+          "approval": 3,
+          "legitimacy": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "堅持調查程序沒問題",
+        "effects": {
+          "approval": -3,
+          "legitimacy": -3,
+          "tension": 1
+        }
+      },
+      {
+        "label": "修法建立救濟機制",
+        "effects": {
+          "legitimacy": 4,
+          "budget": -1,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_blame_game",
+    "category": "politics",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "朝野互相指責",
+    "text": "在近期共諜案曝光後，在野黨指責執政黨在國安防禦上存在漏洞，而執政黨則反指在野黨在進行政治獵巫。",
+    "choices": [
+      {
+        "label": "召開跨黨派國安會議",
+        "effects": {
+          "stability": 3,
+          "approval": -1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "反擊在野指控",
+        "effects": {
+          "approval": -2,
+          "stability": -2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "交由司法、不評論",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_law_dispute",
+    "category": "politics",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "反滲透修法爭議",
+    "text": "針對擴大國安法制以應對日益嚴峻的滲透威脅，社會各界對法規範圍與公民權利保障產生激烈辯論。",
+    "choices": [
+      {
+        "label": "擴大適用範圍",
+        "effects": {
+          "readiness": 3,
+          "approval": -3,
+          "tension": 2
+        }
+      },
+      {
+        "label": "加入日落條款與救濟",
+        "effects": {
+          "legitimacy": 3,
+          "readiness": -1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "暫緩修法、先做評估",
+        "effects": {
+          "tension": -2,
+          "readiness": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "infil_exposed",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "china"
+    ],
+    "title": "我方布局遭揭露",
+    "text": "對岸揭露一批與我方往來的人士與團體，並指稱其為滲透活動。此舉旨在打擊我方在當地的影響力與社會連結。",
+    "choices": [
+      {
+        "label": "全面否認",
+        "effects": {
+          "relations.taiwan": -2,
+          "tension": 2
+        }
+      },
+      {
+        "label": "低調切割、暫停相關布局",
+        "effects": {
+          "relations.taiwan": -3,
+          "tension": -1
+        }
+      },
+      {
+        "label": "反指對方政治操作",
+        "effects": {
+          "tension": 3,
+          "relations.taiwan": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_intel_spy_case",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "china"
+    ],
+    "title": "反間諜案",
+    "text": "國家安全機關宣布破獲一起外國情報案，涉及多名在國內工作的外籍人士。此案的處理方式將影響國際商務環境與外交關係。",
+    "choices": [
+      {
+        "label": "公開宣傳警示",
+        "effects": {
+          "tension": 2,
+          "opinion.chinaDeter": 3
+        }
+      },
+      {
+        "label": "低調處理維持外資信心",
+        "effects": {
+          "gdp": 2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "與對方外交交涉",
+        "effects": {
+          "relations.usa": -2,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "intel_early_warning",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "cooldown": 12,
+    "intelAffected": true,
+    "title": "情報預警",
+    "text": "【受情報影響】情報部門提前掌握對方將升高施壓的跡象，信心高，還有時間先行布局。",
+    "choices": [
+      {
+        "label": "私下傳話、先行降溫",
+        "effects": {
+          "tension": -5,
+          "approval": -1
+        }
+      },
+      {
+        "label": "知會盟友、聯合表態",
+        "effects": {
+          "tension": -3,
+          "world": 2,
+          "relations.china": -2
+        }
+      },
+      {
+        "label": "提前提升戰備",
+        "effects": {
+          "readiness": 3,
+          "tension": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "公開示警，爭取輿論",
+        "effects": {
+          "approval": 2,
+          "tension": 1,
+          "legitimacy": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "intel_misjudgment",
+    "category": "security",
+    "weight": 0,
+    "engineQueued": true,
+    "cooldown": 12,
+    "intelAffected": true,
+    "title": "情勢誤判",
+    "text": "【受情報影響】情報可信度低，對方的調動被各單位解讀不一，只能在資訊不足下決定。",
+    "choices": [
+      {
+        "label": "當成威脅、緊急應變",
+        "effects": {
+          "tension": 5,
+          "budget": -3,
+          "readiness": 2
+        }
+      },
+      {
+        "label": "當成例行、不予回應",
+        "effects": {
+          "tension": 2,
+          "approval": -2
+        }
+      },
+      {
+        "label": "先補強情報再說",
+        "effects": {
+          "budget": -2,
+          "stability": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  }
+]

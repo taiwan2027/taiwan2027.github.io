@@ -1,0 +1,322 @@
+[
+  {
+    "id": "hc_deep_green_push",
+    "party": "hc",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "本土派施壓",
+    "text": "黨內本土派要求加速正名與降低交流。拒絕會傷團結，接受會升高緊張。",
+    "choices": [
+      {
+        "label": "接受部分正名提案",
+        "effects": {
+          "approval": 2,
+          "tension": 3,
+          "relations.china": -3
+        }
+      },
+      {
+        "label": "黨內協調、暫緩推動",
+        "effects": {
+          "stability": 1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "公開堅持維持現狀",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "hc_arms_review",
+    "party": "hc",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "security",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "軍購執行檢討",
+    "text": "立法院質疑多項軍購交貨延遲，要求檢討預算執行。",
+    "choices": [
+      {
+        "label": "追加預算、催促交貨",
+        "effects": {
+          "budget": -4,
+          "readiness": 2
+        }
+      },
+      {
+        "label": "轉向國產替代方案",
+        "effects": {
+          "budget": -2,
+          "gdp": 1,
+          "readiness": -1
+        }
+      },
+      {
+        "label": "公開檢討、撤換主管",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "hc_ally_visit",
+    "party": "hc",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "diplomacy",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "盟國議員團來訪",
+    "text": "盟國國會議員團要求高調會面。對岸已警告將有反制。",
+    "choices": [
+      {
+        "label": "高規格接待",
+        "effects": {
+          "relations.usa": 4,
+          "tension": 4,
+          "relations.china": -4
+        }
+      },
+      {
+        "label": "低調會談、不公開",
+        "effects": {
+          "relations.usa": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "婉拒延期",
+        "effects": {
+          "tension": -2,
+          "relations.usa": -3,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ca_local_faction",
+    "party": "ca",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "地方派要資源",
+    "text": "地方派系要求擴大建設補助，否則選舉不全力輔選。",
+    "choices": [
+      {
+        "label": "加碼地方補助",
+        "effects": {
+          "budget": -5,
+          "approval": 2
+        }
+      },
+      {
+        "label": "換取黨內改革承諾",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        }
+      },
+      {
+        "label": "拒絕、強調財政紀律",
+        "effects": {
+          "budget": 1,
+          "approval": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "ca_exchange_backlash",
+    "party": "ca",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "politics",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "交流引發疑慮",
+    "text": "一場兩岸交流活動引來批評，輿論質疑政府退讓。",
+    "choices": [
+      {
+        "label": "說明交流原則與底線",
+        "effects": {
+          "legitimacy": 1,
+          "relations.china": -1
+        }
+      },
+      {
+        "label": "暫停下一場交流",
+        "effects": {
+          "approval": 1,
+          "relations.china": -4
+        }
+      },
+      {
+        "label": "強調交流帶來商機",
+        "effects": {
+          "gdp": 1,
+          "approval": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "ca_us_concern",
+    "party": "ca",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "diplomacy",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "美方表達關切",
+    "text": "美方對政府放緩軍購與擴大交流表達關切。",
+    "choices": [
+      {
+        "label": "補簽一項防衛採購",
+        "effects": {
+          "budget": -5,
+          "relations.usa": 4
+        }
+      },
+      {
+        "label": "派特使說明政策",
+        "effects": {
+          "relations.usa": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "強調自主決策",
+        "effects": {
+          "approval": 1,
+          "relations.usa": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "xs_minority_squeeze",
+    "party": "xs",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "weight": 24,
+    "cooldown": 9,
+    "title": "少數政府受夾擊",
+    "text": "兩大黨聯手杯葛預算，要求內閣讓出部會。",
+    "choices": [
+      {
+        "label": "讓出一個部會換支持",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -2
+        }
+      },
+      {
+        "label": "訴諸民意、直播協商",
+        "effects": {
+          "approval": 2,
+          "stability": -2
+        }
+      },
+      {
+        "label": "縮減預算、正面迎戰",
+        "effects": {
+          "budget": 2,
+          "approval": -2,
+          "gdp": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "xs_youth_wave",
+    "party": "xs",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "polling",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "青年支持回流",
+    "text": "民調顯示青年支持回升，但他們期待居住與薪資兌現。",
+    "choices": [
+      {
+        "label": "加碼青年政策",
+        "effects": {
+          "approval": 3,
+          "budget": -4
+        }
+      },
+      {
+        "label": "穩健推進、先顧財政",
+        "effects": {
+          "budget": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "開放青年參與決策",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "xs_founder_rift",
+    "party": "xs",
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "weight": 24,
+    "cooldown": 12,
+    "title": "創黨派與青年派分歧",
+    "text": "創黨派主張與大黨合作，青年派要求保持獨立路線。",
+    "choices": [
+      {
+        "label": "支持合作路線",
+        "effects": {
+          "stability": 2,
+          "approval": -2
+        }
+      },
+      {
+        "label": "支持獨立路線",
+        "effects": {
+          "approval": 2,
+          "stability": -2
+        }
+      },
+      {
+        "label": "交由黨員投票",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        }
+      }
+    ]
+  }
+]

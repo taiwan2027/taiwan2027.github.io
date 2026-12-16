@@ -1,0 +1,519 @@
+[
+  {
+    "id": "tw_critical_industry_summit",
+    "category": "country",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 14,
+    "title": "關鍵產業供應鏈協調",
+    "text": "全球客戶與盟友希望在關鍵技術產業上取得更穩定的供應，並要求你的政府表明立場。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "強化國內產業聚落",
+        "effects": {
+          "budget": -6,
+          "gdp": 5,
+          "trade": 3
+        }
+      },
+      {
+        "label": "與盟友共同投資、分散布局",
+        "effects": {
+          "budget": -3,
+          "trade": 4,
+          "relations.usa": 4
+        }
+      },
+      {
+        "label": "優先滿足國內需求",
+        "effects": {
+          "stability": 2,
+          "trade": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_energy_security",
+    "category": "country",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "島嶼能源安全辯論",
+    "text": "能源高度仰賴進口與海運，各界要求提高能源韌性。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "energy_buffer"
+          }
+        ],
+        "mult": 0.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大能源儲備與多元來源",
+        "effects": {
+          "budget": -6,
+          "stability": 3,
+          "trade": 1
+        },
+        "setFlags": [
+          "energy_buffer"
+        ],
+        "requires": [
+          {
+            "stat": "budget",
+            "gte": 12
+          }
+        ],
+        "requiresText": "需要財政能力 ≥ 12"
+      },
+      {
+        "label": "加速本土與再生能源布建",
+        "effects": {
+          "budget": -5,
+          "gdp": 2,
+          "stability": 2
+        }
+      },
+      {
+        "label": "維持現行配置",
+        "effects": {
+          "stability": -2,
+          "budget": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_civil_resilience",
+    "category": "country",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "全民韌性與民防推廣",
+    "text": "社會對災害與危機準備的需求上升，地方政府與民間團體希望有更清楚的指引。",
+    "conditions": [
+      {
+        "stat": "readiness",
+        "lt": 75
+      }
+    ],
+    "choices": [
+      {
+        "label": "強化民防與災害演練",
+        "effects": {
+          "budget": -3,
+          "readiness": 3,
+          "stability": 2,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "與社區合作推廣",
+        "effects": {
+          "budget": -2,
+          "approval": 2,
+          "stability": 2
+        }
+      },
+      {
+        "label": "簡化辦理",
+        "effects": {
+          "approval": 1,
+          "readiness": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_property_stress",
+    "category": "country",
+    "countries": [
+      "china"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "房地產與地方債務壓力",
+    "text": "房市調整拖累地方財政與銀行資產品質，金融風險的外溢受到關注。",
+    "conditions": [
+      {
+        "stat": "gdp",
+        "lt": 85
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大地方紓困與融資支持",
+        "effects": {
+          "budget": -6,
+          "stability": 3,
+          "gdp": 2
+        }
+      },
+      {
+        "label": "推動市場出清",
+        "effects": {
+          "gdp": -3,
+          "stability": -3,
+          "budget": 2
+        }
+      },
+      {
+        "label": "分階段整頓並設立緩衝機制",
+        "effects": {
+          "budget": -3,
+          "stability": 1,
+          "legitimacy": 1,
+          "gdp": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_youth_unemployment",
+    "category": "country",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "青年就業壓力",
+    "text": "高學歷青年的就業市場吃緊，社群上的不滿情緒升高。",
+    "choices": [
+      {
+        "label": "擴大就業補貼與基層職缺",
+        "effects": {
+          "budget": -4,
+          "stability": 3,
+          "approval": 3
+        }
+      },
+      {
+        "label": "扶植新興產業創造職缺",
+        "effects": {
+          "budget": -5,
+          "gdp": 3,
+          "trade": 1
+        }
+      },
+      {
+        "label": "強化輿情管理",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -3,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_export_controls",
+    "category": "country",
+    "countries": [
+      "china"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "技術出口管制壓力",
+    "text": "先進技術的取得受到更多限制，產業界要求政府提出對策。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "加速自主技術投入",
+        "effects": {
+          "budget": -6,
+          "gdp": 3,
+          "trade": -2
+        }
+      },
+      {
+        "label": "擴大與其他市場的合作",
+        "effects": {
+          "budget": -3,
+          "trade": 4
+        }
+      },
+      {
+        "label": "透過談判尋求鬆綁",
+        "effects": {
+          "relations.usa": 3,
+          "trade": 2,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_budget_standoff",
+    "category": "country",
+    "countries": [
+      "usa"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "預算案僵局",
+    "text": "行政與立法部門在預算案上陷入僵局，部分政府機關面臨停擺風險。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lt": 85
+      }
+    ],
+    "choices": [
+      {
+        "label": "與兩黨談判折衷方案",
+        "effects": {
+          "legitimacy": 3,
+          "budget": 2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "動用行政權限繞過僵局",
+        "effects": {
+          "approval": 2,
+          "legitimacy": -4,
+          "budget": 3
+        }
+      },
+      {
+        "label": "接受暫時停擺",
+        "effects": {
+          "budget": -4,
+          "stability": -3,
+          "approval": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_burden_sharing",
+    "category": "country",
+    "countries": [
+      "usa"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "盟友分擔責任議題",
+    "text": "國內要求盟友承擔更多區域防衛成本，盟友則希望維持穩定的安全承諾。",
+    "choices": [
+      {
+        "label": "要求盟友提高防衛投入",
+        "effects": {
+          "relations.japan": -2,
+          "readiness": 2,
+          "budget": 2
+        }
+      },
+      {
+        "label": "擴大聯合研發與共同生產",
+        "effects": {
+          "budget": -4,
+          "relations.japan": 3,
+          "relations.taiwan": 2,
+          "readiness": 3
+        }
+      },
+      {
+        "label": "維持現行安排",
+        "effects": {
+          "relations.usa": -2,
+          "budget": 1,
+          "opinion.defenseSpending": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "us_polarization",
+    "category": "country",
+    "countries": [
+      "usa"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "政治極化加劇",
+    "text": "兩黨對立使重大政策推動困難，選民對政治體制的信任下滑。",
+    "conditions": [
+      {
+        "stat": "approval",
+        "lt": 58
+      }
+    ],
+    "choices": [
+      {
+        "label": "推動跨黨派倡議",
+        "effects": {
+          "legitimacy": 3,
+          "approval": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "動員核心支持者",
+        "effects": {
+          "approval": 3,
+          "stability": -3,
+          "legitimacy": -2
+        }
+      },
+      {
+        "label": "聚焦經濟與民生議題",
+        "effects": {
+          "budget": -4,
+          "approval": 3,
+          "stability": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_aging_workforce",
+    "category": "country",
+    "countries": [
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 14,
+    "title": "高齡化與勞動力短缺",
+    "text": "勞動人口持續下降，照護與製造業都出現人力缺口。",
+    "choices": [
+      {
+        "label": "擴大育兒與勞動參與支持",
+        "effects": {
+          "budget": -5,
+          "stability": 3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "引進技術人才",
+        "effects": {
+          "budget": -2,
+          "gdp": 3,
+          "approval": -2
+        }
+      },
+      {
+        "label": "推動自動化與機器人應用",
+        "effects": {
+          "budget": -4,
+          "gdp": 3,
+          "trade": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_disaster_preparedness",
+    "category": "country",
+    "countries": [
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "大規模災害整備檢討",
+    "text": "近期災害使各界重新檢視基礎設施與疏散機制的整備程度。",
+    "choices": [
+      {
+        "label": "加固關鍵基礎設施",
+        "effects": {
+          "budget": -6,
+          "stability": 3,
+          "gdp": 1
+        }
+      },
+      {
+        "label": "強化預警與疏散機制",
+        "effects": {
+          "budget": -3,
+          "stability": 2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "延後預算",
+        "effects": {
+          "budget": 2,
+          "stability": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp_defense_budget_debate",
+    "category": "country",
+    "countries": [
+      "japan"
+    ],
+    "weight": 8,
+    "cooldown": 14,
+    "title": "防衛預算與安保政策辯論",
+    "text": "區域情勢變化，國內對防衛預算規模與安保政策的方向出現激烈討論。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "大幅提高防衛預算",
+        "effects": {
+          "budget": -7,
+          "readiness": 6,
+          "approval": -3,
+          "tension": 2
+        },
+        "requires": [
+          {
+            "stat": "budget",
+            "gte": 20
+          }
+        ],
+        "requiresText": "需要財政能力 ≥ 20"
+      },
+      {
+        "label": "漸進調整並強化同盟協調",
+        "effects": {
+          "budget": -3,
+          "readiness": 3,
+          "relations.usa": 3
+        }
+      },
+      {
+        "label": "維持現行防衛架構",
+        "effects": {
+          "approval": 1,
+          "readiness": -1
+        }
+      }
+    ]
+  }
+]

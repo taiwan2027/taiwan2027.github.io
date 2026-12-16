@@ -1,0 +1,169 @@
+[
+  {
+    "id": "partner_initiative",
+    "category": "diplomacy",
+    "weight": 10,
+    "cooldown": 10,
+    "title": "國際夥伴提出合作倡議",
+    "text": "區域夥伴提出經濟韌性與危機協調合作倡議。",
+    "choices": [
+      {
+        "label": "積極參與",
+        "effects": {
+          "budget": -2,
+          "trade": 4,
+          "legitimacy": 3
+        }
+      },
+      {
+        "label": "有限度參與",
+        "effects": {
+          "trade": 2,
+          "relations.usa": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "暫不加入",
+        "effects": {
+          "approval": -1,
+          "relations.china": 1,
+          "trade": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "allied_consultation",
+    "category": "diplomacy",
+    "weight": 7,
+    "cooldown": 10,
+    "title": "盟友高層磋商",
+    "text": "與主要夥伴的關係穩定，對方提出一輪高層磋商，議程由雙方各自提案。",
+    "conditions": [
+      {
+        "relation": "usa",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "深化聯合規劃與演練",
+        "effects": {
+          "relations.usa": 4,
+          "readiness": 3,
+          "budget": -3,
+          "tension": 2
+        }
+      },
+      {
+        "label": "聚焦經濟與科技合作",
+        "effects": {
+          "relations.usa": 3,
+          "trade": 3,
+          "gdp": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "維持現有合作水準",
+        "effects": {
+          "relations.usa": -1,
+          "budget": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sanctions_pressure",
+    "category": "diplomacy",
+    "weight": 7,
+    "cooldown": 12,
+    "title": "經濟制裁與反制壓力",
+    "text": "緊張局勢使貿易成為角力工具，出口與進口都面臨新的限制。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 60
+      },
+      {
+        "stat": "tension",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "與夥伴協調共同因應",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "trade": -3,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "單方面採取反制",
+        "effects": {
+          "trade": -6,
+          "tension": 3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "尋求豁免與談判",
+        "effects": {
+          "budget": -2,
+          "trade": -2,
+          "tension": -2
+        }
+      },
+      {
+        "label": "透過既有的區域經貿網絡轉移市場",
+        "effects": {
+          "trade": -1,
+          "stability": 1,
+          "budget": -1
+        },
+        "requires": [
+          {
+            "flag": "trade_network"
+          }
+        ],
+        "requiresText": "需要先建立區域經貿網絡（區域經貿長期計畫）"
+      }
+    ]
+  },
+  {
+    "id": "international_forum_invite",
+    "category": "diplomacy",
+    "weight": 6,
+    "cooldown": 14,
+    "title": "國際論壇邀請",
+    "text": "一場區域性國際論壇邀請你的代表出席，議程涵蓋經濟、衛生與氣候。",
+    "choices": [
+      {
+        "label": "派高階代表積極發言",
+        "effects": {
+          "legitimacy": 4,
+          "budget": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "以專業與經濟議題參與",
+        "effects": {
+          "legitimacy": 2,
+          "trade": 2
+        }
+      },
+      {
+        "label": "婉拒出席",
+        "effects": {
+          "legitimacy": -1,
+          "relations.china": 1,
+          "approval": -1
+        }
+      }
+    ]
+  }
+]

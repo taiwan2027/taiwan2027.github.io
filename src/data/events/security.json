@@ -1,0 +1,430 @@
+[
+  {
+    "id": "regional_military_activity",
+    "category": "security",
+    "weight": 10,
+    "cooldown": 8,
+    "title": "區域軍事活動增加",
+    "text": "區域軍事活動升高，各方呼籲保持克制。政府需要在戰備、溝通與經濟信心間取得平衡。",
+    "weightMods": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 50
+          }
+        ],
+        "mult": 1.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "提升防衛整備",
+        "effects": {
+          "budget": -4,
+          "readiness": 5,
+          "tension": 4
+        }
+      },
+      {
+        "label": "啟動危機溝通",
+        "effects": {
+          "tension": -5,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "暫不調整政策",
+        "effects": {
+          "approval": -1,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "gray_zone_pressure",
+    "category": "security",
+    "weight": 10,
+    "cooldown": 8,
+    "title": "灰色地帶施壓行動",
+    "text": "非傳統手段的施壓持續出現，介於日常活動與對抗之間，難以用單一標準回應。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "提升監控並公開事實",
+        "effects": {
+          "budget": -3,
+          "readiness": 3,
+          "legitimacy": 2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "外交抗議並尋求夥伴聲援",
+        "effects": {
+          "relations.usa": 3,
+          "relations.japan": 3,
+          "tension": 1
+        }
+      },
+      {
+        "label": "保持克制、避免升級",
+        "effects": {
+          "tension": -3,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "airspace_incident",
+    "category": "security",
+    "weight": 9,
+    "cooldown": 10,
+    "title": "空域近距離接觸事件",
+    "text": "雙方航空器在爭議空域發生近距離接觸，現場人員的誤判可能引發連鎖反應。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "啟動危機熱線溝通",
+        "effects": {
+          "tension": -5,
+          "legitimacy": 1
+        },
+        "trigger": [
+          {
+            "event": "hotline_followup",
+            "delay": 1,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "公開抗議並加強巡護",
+        "effects": {
+          "readiness": 2,
+          "budget": -3,
+          "tension": 3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "強化現場交戰規則但不公開",
+        "effects": {
+          "tension": -1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "hotline_followup",
+    "category": "security",
+    "weight": 0,
+    "title": "危機熱線運作順利",
+    "text": "雙方透過熱線釐清了誤判，各方期待把這次經驗制度化。",
+    "choices": [
+      {
+        "label": "建立常態化溝通機制",
+        "effects": {
+          "tension": -4,
+          "legitimacy": 3,
+          "budget": -1,
+          "relations.china": 3
+        }
+      },
+      {
+        "label": "公開成果、爭取民意肯定",
+        "effects": {
+          "approval": 3,
+          "tension": -1
+        }
+      },
+      {
+        "label": "低調維持現狀",
+        "effects": {
+          "tension": -2,
+          "relations.china": 1,
+          "readiness": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cyber_incident",
+    "category": "security",
+    "weight": 8,
+    "cooldown": 10,
+    "title": "關鍵基礎設施遭網路攻擊",
+    "text": "政府與能源、通訊系統偵測到異常入侵，部分服務短暫中斷。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "cyber_hardening"
+          }
+        ],
+        "mult": 0.4
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面強化關鍵基礎設施資安",
+        "effects": {
+          "budget": -5,
+          "stability": 2,
+          "readiness": 2
+        },
+        "setFlags": [
+          "cyber_hardening"
+        ]
+      },
+      {
+        "label": "公開溯源並對外說明",
+        "effects": {
+          "legitimacy": 2,
+          "tension": 3,
+          "approval": 1
+        }
+      },
+      {
+        "label": "低調修補漏洞",
+        "effects": {
+          "stability": -2,
+          "budget": -1
+        },
+        "random": [
+          {
+            "weight": 7,
+            "effects": {},
+            "text": "事件沒有擴大。"
+          },
+          {
+            "weight": 3,
+            "effects": {
+              "legitimacy": -3,
+              "approval": -2
+            },
+            "text": "漏洞被媒體披露，引發信任危機。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "defense_procurement_delay",
+    "category": "military",
+    "weight": 8,
+    "cooldown": 12,
+    "title": "裝備與軍需採購延宕",
+    "text": "重要採購案進度落後，整備時程被迫往後延。",
+    "conditions": [
+      {
+        "stat": "readiness",
+        "lt": 62
+      },
+      {
+        "stat": "budget",
+        "gte": 30
+      }
+    ],
+    "choices": [
+      {
+        "label": "增列預算趕上進度",
+        "effects": {
+          "budget": -6,
+          "readiness": 5
+        },
+        "acts": [
+          {
+            "type": "procure",
+            "turns": -1
+          }
+        ]
+      },
+      {
+        "label": "調整採購優先順序",
+        "effects": {
+          "readiness": 2,
+          "budget": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "procure",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "label": "公開檢討進度與責任",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -2,
+          "readiness": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "conscription_debate",
+    "category": "military",
+    "weight": 8,
+    "cooldown": 14,
+    "title": "兵役與後備動員制度辯論",
+    "text": "社會對役期、訓練品質與後備動員效率意見分歧。",
+    "conditions": [
+      {
+        "stat": "readiness",
+        "lt": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "延長訓練時間",
+        "effects": {
+          "readiness": 6,
+          "approval": -5,
+          "stability": -2
+        }
+      },
+      {
+        "label": "精實訓練內容與裝備",
+        "effects": {
+          "budget": -5,
+          "readiness": 4
+        }
+      },
+      {
+        "label": "維持現狀",
+        "effects": {
+          "approval": 1,
+          "readiness": -1,
+          "stability": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "crisis_escalation_spiral",
+    "category": "security",
+    "weight": 20,
+    "cooldown": 6,
+    "title": "危機螺旋式升高",
+    "text": "雙方的相互防範措施彼此強化，情勢有失控的風險，各國都在觀察你的下一步。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 70
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "crisis_cell"
+          }
+        ],
+        "mult": 0.6
+      }
+    ],
+    "choices": [
+      {
+        "label": "召開緊急多邊外交會議",
+        "effects": {
+          "tension": -8,
+          "budget": -3,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "尋求第三方斡旋",
+        "effects": {
+          "tension": -4,
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "trade": -1
+        }
+      },
+      {
+        "label": "啟動民防與韌性演練",
+        "effects": {
+          "readiness": 4,
+          "stability": -2,
+          "tension": 2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "提高戰備等級",
+        "effects": {
+          "readiness": 8,
+          "tension": 5,
+          "budget": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "detente_opportunity",
+    "category": "security",
+    "weight": 12,
+    "cooldown": 12,
+    "title": "緩和契機",
+    "text": "區域氣氛趨緩，各方釋出善意，這是調整長期安排的少見窗口。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "lte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "擴大經貿與人員交流",
+        "effects": {
+          "trade": 4,
+          "tension": -3,
+          "budget": -1
+        }
+      },
+      {
+        "label": "保持謹慎、持續溝通",
+        "effects": {
+          "legitimacy": 2,
+          "tension": -1
+        }
+      },
+      {
+        "label": "趁緩和期強化社會韌性",
+        "effects": {
+          "readiness": 4,
+          "budget": -4,
+          "stability": 2
+        }
+      }
+    ]
+  }
+]

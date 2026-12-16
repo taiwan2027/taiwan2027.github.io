@@ -1,0 +1,307 @@
+[
+  {
+    "id": "public_spending_demand",
+    "category": "politics",
+    "weight": 10,
+    "cooldown": 10,
+    "title": "國內要求增加公共支出",
+    "text": "社會團體要求政府增加公共服務與社會保障投入。",
+    "choices": [
+      {
+        "label": "增加公共服務",
+        "effects": {
+          "budget": -5,
+          "stability": 5,
+          "approval": 3
+        }
+      },
+      {
+        "label": "與各界協商分期推動",
+        "effects": {
+          "legitimacy": 4,
+          "approval": 1
+        }
+      },
+      {
+        "label": "暫緩支出",
+        "effects": {
+          "budget": 3,
+          "approval": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "protest_wave",
+    "category": "politics",
+    "weight": 10,
+    "cooldown": 10,
+    "title": "街頭抗議升溫",
+    "text": "多個團體串聯走上街頭，訴求涵蓋民生、勞動與施政透明度。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "approval",
+            "lt": 45
+          },
+          {
+            "stat": "stability",
+            "lt": 50
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開對話並設立協商機制",
+        "effects": {
+          "legitimacy": 3,
+          "approval": 1,
+          "budget": -2
+        }
+      },
+      {
+        "label": "讓步部分政策",
+        "effects": {
+          "budget": -5,
+          "stability": 4,
+          "approval": 2
+        }
+      },
+      {
+        "label": "強硬處理、維持原案",
+        "effects": {
+          "stability": 2,
+          "approval": -4,
+          "legitimacy": -4
+        },
+        "trigger": [
+          {
+            "event": "civil_unrest_escalation",
+            "delay": 2,
+            "chance": 0.7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "civil_unrest_escalation",
+    "category": "politics",
+    "weight": 0,
+    "title": "社會對立擴大",
+    "text": "先前的處置引發更大規模的抗議，各界要求政府正面回應。",
+    "choices": [
+      {
+        "label": "啟動獨立調查並公開結果",
+        "effects": {
+          "legitimacy": 4,
+          "budget": -2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "全面讓步、重啟協商",
+        "effects": {
+          "budget": -7,
+          "stability": 6,
+          "approval": 3
+        }
+      },
+      {
+        "label": "持續強硬",
+        "effects": {
+          "stability": -6,
+          "legitimacy": -6,
+          "approval": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "disinformation_campaign",
+    "category": "politics",
+    "weight": 8,
+    "cooldown": 10,
+    "title": "假訊息與認知戰攻勢",
+    "text": "社群平台上出現大量針對政府與社會議題的不實訊息，民眾信任受到侵蝕。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "media_literacy"
+          }
+        ],
+        "mult": 0.5
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開澄清並與平台合作",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 2,
+          "relations.china": -2
+        }
+      },
+      {
+        "label": "投資媒體識讀與事實查核",
+        "effects": {
+          "budget": -4,
+          "stability": 3,
+          "legitimacy": 3
+        },
+        "setFlags": [
+          "media_literacy"
+        ]
+      },
+      {
+        "label": "低調處理、避免擴大",
+        "effects": {
+          "stability": -3,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cabinet_scandal",
+    "category": "politics",
+    "weight": 6,
+    "cooldown": 16,
+    "title": "官員爭議案件",
+    "text": "媒體報導一名高階官員涉及利益衝突，反對勢力要求究責。",
+    "conditions": [
+      {
+        "stat": "approval",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "當事官員下台並啟動調查",
+        "effects": {
+          "approval": -2,
+          "legitimacy": 4
+        }
+      },
+      {
+        "label": "內部處分、不對外公布",
+        "effects": {
+          "approval": -4,
+          "legitimacy": -3
+        }
+      },
+      {
+        "label": "全力辯護、指控是政治操作",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "pre_election_pressure",
+    "category": "politics",
+    "weight": 14,
+    "cooldown": 12,
+    "title": "選前壓力",
+    "text": "選舉將近，各方期待政府在民生議題上有所表現，也有人質疑政策是否淪為選舉操作。",
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 3
+      }
+    ],
+    "choices": [
+      {
+        "label": "推出短期福利措施",
+        "effects": {
+          "budget": -6,
+          "approval": 6,
+          "stability": 2
+        }
+      },
+      {
+        "label": "強調長期施政成果",
+        "effects": {
+          "approval": 2,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "避免選舉導向的政策操作",
+        "effects": {
+          "legitimacy": 3,
+          "approval": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "natural_disaster",
+    "category": "politics",
+    "weight": 5,
+    "cooldown": 10,
+    "title": "重大天然災害",
+    "text": "颱風、地震或豪雨造成部分地區停水停電，需要跨部會救災與重建。",
+    "choices": [
+      {
+        "label": "全力救災與重建",
+        "effects": {
+          "budget": -7,
+          "stability": 3,
+          "approval": 4
+        },
+        "requires": [
+          {
+            "stat": "budget",
+            "gte": 10
+          }
+        ],
+        "requiresText": "財政能力不足以全力救災（需要 ≥ 10）"
+      },
+      {
+        "label": "有限度救助並接受國際援助",
+        "effects": {
+          "budget": -3,
+          "stability": 1,
+          "approval": 1,
+          "relations.usa": 2,
+          "relations.japan": 2
+        },
+        "random": [
+          {
+            "weight": 6,
+            "effects": {},
+            "text": "國際援助及時到位。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "stability": -3,
+              "approval": -2
+            },
+            "text": "救援延遲引發批評。"
+          }
+        ]
+      },
+      {
+        "label": "依既有機制處理",
+        "effects": {
+          "stability": -4,
+          "approval": -4,
+          "budget": 1
+        }
+      }
+    ]
+  }
+]

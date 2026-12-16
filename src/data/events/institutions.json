@@ -1,0 +1,1006 @@
+[
+  {
+    "id": "un_unga_resolution_vote",
+    "category": "institution",
+    "countries": [
+      "usa",
+      "china",
+      "japan"
+    ],
+    "schedule": {
+      "month": 9
+    },
+    "cooldown": 11,
+    "title": "聯合國大會決議草案表決",
+    "text": "聯合國大會就區域局勢與航行安全的決議草案進入表決。決議沒有強制力，但票數會成為各國外交聲望的計分板。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "multilateral_credibility"
+          }
+        ],
+        "mult": 1.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "領銜提案並動員共同提案國",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "tension": 1
+        },
+        "random": [
+          {
+            "weight": 6,
+            "effects": {
+              "approval": 1,
+              "legitimacy": 2
+            },
+            "text": "決議以明顯多數通過。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "legitimacy": -2
+            },
+            "text": "票數不如預期，被解讀為外交挫敗。"
+          }
+        ]
+      },
+      {
+        "label": "投贊成票但不領銜",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "棄權、保留彈性",
+        "effects": {
+          "tension": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_un_participation_campaign",
+    "category": "institution",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 16,
+    "title": "爭取聯合國專業議題參與",
+    "text": "台灣雖非會員，仍於公共衛生、民航、氣候等領域爭取專業身分參與。議程排入本身即是外交動員。",
+    "choices": [
+      {
+        "label": "與友邦及理念相近國家共同提案",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 2,
+          "legitimacy": 3,
+          "tension": 1,
+          "budget": -2
+        },
+        "random": [
+          {
+            "weight": 4,
+            "effects": {
+              "legitimacy": 2
+            },
+            "text": "獲得多國公開表態支持。"
+          },
+          {
+            "weight": 6,
+            "effects": {
+              "approval": -1
+            },
+            "text": "議程被程序性擱置。"
+          }
+        ]
+      },
+      {
+        "label": "強調專業與公共價值，爭取技術性參與",
+        "effects": {
+          "legitimacy": 2,
+          "trade": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "低調務實、避免公開對抗",
+        "effects": {
+          "tension": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "unsc_emergency_session",
+    "category": "institution",
+    "countries": [
+      "usa",
+      "china"
+    ],
+    "weight": 14,
+    "cooldown": 8,
+    "title": "安理會緊急會議",
+    "text": "常任理事國既是當事方，也是裁決者：你手上的票是外交工具，也是聲譽成本。否決權可以擋住文本，卻擋不住輿論。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "推動降溫與克制的決議草案",
+        "effects": {
+          "tension": -4,
+          "legitimacy": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "行使否決權，阻擋對自己不利的文本",
+        "effects": {
+          "approval": 2,
+          "legitimacy": -3,
+          "tension": 1,
+          "relations.japan": -1
+        }
+      },
+      {
+        "label": "接受主席聲明這類較軟性的成果",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "unsc_lobbying",
+    "category": "institution",
+    "countries": [
+      "taiwan",
+      "japan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "向安理會成員通報與遊說",
+    "text": "你不是安理會的決策者，但仍有管道：向理事國通報情勢、爭取列入議程，或請友好國家在會上發言。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "與友好理事國合作，爭取列入議程",
+        "effects": {
+          "relations.usa": 2,
+          "legitimacy": 2,
+          "budget": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "透過媒體與公民社會對外說明",
+        "effects": {
+          "legitimacy": 1,
+          "approval": 1
+        }
+      },
+      {
+        "label": "避免國際化，以免被視為升級",
+        "effects": {
+          "tension": -2,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "legal_track_initiated",
+    "category": "institution",
+    "countries": [
+      "japan",
+      "usa"
+    ],
+    "weight": 6,
+    "cooldown": 18,
+    "title": "是否走國際法處理海事爭端",
+    "text": "海洋法公約提供仲裁與法庭管道，但管轄權需當事方同意，且裁決缺乏強制執行力，贏了未必能改變現狀。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "提出程序並公開法律主張",
+        "effects": {
+          "legitimacy": 4,
+          "tension": 2,
+          "budget": -3
+        },
+        "setFlags": [
+          "legal_record"
+        ],
+        "trigger": [
+          {
+            "event": "arbitration_nonparticipation",
+            "delay": 3,
+            "chance": 0.7
+          }
+        ]
+      },
+      {
+        "label": "以外交與談判為主",
+        "effects": {
+          "tension": -1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "與夥伴聯合聲明，支持既有裁決與國際法",
+        "effects": {
+          "legitimacy": 2,
+          "relations.usa": 1,
+          "relations.japan": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "arbitration_nonparticipation",
+    "category": "institution",
+    "weight": 0,
+    "title": "對方拒絕出庭，程序仍繼續",
+    "text": "對方聲明不接受、不參與，也不承認管轄。依公約規定，缺席不會阻止程序進行，但也意味著最終裁決沒有被執行的把握。",
+    "choices": [
+      {
+        "label": "繼續程序，爭取完整裁決",
+        "effects": {
+          "legitimacy": 3,
+          "tension": 2
+        },
+        "trigger": [
+          {
+            "event": "arbitration_award_outcome",
+            "delay": 4
+          }
+        ]
+      },
+      {
+        "label": "暫停程序，改採談判",
+        "effects": {
+          "tension": -2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "同步尋求聯合國大會等政治管道的支持",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "relations.usa": 1
+        },
+        "trigger": [
+          {
+            "event": "arbitration_award_outcome",
+            "delay": 5,
+            "chance": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arbitration_award_outcome",
+    "category": "institution",
+    "weight": 0,
+    "title": "裁決公布：法律上的勝利",
+    "text": "裁決對你的主要法律主張大致有利，但對方宣布不接受、不執行。法律上的勝利，要怎麼變成現實中的影響力，是下一道題。",
+    "choices": [
+      {
+        "label": "推動夥伴公開承認裁決並納入外交聲明",
+        "effects": {
+          "legitimacy": 3,
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "tension": 2
+        },
+        "setFlags": [
+          "legal_record"
+        ]
+      },
+      {
+        "label": "把裁決作為談判與降溫的底線",
+        "effects": {
+          "tension": -2,
+          "legitimacy": 2
+        }
+      },
+      {
+        "label": "淡化處理、避免激化",
+        "effects": {
+          "tension": -3,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_legal_standing_gap",
+    "category": "institution",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 16,
+    "title": "無法進入法庭的法律論點",
+    "text": "國際法院訴訟僅限國家，台灣難以直接起訴或透過聯合國管道。如何將法律論點送入國際討論，成為一門技術活。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "由專家與非政府機構提交法律意見並公開發表",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "推動友好國家在其訴訟與聲明中納入相同論點",
+        "effects": {
+          "legitimacy": 3,
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "以國內法與雙邊協定先行鞏固",
+        "effects": {
+          "legitimacy": 1,
+          "trade": 1,
+          "budget": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_international_law_posture",
+    "category": "institution",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 16,
+    "title": "對國際法程序與判例的立場",
+    "text": "近年的海事法律程序與裁決引發國內外討論：是否接受外部裁決，以及如何在國際法話語權上競爭，是決策者的兩難。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "維持不接受、不參與的立場",
+        "effects": {
+          "approval": 2,
+          "legitimacy": -2,
+          "relations.usa": -1,
+          "relations.japan": -1
+        }
+      },
+      {
+        "label": "發布白皮書，由學界與媒體闡述自身法律論述",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "選擇性參與國際法對話與規則談判",
+        "effects": {
+          "legitimacy": 2,
+          "tension": -1,
+          "budget": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "icj_advisory_request",
+    "category": "institution",
+    "countries": [
+      "usa",
+      "japan",
+      "china"
+    ],
+    "weight": 5,
+    "cooldown": 20,
+    "title": "是否推動請求國際法院諮詢",
+    "text": "聯合國大會可請求國際法院提供法律諮詢意見。雖無強制力，但常作為國際法解釋的重要依據。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 35
+      }
+    ],
+    "choices": [
+      {
+        "label": "領銜推動聯大決議，請求諮詢意見",
+        "effects": {
+          "legitimacy": 3,
+          "tension": 2,
+          "budget": -2
+        },
+        "trigger": [
+          {
+            "event": "advisory_opinion_issued",
+            "delay": 5,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "支持但不領銜",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": 1,
+          "tension": 1
+        }
+      },
+      {
+        "label": "主張政治爭端不宜以司法管道處理",
+        "effects": {
+          "legitimacy": -1,
+          "approval": 1,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "advisory_opinion_issued",
+    "category": "institution",
+    "weight": 0,
+    "title": "諮詢意見公布",
+    "text": "意見釐清了部分原則，但與具體案情保持距離。各方都在挑對自己有利的段落引用。",
+    "choices": [
+      {
+        "label": "把它當作政策與外交論述的基礎",
+        "effects": {
+          "legitimacy": 3,
+          "relations.usa": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "低調呼應、避免過度解讀",
+        "effects": {
+          "legitimacy": 1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "公開質疑其適用性",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "wto_dispute",
+    "category": "institution",
+    "weight": 7,
+    "cooldown": 14,
+    "title": "貿易爭端：是否提交WTO",
+    "text": "雙方貿易限制引發爭端。WTO提供法律管道，但上訴程序近年受阻，常導致勝訴結果懸而未決。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 55
+      },
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "提出申訴並蒐集法律論據",
+        "effects": {
+          "legitimacy": 2,
+          "trade": -1,
+          "budget": -1
+        },
+        "trigger": [
+          {
+            "event": "wto_ruling",
+            "delay": 5,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "透過雙邊協商處理",
+        "effects": {
+          "trade": 1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "援引國家安全例外採取反制",
+        "effects": {
+          "trade": -4,
+          "tension": 2,
+          "approval": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "wto_ruling",
+    "category": "institution",
+    "weight": 0,
+    "title": "爭端解決小組報告出爐",
+    "text": "報告認定部分措施不符規則，但敗訴方宣布提出上訴，而上訴程序難以運作。勝訴的法律結論，仍待現實中的政治意願去兌現。",
+    "choices": [
+      {
+        "label": "接受並要求對方依規則調整",
+        "effects": {
+          "legitimacy": 2,
+          "trade": 2
+        }
+      },
+      {
+        "label": "改採替代仲裁或多方臨時安排",
+        "effects": {
+          "legitimacy": 1,
+          "trade": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "把結果作為談判籌碼",
+        "effects": {
+          "tension": -1,
+          "trade": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "g20_summit",
+    "category": "institution",
+    "countries": [
+      "usa",
+      "china",
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 12,
+    "title": "G20 峰會",
+    "text": "G20 以經濟與金融治理為核心，成員間的安全分歧常在場邊浮現。多數成員不希望峰會被單一議題綁架。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "world",
+            "lt": 55
+          },
+          {
+            "stat": "tension",
+            "gte": 40
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "推動全球經濟與金融穩定聯合聲明",
+        "effects": {
+          "world": 2,
+          "legitimacy": 2,
+          "trade": 2,
+          "budget": -1
+        }
+      },
+      {
+        "label": "把握場邊雙邊會談管控分歧",
+        "effects": {
+          "tension": -3,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "堅持把區域安全議題納入議程",
+        "effects": {
+          "tension": 2,
+          "approval": 1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_g20_outside",
+    "category": "institution",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "非G20成員仍受決議影響",
+    "text": "台灣雖非G20成員，但全球供應鏈、金融監理與債務決議仍將直接影響產業與金融市場。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "world",
+            "lt": 55
+          },
+          {
+            "stat": "tension",
+            "gte": 40
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "透過APEC與友好國遊說",
+        "effects": {
+          "trade": 2,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "與成員國企業及智庫建立管道",
+        "effects": {
+          "trade": 2,
+          "relations.usa": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "自行調整政策對接標準",
+        "effects": {
+          "gdp": 1,
+          "trade": 1,
+          "budget": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "apec_trade_facilitation",
+    "category": "institution",
+    "countries": [
+      "usa",
+      "china",
+      "japan"
+    ],
+    "schedule": {
+      "month": 11
+    },
+    "cooldown": 11,
+    "title": "APEC 領袖週",
+    "text": "APEC 以共識與自願為原則，決議沒有法律拘束力，卻是各經濟體測試貿易與供應鏈合作意願的場域。",
+    "conditions": [
+      {
+        "stat": "trade",
+        "gte": 50
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "flag": "trade_network"
+          }
+        ],
+        "mult": 1.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "推動供應鏈韌性與貿易便捷化倡議",
+        "effects": {
+          "trade": 4,
+          "budget": -1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "簽署區域供應鏈備援合作備忘",
+        "effects": {
+          "trade": 3,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "優先保護本國產業、保留立場",
+        "effects": {
+          "approval": 2,
+          "trade": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_apec_chinese_taipei",
+    "category": "institution",
+    "countries": [
+      "taiwan"
+    ],
+    "schedule": {
+      "month": 11
+    },
+    "cooldown": 11,
+    "title": "以中華台北出席APEC",
+    "text": "台灣以「中華台北」的名義參與 APEC。領袖代表的層級、場邊會談與會議安排，常成為外交細節上的角力。",
+    "choices": [
+      {
+        "label": "派具經貿影響力的特使，爭取雙邊會談",
+        "effects": {
+          "trade": 3,
+          "legitimacy": 2,
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "專注議題倡議，不在名義上起爭議",
+        "effects": {
+          "trade": 2,
+          "tension": -1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "因名義與安排爭議，降低曝光度",
+        "effects": {
+          "legitimacy": -1,
+          "approval": -1,
+          "tension": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "freedom_of_navigation_debate",
+    "category": "institution",
+    "countries": [
+      "usa",
+      "japan"
+    ],
+    "weight": 6,
+    "cooldown": 14,
+    "title": "航行與飛越自由的法律立場",
+    "text": "各國對海域法律地位與軍艦通行權有不同主張。你的做法同時是法律表態，也是政治訊號。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開闡述法律依據並維持例行通行",
+        "effects": {
+          "legitimacy": 2,
+          "tension": 2,
+          "readiness": 1
+        }
+      },
+      {
+        "label": "與夥伴發表聯合聲明、不採新行動",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": 1,
+          "relations.japan": 1
+        }
+      },
+      {
+        "label": "暫緩公開表態以避免升級",
+        "effects": {
+          "tension": -2,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "multilateral_plan",
+    "category": "focus",
+    "weight": 6,
+    "once": true,
+    "title": "國際法與多邊外交長期計畫",
+    "text": "外交與法務部門提出一份多年期計畫。資源有限，必須決定先押注哪條路線；成果不會立刻顯現，卻會改變之後遇到危機時手上的選項。",
+    "conditions": [
+      {
+        "stat": "legitimacy",
+        "gte": 40
+      },
+      {
+        "stat": "budget",
+        "gte": 25
+      }
+    ],
+    "choices": [
+      {
+        "label": "路線：國際法專才與法律紀錄累積",
+        "effects": {
+          "budget": -4,
+          "relations.usa": 1,
+          "readiness": 1
+        },
+        "setFlags": [
+          "focus_law"
+        ],
+        "trigger": [
+          {
+            "event": "focus_law_milestone",
+            "delay": 6
+          }
+        ]
+      },
+      {
+        "label": "路線：多邊機構的長期參與",
+        "effects": {
+          "budget": -4,
+          "relations.usa": 1,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "focus_multilateral"
+        ],
+        "trigger": [
+          {
+            "event": "focus_multilateral_milestone",
+            "delay": 6
+          }
+        ]
+      },
+      {
+        "label": "路線：區域經貿網絡與規則對接",
+        "effects": {
+          "budget": -4,
+          "trade": 2,
+          "relations.china": -1
+        },
+        "setFlags": [
+          "focus_network"
+        ],
+        "trigger": [
+          {
+            "event": "focus_network_milestone",
+            "delay": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_law_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "國際法計畫：第一階段完成",
+    "text": "專業團隊、判例資料庫與對外法律論述已經成形，開始被盟友與學界引用。",
+    "choices": [
+      {
+        "label": "擴大專才培訓與資料庫",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 3
+        },
+        "setFlags": [
+          "legal_record"
+        ]
+      },
+      {
+        "label": "與國際學術機構合作出版",
+        "effects": {
+          "legitimacy": 1,
+          "relations.usa": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "legal_record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_multilateral_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "多邊參與計畫",
+    "text": "你在多個平台建立了固定的代表與工作小組，外交信用開始累積。",
+    "choices": [
+      {
+        "label": "擴大參與的機構與工作小組",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 3,
+          "relations.usa": 1,
+          "relations.japan": 1
+        },
+        "setFlags": [
+          "multilateral_credibility"
+        ]
+      },
+      {
+        "label": "聚焦少數關鍵平台、深耕關係",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "setFlags": [
+          "multilateral_credibility"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "focus_network_milestone",
+    "category": "focus",
+    "weight": 0,
+    "title": "區域經貿網絡計畫",
+    "text": "與多個經濟體的規則對接與供應鏈合作陸續落地，單一市場的依賴度下降。",
+    "choices": [
+      {
+        "label": "擴大簽署更多雙邊與區域安排",
+        "effects": {
+          "budget": -3,
+          "trade": 4,
+          "legitimacy": 1
+        },
+        "setFlags": [
+          "trade_network"
+        ]
+      },
+      {
+        "label": "先把既有安排落實與檢討",
+        "effects": {
+          "trade": 3,
+          "stability": 1
+        },
+        "setFlags": [
+          "trade_network"
+        ]
+      }
+    ]
+  }
+]

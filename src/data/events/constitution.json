@@ -1,0 +1,783 @@
+[
+  {
+    "id": "tw_nc_filed",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "在野黨團提出不信任案",
+    "text": "在野黨團達三分之一連署，對行政院長提不信任案。提出 72 小時後、48 小時內記名表決，全體過半贊成即通過。",
+    "choices": [
+      {
+        "label": "與各黨團協商，讓步部分爭議政策",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "lobby",
+            "value": 0.25
+          },
+          {
+            "type": "ncVote"
+          }
+        ]
+      },
+      {
+        "label": "動員友好黨團與社會輿論，爭取搖擺席次",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "lobby",
+            "value": 0.15
+          },
+          {
+            "type": "ncVote"
+          }
+        ]
+      },
+      {
+        "label": "預先更換行政院長，使不信任案失去對象",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "replacePremier",
+            "stance": "crossparty"
+          }
+        ]
+      },
+      {
+        "label": "不另外動作，依程序等待表決",
+        "acts": [
+          {
+            "type": "ncVote"
+          }
+        ],
+        "effects": {
+          "stability": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_nc_passed",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "不信任案通過",
+    "text": "立法院通過對行政院長的不信任案，行政院長應於十日內提出辭職，並得同時呈請總統解散立法院。",
+    "choices": [
+      {
+        "label": "諮詢立法院長後，宣告解散立法院",
+        "requires": [
+          {
+            "pol": "canDissolve",
+            "eq": 1
+          }
+        ],
+        "requiresText": "目前不能解散立法院（戒嚴或緊急命令生效期間不得解散；憲法增修條文第 2 條第 5 項）。",
+        "acts": [
+          {
+            "type": "dissolve"
+          }
+        ],
+        "effects": {
+          "stability": -2,
+          "approval": -2,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "接受辭職，任命本黨資深人士為新行政院長",
+        "effects": {
+          "approval": -1,
+          "stability": -1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "appointPremier",
+            "stance": "ruling"
+          }
+        ]
+      },
+      {
+        "label": "任命跨黨派人選，釋出合作訊號",
+        "effects": {
+          "legitimacy": 2,
+          "approval": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "appointPremier",
+            "stance": "crossparty"
+          }
+        ]
+      },
+      {
+        "label": "任命專業文官，組成專業內閣",
+        "effects": {
+          "stability": 1,
+          "approval": -1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "appointPremier",
+            "stance": "technocrat"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_snap_campaign",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "解散後的選戰策略",
+    "text": "立法院解散，60 日內改選，期間法案審議暫停。選民怎麼看解散，取決於誰該為府會僵局負責。",
+    "choices": [
+      {
+        "label": "強調國會僵局、請選民表態",
+        "effects": {
+          "stability": -1,
+          "approval": 1,
+          "legitimacy": -1
+        },
+        "random": [
+          {
+            "weight": 6,
+            "acts": [
+              {
+                "type": "campaignBoost",
+                "value": 3
+              }
+            ],
+            "text": "訴求引起共鳴，執政黨動員力提高。"
+          },
+          {
+            "weight": 4,
+            "acts": [
+              {
+                "type": "campaignBoost",
+                "value": -2
+              }
+            ],
+            "text": "訴求被批評為政治操作，部分中間選民反感。"
+          }
+        ]
+      },
+      {
+        "label": "低調穩健，強調施政成果",
+        "effects": {
+          "budget": -2,
+          "approval": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "campaignBoost",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "label": "呼籲各黨不分黨派，維持政府與民生運作",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_post_election_cabinet",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "選後組閣",
+    "text": "選舉結果確定，總統須決定行政院長人選。",
+    "choices": [
+      {
+        "label": "任命本黨資深人士",
+        "acts": [
+          {
+            "type": "appointPremier",
+            "stance": "ruling"
+          }
+        ],
+        "effects": {
+          "approval": 2,
+          "legitimacy": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "任命跨黨派人選",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "appointPremier",
+            "stance": "crossparty"
+          }
+        ]
+      },
+      {
+        "label": "任命專業文官",
+        "acts": [
+          {
+            "type": "appointPremier",
+            "stance": "technocrat"
+          }
+        ],
+        "effects": {
+          "stability": 2,
+          "approval": 1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "留任現任行政院長，不做更動",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_impeachment_filed",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "彈劾案送交憲法法庭",
+    "text": "立法院以三分之二通過總統彈劾案，送憲法法庭。法庭六個月內裁判，大法官三分之二同意即成立、應即解職。",
+    "choices": [
+      {
+        "label": "聘請辯護人，公開答辯",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "低調處理，專注施政",
+        "effects": {
+          "stability": 1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "呼籲尊重司法，避免對立",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_recall_filed",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "總統罷免案成立",
+    "text": "立法院通過總統罷免案，60 日內交付投票；須選舉人總額過半投票、有效票過半同意。就職未滿一年不得罷免。",
+    "choices": [
+      {
+        "label": "公開說明施政成果，呼籲選民審慎判斷",
+        "effects": {
+          "approval": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "強調程序與投票門檻，呼籲理性討論",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "不主動表態，專注於施政",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_bill_dispute",
+    "category": "constitution",
+    "weight": 7,
+    "cooldown": 8,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "窒礙難行法案爭議",
+    "text": "立法院通過一項法案，行政院認為執行上有重大困難。",
+    "conditions": [
+      {
+        "pol": "lyDissolved",
+        "eq": 0
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "pol": "divided",
+            "eq": 1
+          }
+        ],
+        "mult": 2.5
+      },
+      {
+        "if": [
+          {
+            "pol": "lyMajority",
+            "eq": 1
+          }
+        ],
+        "mult": 0.3
+      }
+    ],
+    "choices": [
+      {
+        "label": "公布施行，日後再尋求修法",
+        "effects": {
+          "approval": -1,
+          "stability": 1
+        }
+      },
+      {
+        "label": "核可行政院移請覆議",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "reconsider"
+          }
+        ],
+        "requires": [
+          {
+            "pol": "lyDissolved",
+            "eq": 0
+          }
+        ],
+        "requiresText": "立法院解散期間無法覆議。"
+      },
+      {
+        "label": "聲請憲法法庭審理（機關爭議）",
+        "random": [
+          {
+            "weight": 4,
+            "effects": {
+              "legitimacy": 3
+            },
+            "text": "憲法法庭認定行政部門的見解有理由。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "legitimacy": -2,
+              "approval": -1
+            },
+            "text": "憲法法庭認定立法部門的見解有理由。"
+          },
+          {
+            "weight": 2,
+            "effects": {
+              "stability": 1
+            },
+            "text": "憲法法庭作出折衷判決，雙方各有取捨。"
+          }
+        ],
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_budget_review",
+    "category": "constitution",
+    "schedule": {
+      "month": 11
+    },
+    "cooldown": 11,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "年度中央政府總預算審議",
+    "text": "行政院總預算送立法院審議，是府會角力的場域；拖太久，政府運作與民意都受壓（法定期限待查證）。",
+    "choices": [
+      {
+        "label": "與各黨團協商，接受部分刪減與附帶決議",
+        "effects": {
+          "budget": -3,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "budgetDeadlock",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "label": "堅持原案，不輕易讓步",
+        "random": [
+          {
+            "weight": 6,
+            "effects": {
+              "approval": -2,
+              "stability": -2
+            },
+            "acts": [
+              {
+                "type": "budgetDeadlock",
+                "delta": 2
+              }
+            ],
+            "text": "審議陷入僵局，部分施政計畫延宕。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "legitimacy": 1
+            },
+            "text": "在各方折衝後，預算大致按原案通過。"
+          }
+        ],
+        "effects": {
+          "approval": -1,
+          "stability": -1,
+          "legitimacy": -1
+        }
+      },
+      {
+        "label": "對立法院的預算決議移請覆議",
+        "effects": {
+          "budget": -1,
+          "approval": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "reconsider"
+          }
+        ],
+        "requires": [
+          {
+            "pol": "lyDissolved",
+            "eq": 0
+          }
+        ],
+        "requiresText": "立法院解散期間無法覆議。"
+      }
+    ]
+  },
+  {
+    "id": "tw_court_organ_dispute",
+    "category": "constitution",
+    "weight": 5,
+    "cooldown": 14,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "憲法法庭受理機關爭議案",
+    "text": "憲法法庭受理一件國家最高機關間的權限爭議（機關爭議案件）。",
+    "choices": [
+      {
+        "label": "尊重程序，提出書面意見",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1,
+          "approval": -1
+        },
+        "random": [
+          {
+            "weight": 4,
+            "effects": {
+              "stability": 1
+            },
+            "text": "判決確認的職權劃分，使府會協商出現新基礎。"
+          },
+          {
+            "weight": 4,
+            "effects": {
+              "approval": -1
+            },
+            "text": "判決對行政部門不利，需調整作法。"
+          },
+          {
+            "weight": 2,
+            "effects": {},
+            "text": "法庭以程序理由駁回，爭議維持原狀。"
+          }
+        ]
+      },
+      {
+        "label": "公開批評對手主張",
+        "effects": {
+          "legitimacy": -1,
+          "approval": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_court_law_review",
+    "category": "constitution",
+    "weight": 5,
+    "cooldown": 14,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "憲法法庭審查法律的合憲性",
+    "text": "憲法法庭就一項爭議性法律進行法規範憲法審查。判決結果可能使政策被迫調整，也可能使既有制度獲得確認。",
+    "choices": [
+      {
+        "label": "表示尊重判決，並研議配套",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1,
+          "approval": -1
+        },
+        "random": [
+          {
+            "weight": 5,
+            "effects": {
+              "stability": 1
+            },
+            "text": "判決使該項爭議暫告一段落。"
+          },
+          {
+            "weight": 5,
+            "effects": {
+              "stability": -1,
+              "budget": -2
+            },
+            "text": "判決要求限期修法，行政與立法部門需投入資源調整。"
+          }
+        ]
+      },
+      {
+        "label": "不公開評論，交由相關部會處理",
+        "effects": {
+          "stability": -1,
+          "approval": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_emergency_option",
+    "category": "constitution",
+    "weight": 3,
+    "cooldown": 18,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "是否發布緊急命令",
+    "text": "情勢惡化，有人主張發布緊急命令。須經行政院會議決議，十日內送立法院追認，否則失效；長期使用會侵蝕合法性。",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "tension",
+            "gte": 70
+          },
+          {
+            "stat": "stability",
+            "lt": 38
+          },
+          {
+            "stat": "budget",
+            "lt": 15
+          }
+        ]
+      },
+      {
+        "pol": "emergency",
+        "eq": 0
+      }
+    ],
+    "choices": [
+      {
+        "label": "發布緊急命令（緊急危難處置）",
+        "acts": [
+          {
+            "type": "emergencyDecree",
+            "kind": "crisis"
+          }
+        ],
+        "effects": {
+          "stability": 2,
+          "approval": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "發布緊急命令（財政經濟重大變故處置）",
+        "requires": [
+          {
+            "stat": "budget",
+            "lt": 30
+          }
+        ],
+        "requiresText": "財政尚未緊迫到需要動用財政緊急命令。",
+        "acts": [
+          {
+            "type": "emergencyDecree",
+            "kind": "fiscal"
+          }
+        ],
+        "effects": {
+          "budget": -2,
+          "stability": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "不發布，依現行法律與預算程序因應",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_local_election_aftermath",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "縣市首長選舉之後",
+    "text": "地方選舉結果出爐。新任縣市首長將在年底就職，中央與地方的合作方式、預算分配與政黨的下一步布局，都要重新調整。",
+    "choices": [
+      {
+        "label": "內閣小幅改組，回應選民訊息",
+        "effects": {
+          "approval": 2,
+          "stability": -1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "邀集新任縣市首長協商中央地方合作",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "維持施政方向，強調全國議題",
+        "effects": {
+          "approval": -1,
+          "legitimacy": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_coalition_breakdown",
+    "category": "constitution",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "聯合政府出現裂痕",
+    "text": "執政聯盟在預算、兩岸立場與人事上的分歧累積，夥伴黨揚言退出政府。媒體開始討論倒閣與改選的可能。",
+    "choices": [
+      {
+        "label": "讓步挽留：追加夥伴黨的政策承諾",
+        "effects": {
+          "budget": -3,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "coalitionPatch",
+            "stability": 25,
+            "consensus": 10
+          }
+        ]
+      },
+      {
+        "label": "重新協商共同政策綱領",
+        "effects": {
+          "approval": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "coalitionPatch",
+            "stability": 15,
+            "consensus": 15
+          }
+        ]
+      },
+      {
+        "label": "讓聯合政府破局，改以少數政府執政",
+        "effects": {
+          "approval": 1,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "coalitionBreak",
+            "why": "聯合政府協商破局"
+          }
+        ]
+      }
+    ]
+  }
+]

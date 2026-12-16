@@ -1,0 +1,2214 @@
+[
+  {
+    "id": "cs_hotline_proposal",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "熱線提議",
+    "text": "第三方建議兩岸建立危機熱線，避免意外升級。對岸態度未明。",
+    "choices": [
+      {
+        "label": "公開支持並提出具體方案",
+        "effects": {
+          "tension": -3,
+          "approval": -1,
+          "world": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 6,
+            "text": "對岸表示「可以研究」，未拒絕熱線構想"
+          }
+        ],
+        "setFlags": [
+          "cs_hotline"
+        ],
+        "trigger": [
+          {
+            "event": "cs_official_contact",
+            "delay": 6,
+            "chance": 0.7
+          }
+        ]
+      },
+      {
+        "label": "私下試探，不對外說",
+        "effects": {
+          "tension": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸透過民間管道回應，態度低調"
+          }
+        ],
+        "setFlags": [
+          "cs_hotline"
+        ],
+        "trigger": [
+          {
+            "event": "cs_official_contact",
+            "delay": 6,
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "要求對方先停止施壓",
+        "effects": {
+          "tension": 1,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -4,
+            "text": "對岸批評你「設置前提」，熱線構想擱置"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "ruling": "ca"
+          }
+        ],
+        "mult": 1.5
+      }
+    ]
+  },
+  {
+    "id": "cs_official_contact",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "官方接觸",
+    "text": "熱線構想有進展，雙方主管部門可望首次正式接觸。",
+    "choices": [
+      {
+        "label": "派副首長級官員出席",
+        "effects": {
+          "tension": -4,
+          "legitimacy": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 8,
+            "text": "對岸肯定接觸「有建設性」，降低對你的批評力道"
+          }
+        ],
+        "setFlags": [
+          "cs_contact"
+        ],
+        "trigger": [
+          {
+            "event": "cs_trade_talks",
+            "delay": 6,
+            "chance": 0.7
+          }
+        ]
+      },
+      {
+        "label": "只派技術官員",
+        "effects": {
+          "tension": -2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 4,
+            "text": "對岸認為層級太低，但同意保持聯繫"
+          }
+        ],
+        "setFlags": [
+          "cs_contact"
+        ]
+      },
+      {
+        "label": "先擱置，觀望國內反應",
+        "effects": {
+          "approval": 1,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸指責你「缺乏誠意」"
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_trade_talks",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "經貿協議談判",
+    "text": "雙方開始談經貿協議，焦點在市場開放與敏感產業保護。",
+    "choices": [
+      {
+        "label": "擴大開放、換取關稅優惠",
+        "effects": {
+          "trade": 4,
+          "gdp": 2,
+          "approval": -3,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 6,
+            "text": "對岸表示將「對台灣同胞採取更多惠及措施」"
+          }
+        ],
+        "setFlags": [
+          "cs_trade_deal"
+        ]
+      },
+      {
+        "label": "只談有限項目",
+        "effects": {
+          "trade": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "對岸同意分階段談，但要求政治表態"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cs_talks_redline",
+            "delay": 6,
+            "chance": 0.8
+          }
+        ]
+      },
+      {
+        "label": "堅持保護敏感產業",
+        "effects": {
+          "approval": 2,
+          "trade": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸批評你「拖延協商」，暫停部分優惠"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cs_talks_redline",
+            "delay": 6,
+            "chance": 0.6
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_talks_redline",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "談判紅線",
+    "text": "對岸要求在聲明中加入政治表述，國內各界強烈反彈。",
+    "choices": [
+      {
+        "label": "拒絕，談判暫停",
+        "effects": {
+          "approval": 3,
+          "tension": 3,
+          "trade": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -8,
+            "text": "對岸宣布談判暫停，指你「破壞基礎」"
+          }
+        ],
+        "setFlags": [
+          "cs_talks_broken"
+        ],
+        "trigger": [
+          {
+            "event": "cs_talks_resume",
+            "delay": 12,
+            "chance": 0.8
+          }
+        ]
+      },
+      {
+        "label": "提出模糊表述的折衷",
+        "effects": {
+          "tension": -2,
+          "approval": -2,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 4,
+            "text": "對岸表示「可以繼續談」，但國內質疑你讓步"
+          }
+        ]
+      },
+      {
+        "label": "交國會公開討論",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "對岸觀望你國內的辯論結果"
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_talks_resume",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "恢復協商的條件",
+    "text": "談判中斷一段時間後，對岸透過中間人表示可在特定條件下恢復。",
+    "choices": [
+      {
+        "label": "接受中間人的程序安排",
+        "effects": {
+          "tension": -4,
+          "approval": -1,
+          "world": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 6,
+            "text": "對岸同意恢復事務性協商"
+          }
+        ]
+      },
+      {
+        "label": "要求對方先撤回施壓措施",
+        "effects": {
+          "tension": 1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -2,
+            "text": "對岸不接受前提，僵局持續"
+          }
+        ]
+      },
+      {
+        "label": "先恢復民間交流就好",
+        "effects": {
+          "tension": -2,
+          "trade": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸同意先恢復部分民間往來"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "flag": "cs_talks_broken"
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_youth_exchange",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "青年交流",
+    "text": "兩岸青年交流團申請增加，國內有人支持也有人擔心統戰。",
+    "choices": [
+      {
+        "label": "放寬並納入公開審查",
+        "effects": {
+          "tension": -2,
+          "stability": -1,
+          "trade": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸稱讚交流「有溫度」，擴大邀請"
+          }
+        ]
+      },
+      {
+        "label": "維持現行規模",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸未特別回應"
+          }
+        ]
+      },
+      {
+        "label": "暫停公部門參與",
+        "effects": {
+          "approval": 1,
+          "tension": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸批評你「阻礙交流」"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "cs": "attitude",
+            "gte": 55
+          }
+        ],
+        "mult": 1.5
+      }
+    ]
+  },
+  {
+    "id": "cs_coastguard_fishing",
+    "category": "security",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "海警與漁船糾紛",
+    "text": "雙方海巡與漁船在作業海域發生糾紛，漁民要求政府保護。",
+    "choices": [
+      {
+        "label": "加派巡護、保護漁民",
+        "effects": {
+          "approval": 2,
+          "tension": 3,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸稱「依法管轄」，海警活動增加"
+          }
+        ],
+        "setFlags": [
+          "cs_gray"
+        ],
+        "trigger": [
+          {
+            "event": "cs_airspace_activity",
+            "delay": 6,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "透過民間組織協調作業秩序",
+        "effects": {
+          "tension": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸同意由民間組織協調，糾紛暫緩"
+          }
+        ]
+      },
+      {
+        "label": "公開抗議並通報國際",
+        "effects": {
+          "world": 2,
+          "tension": 1,
+          "relations.china": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -2,
+            "text": "對岸批評你「國際化」漁業糾紛"
+          }
+        ],
+        "setFlags": [
+          "cs_gray"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_airspace_activity",
+    "category": "security",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 24,
+    "title": "空域活動增加",
+    "text": "對岸在周邊空域活動頻率上升，媒體每日報導，民眾不安。",
+    "choices": [
+      {
+        "label": "例行回應、低調處理",
+        "effects": {
+          "tension": -1,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "對岸維持活動頻率，未再升高"
+          }
+        ]
+      },
+      {
+        "label": "公開每日動態、強化監控",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -2,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "對岸稱「例行訓練」，活動持續"
+          }
+        ]
+      },
+      {
+        "label": "透過熱線或第三方要求降溫",
+        "effects": {
+          "tension": -3,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "對岸活動頻率小幅下降"
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_cable_incident",
+    "category": "security",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 10,
+    "cooldown": 36,
+    "title": "海纜中斷",
+    "text": "對外通訊海纜發生中斷，原因待查，離島通訊受影響。",
+    "choices": [
+      {
+        "label": "啟動備援並公開調查",
+        "effects": {
+          "budget": -3,
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸否認涉入，稱「勿炒作」"
+          }
+        ]
+      },
+      {
+        "label": "與盟友共同調查",
+        "effects": {
+          "relations.usa": 2,
+          "tension": 2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸批評你「勾連外部勢力」"
+          }
+        ]
+      },
+      {
+        "label": "先修復、不公開歸因",
+        "effects": {
+          "tension": -1,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "對岸未回應，事件逐漸淡化"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "flag": "cs_gray"
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_intl_space",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "國際組織參與",
+    "text": "國際組織年會將至，你是否爭取以觀察員身分參與？",
+    "choices": [
+      {
+        "label": "全力爭取並動員友邦",
+        "effects": {
+          "world": 2,
+          "relations.usa": 2,
+          "tension": 2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -4,
+            "text": "對岸動員反對，並在場外施壓"
+          }
+        ],
+        "setFlags": [
+          "cs_intl_push"
+        ]
+      },
+      {
+        "label": "以專業團體名義參與",
+        "effects": {
+          "world": 1,
+          "tension": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "對岸未強烈反對"
+          }
+        ]
+      },
+      {
+        "label": "今年不提案",
+        "effects": {
+          "tension": -2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "對岸稱讚你「務實」"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "ruling": "hc"
+          }
+        ],
+        "mult": 1.5
+      }
+    ]
+  },
+  {
+    "id": "cs_info_campaign",
+    "category": "security",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "對岸宣傳攻勢",
+    "text": "社群出現大量質疑政府的內容，來源疑似境外。",
+    "choices": [
+      {
+        "label": "公開說明、加強媒體識讀",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸稱「台灣當局自導自演」"
+          }
+        ]
+      },
+      {
+        "label": "要求平台加註來源",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "對岸批評你「打壓言論」"
+          }
+        ]
+      },
+      {
+        "label": "不回應，避免擴大",
+        "effects": {
+          "approval": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "宣傳持續但影響有限"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_farm_import_ban",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "農漁產品禁令",
+    "text": "對岸以檢疫為由暫停進口部分農漁產品，產地價格下跌。",
+    "choices": [
+      {
+        "label": "政府收購並開拓新市場",
+        "effects": {
+          "budget": -4,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "對岸表示「依法檢疫」，未解除禁令"
+          }
+        ],
+        "setFlags": [
+          "cs_econ_pressure"
+        ],
+        "trigger": [
+          {
+            "event": "cs_tourism_controls",
+            "delay": 6,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "派業者團體協商解禁",
+        "effects": {
+          "tension": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸同意部分恢復，但附帶條件"
+          }
+        ]
+      },
+      {
+        "label": "向國際組織申訴",
+        "effects": {
+          "world": 2,
+          "trade": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸批評你「政治操作」，擴大禁令範圍"
+          }
+        ],
+        "setFlags": [
+          "cs_econ_pressure"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "cs": "attitude",
+            "lt": 40
+          }
+        ],
+        "mult": 2
+      }
+    ]
+  },
+  {
+    "id": "cs_tourism_controls",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 24,
+    "title": "旅遊與交流管制",
+    "text": "對岸限制赴台旅遊，觀光業者抗議，地方經濟受衝擊。",
+    "choices": [
+      {
+        "label": "補助觀光業、拓展其他客源",
+        "effects": {
+          "budget": -3,
+          "gdp": 1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸維持管制"
+          }
+        ]
+      },
+      {
+        "label": "提議恢復小三通與團客",
+        "effects": {
+          "tension": -2,
+          "trade": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸稱「樂見交流」，部分放寬"
+          }
+        ]
+      },
+      {
+        "label": "對等限制對方團體",
+        "effects": {
+          "approval": 1,
+          "tension": 2,
+          "trade": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸批評你「升高對立」"
+          }
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_taishang",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 10,
+    "cooldown": 36,
+    "title": "台商處境",
+    "text": "在對岸經營的台商反映經營環境變差，要求政府協助。",
+    "choices": [
+      {
+        "label": "設回流與轉移輔導方案",
+        "effects": {
+          "budget": -3,
+          "gdp": 1,
+          "relations.china": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -2,
+            "text": "對岸表示「歡迎台商留下」，加碼優惠"
+          }
+        ]
+      },
+      {
+        "label": "透過民間管道協助溝通",
+        "effects": {
+          "tension": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "對岸同意個案協處"
+          }
+        ]
+      },
+      {
+        "label": "要求企業自負風險",
+        "effects": {
+          "approval": -2,
+          "budget": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸加強對台商的拉攏"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "flag": "cs_econ_pressure"
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_supply_chain",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "供應鏈依賴",
+    "text": "研究報告指出關鍵原料仍高度依賴對岸，產業要求政策方向。",
+    "choices": [
+      {
+        "label": "補助分散來源",
+        "effects": {
+          "budget": -4,
+          "gdp": -1,
+          "relations.usa": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -2,
+            "text": "對岸稱「脫鉤損人不利己」"
+          }
+        ]
+      },
+      {
+        "label": "維持現狀、建立預警",
+        "effects": {
+          "budget": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸未特別回應"
+          }
+        ]
+      },
+      {
+        "label": "擴大兩岸產業合作",
+        "effects": {
+          "gdp": 2,
+          "trade": 2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 4,
+            "text": "對岸歡迎合作，提出更多招商方案"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "ruling": "ca"
+          }
+        ],
+        "mult": 1.4
+      }
+    ]
+  },
+  {
+    "id": "cs_energy_shipping",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "能源運補風險",
+    "text": "天然氣進口高度依賴海運，安全存量受到檢討。",
+    "choices": [
+      {
+        "label": "提高安全存量",
+        "effects": {
+          "budget": -4,
+          "stability": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸稱「台灣當局製造恐慌」"
+          }
+        ]
+      },
+      {
+        "label": "與盟友簽長期供應協議",
+        "effects": {
+          "budget": -2,
+          "relations.usa": 2,
+          "relations.japan": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "對岸未直接回應"
+          }
+        ]
+      },
+      {
+        "label": "暫不調整",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "專家警告風險持續"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 45
+      },
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_election_reaction",
+    "category": "politics",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 12,
+    "title": "對岸評論選舉",
+    "text": "選後對岸發表評論，對新的國會組成表達立場。",
+    "choices": [
+      {
+        "label": "回應「尊重民主結果」",
+        "effects": {
+          "legitimacy": 2,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "對岸重申立場，但語氣平穩"
+          }
+        ]
+      },
+      {
+        "label": "提議選後重啟溝通",
+        "effects": {
+          "tension": -3,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 4,
+            "text": "對岸表示「看實際行動」"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cs_party_conflict",
+            "delay": 6,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "不回應",
+        "effects": {
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸持續評論"
+          }
+        ]
+      }
+    ],
+    "engineQueued": true,
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_party_conflict",
+    "category": "politics",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "黨內兩岸路線之爭",
+    "text": "黨內對兩岸路線意見分歧，有人主張交流、有人主張防衛。",
+    "choices": [
+      {
+        "label": "召開路線會議、統一口徑",
+        "effects": {
+          "stability": 1,
+          "approval": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸觀望你的路線"
+          }
+        ]
+      },
+      {
+        "label": "偏向交流派",
+        "effects": {
+          "tension": -2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "對岸稱讚「理性聲音」"
+          }
+        ]
+      },
+      {
+        "label": "偏向防衛派",
+        "effects": {
+          "approval": 1,
+          "tension": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸批評「對抗路線」"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "ruling": "xs"
+          }
+        ],
+        "mult": 1.5
+      }
+    ]
+  },
+  {
+    "id": "cs_referendum_reaction",
+    "category": "politics",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 48,
+    "title": "公投引發對岸反應",
+    "text": "國內提出與兩岸定位有關的公投，對岸發出警告。",
+    "choices": [
+      {
+        "label": "照程序辦理",
+        "effects": {
+          "legitimacy": 2,
+          "tension": 3
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -5,
+            "text": "對岸警告「後果自負」，軍事活動增加"
+          }
+        ],
+        "setFlags": [
+          "cs_gray"
+        ]
+      },
+      {
+        "label": "呼籲理性、降低對立",
+        "effects": {
+          "tension": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "對岸持續施壓但未升級"
+          }
+        ]
+      },
+      {
+        "label": "強調這是內政",
+        "effects": {
+          "approval": 2,
+          "tension": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "對岸發表強硬聲明"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cs_identity_division",
+    "category": "politics",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "統獨議題撕裂",
+    "text": "統獨爭議在社群與家庭間引發對立，社會氣氛緊繃。",
+    "choices": [
+      {
+        "label": "推動跨黨對話平台",
+        "effects": {
+          "stability": 2,
+          "budget": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "對岸未特別回應"
+          }
+        ]
+      },
+      {
+        "label": "強調維持現狀共識",
+        "effects": {
+          "stability": 1,
+          "tension": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 1,
+            "text": "對岸稱「現狀正在改變」"
+          }
+        ]
+      },
+      {
+        "label": "不介入社會討論",
+        "effects": {
+          "stability": -2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "對岸借機宣傳台灣內部分裂"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_work_meeting",
+    "category": "politics",
+    "countries": [
+      "china"
+    ],
+    "weight": 10,
+    "cooldown": 24,
+    "title": "對台工作會議",
+    "text": "年度對台工作會議，要決定今年的對台主軸。",
+    "choices": [
+      {
+        "label": "以融合發展為主軸",
+        "effects": {
+          "trade": 2,
+          "tension": -3,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 6,
+            "text": "你宣布對台融合措施，台灣方面反應不一"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cn_cs_exchange",
+            "delay": 6,
+            "chance": 0.7
+          }
+        ]
+      },
+      {
+        "label": "軟硬兩手並用",
+        "effects": {
+          "tension": 1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "你維持施壓與交流並行"
+          }
+        ]
+      },
+      {
+        "label": "加強反分裂壓力",
+        "effects": {
+          "tension": 4,
+          "legitimacy": 2,
+          "world": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -6,
+            "text": "你加大施壓，台灣民意反彈"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cn_cs_coastguard",
+            "delay": 6,
+            "chance": 0.7
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_hawk_dove",
+    "category": "politics",
+    "countries": [
+      "china"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "黨內鷹鴿之爭",
+    "text": "內部對台路線出現分歧：強硬派要求加壓，溫和派主張以經濟為先。",
+    "choices": [
+      {
+        "label": "支持溫和派",
+        "effects": {
+          "tension": -3,
+          "legitimacy": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 4,
+            "text": "你釋出緩和訊號"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cn_cs_talks_offer",
+            "delay": 6,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "支持強硬派",
+        "effects": {
+          "tension": 3,
+          "legitimacy": 2,
+          "trade": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -4,
+            "text": "你升高壓力"
+          }
+        ],
+        "trigger": [
+          {
+            "event": "cn_cs_misjudge",
+            "delay": 6,
+            "chance": 0.6
+          }
+        ]
+      },
+      {
+        "label": "維持平衡，暫不定調",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "政策延續"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_econ_tradeoff",
+    "category": "economy",
+    "countries": [
+      "china"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "經濟困難下的取捨",
+    "text": "經濟成長放緩，外交與對台政策需要配合穩定經濟。",
+    "choices": [
+      {
+        "label": "緩和對外關係、穩出口",
+        "effects": {
+          "trade": 3,
+          "tension": -2,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 3,
+            "text": "你緩和對外姿態"
+          }
+        ]
+      },
+      {
+        "label": "以強硬凝聚內部",
+        "effects": {
+          "stability": 2,
+          "tension": 3,
+          "trade": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "你強化對外強硬立場"
+          }
+        ]
+      },
+      {
+        "label": "擴大內需、不改外交",
+        "effects": {
+          "budget": -4,
+          "gdp": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "政策延續"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "stat": "gdp",
+        "lt": 75
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_misjudge",
+    "category": "security",
+    "countries": [
+      "china"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "對美日反應的判斷",
+    "text": "研判美日對台海情勢的反應，內部評估不一，誤判風險高。",
+    "choices": [
+      {
+        "label": "假設對方會強烈反應，保守行事",
+        "effects": {
+          "tension": -3,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "你降低行動力度"
+          }
+        ]
+      },
+      {
+        "label": "假設對方不會介入，加大力度",
+        "effects": {
+          "tension": 4,
+          "world": -3
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -4,
+            "text": "你加大力度，國際關注升高"
+          }
+        ]
+      },
+      {
+        "label": "先加強溝通、確認意圖",
+        "effects": {
+          "budget": -2,
+          "relations.usa": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "你透過管道確認對方立場"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 40
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      },
+      {
+        "if": [
+          {
+            "intel": "low"
+          }
+        ],
+        "mult": 1.8
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_tw_election",
+    "category": "politics",
+    "countries": [
+      "china"
+    ],
+    "weight": 6,
+    "cooldown": 24,
+    "title": "回應台灣選舉",
+    "text": "台灣選舉結果出爐，需要決定官方回應基調。",
+    "choices": [
+      {
+        "label": "釋出善意、邀請對話",
+        "effects": {
+          "tension": -3,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 5,
+            "text": "你釋出對話訊號"
+          }
+        ]
+      },
+      {
+        "label": "重申立場、保持觀望",
+        "effects": {
+          "stability": 1,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "你維持立場"
+          }
+        ]
+      },
+      {
+        "label": "警告新政府不要越線",
+        "effects": {
+          "tension": 3,
+          "legitimacy": 1,
+          "world": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -4,
+            "text": "你發出強硬警告"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_exchange",
+    "category": "economy",
+    "countries": [
+      "china"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "對台交流措施",
+    "text": "相關部門提出擴大對台交流與優惠措施方案。",
+    "choices": [
+      {
+        "label": "全面推出",
+        "effects": {
+          "budget": -3,
+          "tension": -2,
+          "trade": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 5,
+            "text": "你推出擴大交流措施"
+          }
+        ]
+      },
+      {
+        "label": "選擇性推出",
+        "effects": {
+          "budget": -1,
+          "tension": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "你推出部分措施"
+          }
+        ]
+      },
+      {
+        "label": "暫緩，視台灣表現",
+        "effects": {
+          "stability": 1,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -2,
+            "text": "你暫緩交流措施"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_coastguard",
+    "category": "security",
+    "countries": [
+      "china"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "海警執法常態化",
+    "text": "有人主張在周邊海域常態化執法巡查，以宣示管轄。",
+    "choices": [
+      {
+        "label": "常態化巡查",
+        "effects": {
+          "tension": 4,
+          "legitimacy": 2,
+          "world": -2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -4,
+            "text": "你宣布常態化巡查"
+          }
+        ]
+      },
+      {
+        "label": "維持現行頻率",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 0,
+            "text": "你維持現狀"
+          }
+        ]
+      },
+      {
+        "label": "暫緩，避免國際反彈",
+        "effects": {
+          "tension": -2,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 2,
+            "text": "你暫緩執法巡查"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  },
+  {
+    "id": "cn_cs_talks_offer",
+    "category": "diplomacy",
+    "countries": [
+      "china"
+    ],
+    "weight": 12,
+    "cooldown": 24,
+    "title": "對台事務性商談",
+    "text": "台灣方面透過中間人提議事務性商談，你是否回應？",
+    "choices": [
+      {
+        "label": "同意事務性商談",
+        "effects": {
+          "tension": -4,
+          "legitimacy": -1,
+          "world": 2
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": 6,
+            "text": "你同意事務性商談"
+          }
+        ]
+      },
+      {
+        "label": "要求先接受政治前提",
+        "effects": {
+          "tension": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -3,
+            "text": "你提出政治前提"
+          }
+        ]
+      },
+      {
+        "label": "不回應",
+        "effects": {
+          "world": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "csRespond",
+            "delta": -1,
+            "text": "你未回應提議"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      },
+      {
+        "cs": "attitude",
+        "gte": 45
+      }
+    ],
+    "weightMods": [
+      {
+        "if": [
+          {
+            "intel": "high"
+          }
+        ],
+        "mult": 1.3
+      }
+    ]
+  }
+]

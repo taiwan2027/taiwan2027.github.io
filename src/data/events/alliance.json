@@ -1,0 +1,367 @@
+[
+  {
+    "id": "all_restraint",
+    "category": "diplomacy",
+    "weight": 0,
+    "cooldown": 8,
+    "title": "盟友要求克制",
+    "text": "盟友高層私下傳話：希望你避免任何可能被解讀為挑釁的動作，以免把各方拖進衝突。",
+    "conditions": [],
+    "choices": [
+      {
+        "label": "接受建議，降低姿態",
+        "effects": {
+          "tension": -2,
+          "approval": -2,
+          "ally.usa.commit": 3
+        }
+      },
+      {
+        "label": "婉拒，強調自主決策",
+        "effects": {
+          "ally.usa.commit": -8,
+          "approval": 2,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "私下協調、公開不表態",
+        "effects": {
+          "tension": -2,
+          "ally.usa.commit": -2,
+          "stability": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "all_abandon_scare",
+    "category": "diplomacy",
+    "weight": 7,
+    "cooldown": 10,
+    "title": "盟友承諾動搖",
+    "text": "盟友國內出現「不值得為遠方衝突付出代價」的聲音，媒體質疑安全承諾還算不算數。",
+    "conditions": [
+      {
+        "ally": "usa.commit",
+        "lt": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "加碼自我防衛投入",
+        "effects": {
+          "budget": -6,
+          "readiness": 2,
+          "ally.usa.commit": 5
+        }
+      },
+      {
+        "label": "派團遊說國會與智庫",
+        "effects": {
+          "budget": -3,
+          "ally.usa.commit": 3,
+          "ally.usa.pressure": -3
+        }
+      },
+      {
+        "label": "轉向區域多邊合作",
+        "effects": {
+          "relations.japan": 4,
+          "ally.japan.commit": 4,
+          "ally.usa.commit": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "all_us_isolation",
+    "category": "diplomacy",
+    "weight": 6,
+    "cooldown": 10,
+    "title": "美國國內孤立主義升溫",
+    "text": "美國國內選舉議題轉向內政，要求減少海外承諾的聲音增加。",
+    "conditions": [
+      {
+        "ally": "usa.pressure",
+        "gte": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "低調觀察",
+        "effects": {
+          "stability": -1,
+          "ally.usa.commit": -2
+        }
+      },
+      {
+        "label": "加強與其他夥伴往來",
+        "effects": {
+          "relations.japan": 3,
+          "budget": -2
+        }
+      },
+      {
+        "label": "公開表態爭取支持",
+        "effects": {
+          "ally.usa.pressure": -4,
+          "tension": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "all_jp_debate",
+    "category": "diplomacy",
+    "weight": 5,
+    "cooldown": 10,
+    "title": "日本國內安保辯論",
+    "text": "日本國會就安保政策與修憲議題激烈辯論，相關合作進度受到影響。",
+    "conditions": [
+      {
+        "ally": "japan.pressure",
+        "gte": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "耐心等待",
+        "effects": {
+          "ally.japan.commit": -2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "透過民間交流增進理解",
+        "effects": {
+          "budget": -2,
+          "relations.japan": 3
+        }
+      },
+      {
+        "label": "公開呼籲支持",
+        "effects": {
+          "ally.japan.commit": 2,
+          "relations.japan": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "all_arms_freeze",
+    "category": "diplomacy",
+    "weight": 8,
+    "cooldown": 10,
+    "title": "軍售審批凍結",
+    "text": "盟友行政部門以「重新評估區域情勢」為由，暫停處理新的軍售申請。",
+    "conditions": [
+      {
+        "ally": "usa.arms",
+        "lte": 0
+      }
+    ],
+    "choices": [
+      {
+        "label": "加速國防自主",
+        "effects": {
+          "budget": -6,
+          "readiness": 2,
+          "gdp": 1
+        }
+      },
+      {
+        "label": "全力遊說解凍",
+        "effects": {
+          "budget": -3,
+          "ally.usa.arms": 1,
+          "ally.usa.commit": 2
+        }
+      },
+      {
+        "label": "轉向其他供應來源",
+        "effects": {
+          "budget": -4,
+          "readiness": 1,
+          "relations.japan": 2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "all_summit_assurance",
+    "category": "diplomacy",
+    "weight": 5,
+    "cooldown": 12,
+    "title": "盟友高峰會重申承諾",
+    "text": "盟友在高峰會聯合聲明中，罕見地明確提及區域和平穩定與你的安全。",
+    "conditions": [
+      {
+        "ally": "usa.commit",
+        "gte": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開歡迎",
+        "effects": {
+          "spirit.alliance_assured": 1,
+          "tension": 3
+        }
+      },
+      {
+        "label": "低調回應，避免刺激",
+        "effects": {
+          "stability": 1,
+          "ally.usa.commit": 2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "all_sanction_coord",
+    "category": "economy",
+    "weight": 8,
+    "cooldown": 10,
+    "title": "多國協調制裁",
+    "text": "美日與多個經濟體宣布協調出口管制與金融制裁，部分企業的海外業務受到衝擊。",
+    "conditions": [
+      {
+        "ally": "usa.sanction",
+        "gte": 2
+      }
+    ],
+    "choices": [
+      {
+        "label": "對等反制",
+        "effects": {
+          "tension": 2,
+          "trade": -2,
+          "approval": 2
+        }
+      },
+      {
+        "label": "加速國產替代",
+        "effects": {
+          "budget": -5,
+          "spirit.tech_self_reliance": 1
+        }
+      },
+      {
+        "label": "尋求第三方市場",
+        "effects": {
+          "trade": 1,
+          "budget": -3,
+          "relations.usa": -1
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "all_cn_alliance_tight",
+    "category": "diplomacy",
+    "weight": 6,
+    "cooldown": 10,
+    "title": "美日強化對台協調",
+    "text": "美日宣布擴大安全協調機制，被外界解讀為針對台海情勢。",
+    "conditions": [
+      {
+        "ally": "usa.commit",
+        "gte": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "強烈抗議並宣示立場",
+        "effects": {
+          "approval": 2,
+          "tension": 3,
+          "relations.usa": -3
+        }
+      },
+      {
+        "label": "分化美日、拉攏日本",
+        "effects": {
+          "relations.japan": 3,
+          "ally.japan.commit": -4,
+          "budget": -3
+        }
+      },
+      {
+        "label": "冷處理，避免升高",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "all_cn_us_inward",
+    "category": "diplomacy",
+    "weight": 5,
+    "cooldown": 10,
+    "title": "美國戰略重心轉向國內",
+    "text": "美國政策重點轉向國內議題，區域承諾出現鬆動跡象。",
+    "conditions": [
+      {
+        "ally": "usa.commit",
+        "lt": 40
+      }
+    ],
+    "choices": [
+      {
+        "label": "把握機會推進對話",
+        "effects": {
+          "tension": -2,
+          "relations.usa": 3
+        }
+      },
+      {
+        "label": "擴大區域影響力",
+        "effects": {
+          "approval": 2,
+          "relations.japan": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "維持既定步調",
+        "effects": {
+          "stability": 1,
+          "pc": 1
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  }
+]

@@ -1,0 +1,243 @@
+[
+  {
+    "id": "tw_ref_init_status_quo",
+    "category": "referendum",
+    "weight": 6,
+    "cooldown": 20,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "公民團體發起公投連署",
+    "text": "公民團體向中央選舉委員會提出公投案，主文大意是「現行憲政體制與兩岸現況的重大改變，須先經全體國民公投同意」。",
+    "conditions": [
+      {
+        "poll": "statusQuo",
+        "lt": 66
+      }
+    ],
+    "choices": [
+      {
+        "label": "表示政府保持中立，依法協助程序",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "status_quo_reaffirm"
+          }
+        ]
+      },
+      {
+        "label": "公開表示歡迎，認為有助釐清社會共識",
+        "effects": {
+          "legitimacy": -1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "status_quo_reaffirm"
+          }
+        ]
+      },
+      {
+        "label": "公開表示疑慮，認為議題不宜以此方式處理",
+        "effects": {
+          "legitimacy": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "status_quo_reaffirm"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_ref_init_engagement",
+    "category": "referendum",
+    "weight": 5,
+    "cooldown": 20,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "公民團體：重大協議須複決",
+    "text": "公民團體提出立法原則創制案：政府與對岸簽署涉及政治定位或主權的重大協議前，應由法律規定須經公民投票複決。",
+    "conditions": [
+      {
+        "poll": "chinaEngage",
+        "gte": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "保持中立，依法處理",
+        "effects": {
+          "legitimacy": 2,
+          "relations.china": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "cross_strait_agreement_review"
+          }
+        ]
+      },
+      {
+        "label": "公開支持，強化民主監督",
+        "effects": {
+          "approval": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "cross_strait_agreement_review"
+          }
+        ]
+      },
+      {
+        "label": "公開反對，保留交涉彈性",
+        "effects": {
+          "approval": -1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "cross_strait_agreement_review"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_ref_init_defense",
+    "category": "referendum",
+    "weight": 5,
+    "cooldown": 20,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "公民團體提案",
+    "text": "公民團體提出重大政策公投案，要求政府依公告之全民防衛政策原則檢討兵役與後備動員制度。",
+    "conditions": [
+      {
+        "poll": "defenseSpending",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "保持中立，依法處理",
+        "effects": {
+          "legitimacy": 2,
+          "readiness": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "defense_policy_principles"
+          }
+        ]
+      },
+      {
+        "label": "表示樂見公共討論，並說明現行制度",
+        "effects": {
+          "approval": 1,
+          "stability": -1,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "defense_policy_principles"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_ref_init_energy",
+    "category": "referendum",
+    "weight": 4,
+    "cooldown": 24,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "公民團體發起能源公投",
+    "text": "公民團體對立法院通過的能源供給法律修正案提出複決案。這類公投常成為對政府整體施政的「表態」，結果未必只反映議題本身。",
+    "choices": [
+      {
+        "label": "保持中立，依法處理",
+        "effects": {
+          "legitimacy": 1,
+          "readiness": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "energy_law_referendum"
+          }
+        ]
+      },
+      {
+        "label": "公開說明法案內容與政府立場",
+        "effects": {
+          "approval": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "citizenInitiative",
+            "template": "energy_law_referendum"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_ref_aftermath",
+    "category": "referendum",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "公民投票結果公告後",
+    "text": "公投結果已公告。通過的案件有法律效果（例如重大政策兩年內不得變更），同一事項兩年內不得重提。",
+    "choices": [
+      {
+        "label": "呼籲各方尊重結果，並持續對話",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "公布依結果執行的配套時程",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "不作額外表態，依法行政",
+        "effects": {
+          "stability": 1,
+          "approval": -1,
+          "legitimacy": -1
+        }
+      }
+    ]
+  }
+]

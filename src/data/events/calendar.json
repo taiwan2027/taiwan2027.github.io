@@ -1,0 +1,823 @@
+[
+  {
+    "id": "cn_taiwan_work_conference",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 1
+    },
+    "cooldown": 11,
+    "title": "全國對台工作會議",
+    "text": "年度對台工作會議確定新一年的政策基調：以融合與交流為主、以施壓為主，還是維持既有節奏。外界會逐字解讀每一個措辭。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "海峽局勢緊繃，年度對台工作會議的每個措辭都被放大檢視：是繼續加壓、預留轉圜，還是兩手並用？"
+      },
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "經濟下行壓力下召開的對台工作會議，討論重心偏向「穩」：交流誘因要花錢，施壓也有經貿代價，與會者都在算帳。"
+      }
+    ],
+    "alwaysAsk": true,
+    "choices": [
+      {
+        "label": "以融合發展與交流誘因為主",
+        "effects": {
+          "trade": 2,
+          "budget": -2,
+          "tension": -2,
+          "relations.taiwan": 3
+        }
+      },
+      {
+        "label": "強調反對外部干涉、加強施壓",
+        "effects": {
+          "tension": 3,
+          "approval": 2,
+          "relations.taiwan": -3,
+          "relations.usa": -1
+        }
+      },
+      {
+        "label": "維持既有基調、小幅調整",
+        "effects": {
+          "legitimacy": 1,
+          "relations.taiwan": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_two_sessions",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 3
+    },
+    "cooldown": 11,
+    "title": "兩會：政府報告與年度目標",
+    "text": "全國人大與政協會議召開。政府報告需定下成長目標、財政赤字與國防預算增幅，數字將同時對內傳信心、對外傳訊號。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "兩會在區域緊張中召開。國防預算增幅成焦點：數字太高恐刺激周邊，太低恐被視為示弱。"
+      },
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "兩會在經濟承壓中召開。成長目標定高怕達不到、定低怕打擊信心；地方債與青年就業是核心議題。"
+      }
+    ],
+    "alwaysAsk": true,
+    "choices": [
+      {
+        "label": "偏重成長與民生：高成長、擴大內需",
+        "effects": {
+          "gdp": 3,
+          "budget": -5,
+          "approval": 2
+        }
+      },
+      {
+        "label": "平衡：穩健目標、國防預算穩定增長",
+        "effects": {
+          "gdp": 1,
+          "budget": -2,
+          "stability": 1,
+          "readiness": 1
+        }
+      },
+      {
+        "label": "偏重安全與科技自立：提高國防與科技投入",
+        "effects": {
+          "readiness": 3,
+          "gdp": 1,
+          "budget": -5,
+          "tension": 2,
+          "relations.usa": -1,
+          "relations.japan": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_politburo_economy",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 4
+    },
+    "cooldown": 11,
+    "title": "政治局會議：經濟形勢研判",
+    "text": "最高決策層研判一季度的經濟數據，決定下半年的政策基調：加碼穩增長，還是容忍較低成長、推進結構調整。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "一季度數據不理想，地方財政與房地產的壓力浮上檯面。這次政治局會議要決定：是否動用更大規模的刺激。"
+      },
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "外部緊張推高了企業的觀望情緒，一季度數據受到影響。會議要在穩增長與應對外部壓力之間排序。"
+      }
+    ],
+    "choices": [
+      {
+        "label": "加碼穩增長政策",
+        "effects": {
+          "gdp": 2,
+          "budget": -4
+        }
+      },
+      {
+        "label": "推進結構調整，容忍較低成長",
+        "effects": {
+          "gdp": -1,
+          "stability": 1,
+          "legitimacy": 1,
+          "budget": 1
+        }
+      },
+      {
+        "label": "針對特定領域精準支持",
+        "effects": {
+          "budget": -2,
+          "gdp": 1,
+          "trade": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_beidaihe",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 8
+    },
+    "cooldown": 11,
+    "title": "夏季非正式議事（北戴河）",
+    "text": "最高層在夏季進行不公開的討論，外界很難確認內容，只能從之後的人事與政策訊號推測。這是個封閉的決策空間。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "在緊張的對外局勢下，夏季的非正式議事格外受關注。外界推測，討論的重點是對外路線要不要調整。"
+      },
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "經濟放緩讓今年的夏季議事多了一層壓力：誰為成長負責、下半年怎麼補，都是不公開討論的題目。"
+      }
+    ],
+    "choices": [
+      {
+        "label": "凝聚共識、穩定人事",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "強化黨內紀律與整頓",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "就重大政策方向做調整",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -1,
+          "gdp": 1
+        },
+        "random": [
+          {
+            "weight": 5,
+            "effects": {
+              "gdp": 1,
+              "approval": 1
+            },
+            "text": "調整被視為務實，市場信心回升。"
+          },
+          {
+            "weight": 5,
+            "effects": {
+              "stability": -1,
+              "legitimacy": -1
+            },
+            "text": "內部分歧外溢，市場與民眾不安。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cn_autumn_plenum",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 10
+    },
+    "cooldown": 11,
+    "conditions": [
+      {
+        "not": {
+          "anyOf": [
+            {
+              "stat": "year",
+              "eq": 2027
+            },
+            {
+              "stat": "year",
+              "eq": 2032
+            },
+            {
+              "stat": "year",
+              "eq": 2037
+            }
+          ]
+        }
+      }
+    ],
+    "title": "中央全會：中長期規劃決定",
+    "text": "中央全會審議政策方向與五年規劃重點。外界關注安全、科技自立與民生等重點的優先順序。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "區域危機背景下召開，國家安全排序較往年靠前，外界逐段比對措辭。"
+      },
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "經濟放緩中召開，民生、就業、化解地方債務風險篇幅明顯增加。"
+      }
+    ],
+    "choices": [
+      {
+        "label": "強調科技自立與產業升級",
+        "effects": {
+          "gdp": 2,
+          "budget": -4,
+          "trade": -1
+        }
+      },
+      {
+        "label": "強調民生與內需",
+        "effects": {
+          "stability": 3,
+          "approval": 2,
+          "budget": -3
+        }
+      },
+      {
+        "label": "強調國家安全與治理能力",
+        "effects": {
+          "readiness": 2,
+          "legitimacy": 1,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_party_congress",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 10
+    },
+    "cooldown": 11,
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "year",
+            "eq": 2027
+          },
+          {
+            "stat": "year",
+            "eq": 2032
+          },
+          {
+            "stat": "year",
+            "eq": 2037
+          }
+        ]
+      }
+    ],
+    "title": "黨全國代表大會",
+    "text": "五年一度的代表大會決定領導層與未來路線。本遊戲僅模擬各種可能後果，不預測實際人事或政策。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "代表大會於海峽情勢緊繃時召開。人事與報告對外用語，將被視為未來五年的路線訊號。"
+      }
+    ],
+    "alwaysAsk": true,
+    "choices": [
+      {
+        "label": "強調延續與穩定",
+        "effects": {
+          "stability": 3,
+          "legitimacy": 2,
+          "approval": 1
+        }
+      },
+      {
+        "label": "推動人事新陳代謝與派系平衡",
+        "effects": {
+          "legitimacy": 3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "強調對外立場與安全議程",
+        "effects": {
+          "readiness": 2,
+          "tension": 2,
+          "approval": 2,
+          "relations.usa": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cn_central_economic_work",
+    "category": "calendar",
+    "countries": [
+      "china"
+    ],
+    "schedule": {
+      "month": 12
+    },
+    "cooldown": 11,
+    "title": "經濟工作會議：明年基調",
+    "text": "年底會議定調明年經濟重點：財政貨幣政策鬆緊、風險防範與擴大內需的優先順序。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "會議在成長放緩中召開：財政空間、地方債處理及青年就業，是明年的核心問題。"
+      },
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "在外部緊張與科技管制壓力下，會議將「安全」與「自立」列入經濟政策優先順序。"
+      }
+    ],
+    "alwaysAsk": true,
+    "choices": [
+      {
+        "label": "積極財政、穩增長優先",
+        "effects": {
+          "budget": -5,
+          "gdp": 3,
+          "stability": 1
+        }
+      },
+      {
+        "label": "防風險、控槓桿優先",
+        "effects": {
+          "gdp": -1,
+          "budget": 3,
+          "stability": 1,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "擴大內需與消費",
+        "effects": {
+          "approval": 3,
+          "budget": -4,
+          "gdp": 2,
+          "trade": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_taiwan_work_conference",
+    "category": "calendar",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "schedule": {
+      "month": 1
+    },
+    "cooldown": 11,
+    "title": "研判對岸年度對台工作基調",
+    "text": "對岸的年度對台工作會議釋出新一年的基調。各國的分析機構與媒體同時在逐字比對，與前幾年相比，哪些用詞變了。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "在緊張局勢下，對岸年度對台工作會議的措辭明顯轉硬。各國分析機構都在評估：這是談判籌碼，還是行動的前奏？"
+      },
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 0
+          }
+        ],
+        "text": "對岸的年度對台工作會議釋出新一年的基調，用詞與去年大致相同。分析機構的結論是：延續為主，沒有明顯轉向。"
+      }
+    ],
+    "briefUnless": [
+      {
+        "flag": "ladder_accommodated"
+      },
+      {
+        "flag": "energy_drawdown"
+      }
+    ],
+    "choices": [
+      {
+        "label": "與夥伴交換研判、協調回應口徑",
+        "effects": {
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "提高情報分析與預警投入",
+        "effects": {
+          "readiness": 2,
+          "budget": -2
+        }
+      },
+      {
+        "label": "低調以對、避免放大",
+        "effects": {
+          "tension": -1,
+          "relations.china": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tw_two_sessions_language",
+    "category": "calendar",
+    "countries": [
+      "taiwan"
+    ],
+    "schedule": {
+      "month": 3
+    },
+    "cooldown": 11,
+    "title": "兩會對台表述解讀",
+    "text": "兩會政府工作報告對台措辭引發各界解讀，是延續舊有立場或有新重點？國內輿論與在野勢力要求政府表態。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "兩會對台措辭在緊張局勢中更受矚目，部分用語被解讀為加壓訊號。國內要求政府立即表態的聲音很大。"
+      },
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "兩會對台表述大致延續，但國內經濟低迷，輿論更在意兩岸經貿會不會再受影響。"
+      }
+    ],
+    "briefUnless": [
+      {
+        "flag": "ladder_accommodated"
+      },
+      {
+        "flag": "energy_drawdown"
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開理性回應，強調維持現狀與和平穩定",
+        "effects": {
+          "legitimacy": 2,
+          "tension": -1,
+          "approval": 1
+        }
+      },
+      {
+        "label": "明確表達立場並尋求盟友表態",
+        "effects": {
+          "relations.usa": 2,
+          "relations.japan": 1,
+          "tension": 2
+        }
+      },
+      {
+        "label": "暫不回應、持續觀察",
+        "effects": {
+          "approval": -1,
+          "relations.china": 1,
+          "stability": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_two_sessions",
+    "category": "calendar",
+    "countries": [
+      "usa",
+      "japan"
+    ],
+    "schedule": {
+      "month": 3
+    },
+    "cooldown": 11,
+    "title": "研判對岸經濟與國防預算",
+    "text": "對岸成長目標與國防預算增幅公布，市場與各國國防部門正計算其對區域力量對比與供應鏈的影響。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "對岸國防預算再度兩位數成長，各國國防部門將其視為危機下的明確訊號。"
+      },
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "對岸成長目標偏保守，市場解讀為內需疲弱；對你的出口與供應鏈而言，風險與機會並存。"
+      }
+    ],
+    "briefUnless": [
+      {
+        "flag": "ladder_accommodated"
+      },
+      {
+        "flag": "energy_drawdown"
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開數據評估並與盟友交換",
+        "effects": {
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "把研判轉為預算與整備調整",
+        "effects": {
+          "readiness": 2,
+          "budget": -3
+        }
+      },
+      {
+        "label": "低調對應，避免軍備競賽敘事",
+        "effects": {
+          "tension": -1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_party_congress",
+    "category": "calendar",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "schedule": {
+      "month": 10
+    },
+    "cooldown": 11,
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "stat": "year",
+            "eq": 2027
+          },
+          {
+            "stat": "year",
+            "eq": 2032
+          },
+          {
+            "stat": "year",
+            "eq": 2037
+          }
+        ]
+      }
+    ],
+    "title": "研判對岸黨大會人事與路線",
+    "text": "對岸五年一度大會結束，人事與報告用語成為研判重點：是延續舊路線，還是有新重點？",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "對岸黨代表大會在海峽緊張時結束。報告中對台與對外的用語，被各國情報單位列為最優先研判項目。"
+      }
+    ],
+    "briefUnless": [
+      {
+        "flag": "ladder_accommodated"
+      },
+      {
+        "flag": "energy_drawdown"
+      }
+    ],
+    "choices": [
+      {
+        "label": "與夥伴聯合研判並維持溝通",
+        "effects": {
+          "relations.usa": 1,
+          "relations.japan": 1,
+          "legitimacy": 1,
+          "tension": -1
+        }
+      },
+      {
+        "label": "針對政策轉向提前調整準備",
+        "effects": {
+          "readiness": 2,
+          "budget": -2,
+          "tension": 1
+        }
+      },
+      {
+        "label": "保持觀察，避免過度解讀",
+        "effects": {
+          "approval": -1,
+          "relations.china": 1,
+          "tension": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_central_economic_work",
+    "category": "calendar",
+    "countries": [
+      "taiwan",
+      "usa",
+      "japan"
+    ],
+    "schedule": {
+      "month": 12
+    },
+    "cooldown": 11,
+    "title": "研判對岸明年經濟政策",
+    "text": "對岸年度經濟工作會議將定調明年內需、產業與貿易取向，影響你的出口、供應鏈與投資決策。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "gdp",
+            "lt": 50
+          }
+        ],
+        "text": "對岸經濟放緩，會議偏向穩增長與擴內需。出口商最關心需求是否回溫。"
+      },
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "gte": 60
+          }
+        ],
+        "text": "緊張局勢下，會議強調「自立」與「安全」。供應鏈脫鉤速度可能比預期更快。"
+      }
+    ],
+    "briefUnless": [
+      {
+        "flag": "ladder_accommodated"
+      },
+      {
+        "flag": "energy_drawdown"
+      }
+    ],
+    "choices": [
+      {
+        "label": "調整對中經貿風險管理",
+        "effects": {
+          "trade": -1,
+          "stability": 1,
+          "budget": -1
+        }
+      },
+      {
+        "label": "加速供應鏈與市場多元化",
+        "effects": {
+          "trade": 2,
+          "budget": -3
+        }
+      },
+      {
+        "label": "維持現有布局、持續觀察",
+        "effects": {
+          "budget": 1,
+          "trade": 1,
+          "stability": -1
+        }
+      }
+    ]
+  }
+]

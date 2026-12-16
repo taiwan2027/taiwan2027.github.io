@@ -1,0 +1,346 @@
+[
+  {
+    "id": "sup_energy_low",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 8,
+    "title": "能源庫存告急",
+    "text": "能源安全存量跌破警戒線，電力調度單位警告：若進口再受阻，夏季可能需要分區限電。",
+    "conditions": [
+      {
+        "stock": "energy",
+        "lt": 25
+      },
+      {
+        "not": {
+          "phase": [
+            "blockade",
+            "war"
+          ]
+        }
+      }
+    ],
+    "choices": [
+      {
+        "label": "緊急採購現貨",
+        "effects": {
+          "budget": -6,
+          "stock.energy": 10
+        }
+      },
+      {
+        "label": "實施節約管制",
+        "effects": {
+          "spirit.energy_rationing": 1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "啟用備援機組",
+        "effects": {
+          "budget": -3,
+          "stock.energy": 5,
+          "stability": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sup_energy_crisis",
+    "category": "economy",
+    "weight": 12,
+    "cooldown": 6,
+    "title": "限電危機",
+    "text": "能源存量逼近底線，部分地區已經出現輪流停電，產業界要求政府說明。",
+    "conditions": [
+      {
+        "stock": "energy",
+        "lt": 10
+      },
+      {
+        "not": {
+          "phase": [
+            "blockade",
+            "war"
+          ]
+        }
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面限電、保民生",
+        "effects": {
+          "gdp": -3,
+          "stock.energy": 6,
+          "stability": -1
+        }
+      },
+      {
+        "label": "優先供應產業",
+        "effects": {
+          "approval": -4,
+          "stock.energy": 4
+        }
+      },
+      {
+        "label": "動用國庫高價搶購",
+        "effects": {
+          "budget": -10,
+          "stock.energy": 12,
+          "debt": 4
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sup_food_low",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 8,
+    "title": "糧食價格飆漲",
+    "text": "進口糧食與飼料價格上漲，庫存下降，民生物價壓力升高。",
+    "conditions": [
+      {
+        "stock": "food",
+        "lt": 25
+      },
+      {
+        "not": {
+          "phase": [
+            "blockade",
+            "war"
+          ]
+        }
+      }
+    ],
+    "choices": [
+      {
+        "label": "釋出公糧平抑物價",
+        "effects": {
+          "stock.food": -4,
+          "approval": 2,
+          "stability": 1
+        }
+      },
+      {
+        "label": "補貼進口",
+        "effects": {
+          "budget": -5,
+          "stock.food": 8
+        }
+      },
+      {
+        "label": "鼓勵國產、限制出口",
+        "effects": {
+          "stock.food": 5,
+          "trade": -2,
+          "gdp": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sup_materials_low",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 8,
+    "title": "關鍵物資短缺",
+    "text": "關鍵原物料與零組件庫存下降，國防與高科技產線開始排隊等料。",
+    "conditions": [
+      {
+        "stock": "materials",
+        "lt": 25
+      },
+      {
+        "not": {
+          "phase": [
+            "blockade",
+            "war"
+          ]
+        }
+      }
+    ],
+    "choices": [
+      {
+        "label": "建立關鍵物資儲備",
+        "effects": {
+          "budget": -6,
+          "stock.materials": 10
+        }
+      },
+      {
+        "label": "優先保障國防需求",
+        "effects": {
+          "stock.materials": 3,
+          "gdp": -2
+        }
+      },
+      {
+        "label": "開拓替代供應商",
+        "effects": {
+          "budget": -3,
+          "stock.materials": 5,
+          "trade": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sup_shipping_risk",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 8,
+    "title": "航運保險費率飆升",
+    "text": "台海情勢緊張，國際航運保險將周邊海域列為高風險區，部分船公司暫停靠港。",
+    "conditions": [
+      {
+        "stock": "shipping",
+        "lt": 45
+      },
+      {
+        "not": {
+          "phase": [
+            "blockade",
+            "war"
+          ]
+        }
+      }
+    ],
+    "choices": [
+      {
+        "label": "政府提供航運保險擔保",
+        "effects": {
+          "budget": -5,
+          "stock.shipping": 8
+        }
+      },
+      {
+        "label": "請盟友公開護航表態",
+        "effects": {
+          "stock.shipping": 6,
+          "relations.usa": 2,
+          "tension": 2
+        }
+      },
+      {
+        "label": "接受成本上升",
+        "effects": {
+          "stock.shipping": -3,
+          "gdp": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "sup_cn_chokepoint",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 8,
+    "title": "海上通道受阻風險",
+    "text": "主要能源進口航線經過的海峽與水道局勢緊張，能源進口商要求國家出手保障。",
+    "conditions": [
+      {
+        "stock": "shipping",
+        "lt": 50
+      },
+      {
+        "not": {
+          "phase": [
+            "blockade",
+            "war"
+          ]
+        }
+      }
+    ],
+    "choices": [
+      {
+        "label": "加速陸上管線與鐵路運輸",
+        "effects": {
+          "budget": -6,
+          "stock.energy": 6
+        }
+      },
+      {
+        "label": "擴大海上護航",
+        "effects": {
+          "readiness": 1,
+          "stock.shipping": 6,
+          "tension": 2
+        }
+      },
+      {
+        "label": "提高國內煤炭產量",
+        "effects": {
+          "stock.energy": 5,
+          "stability": -1,
+          "world": -1
+        }
+      }
+    ],
+    "countries": [
+      "china"
+    ]
+  },
+  {
+    "id": "sup_reserve_audit",
+    "category": "politics",
+    "weight": 3,
+    "cooldown": 16,
+    "title": "戰略儲備稽核",
+    "text": "審計單位稽核戰略儲備，發現部分倉儲老舊、帳實不符，在野與輿論要求說明。",
+    "conditions": [
+      {
+        "stock": "energy",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面汰換更新",
+        "effects": {
+          "budget": -4,
+          "stock.energy": 2,
+          "legitimacy": 1
+        }
+      },
+      {
+        "label": "出售部分過期存量",
+        "effects": {
+          "budget": 3,
+          "stock.energy": -6,
+          "stock.food": -4
+        }
+      },
+      {
+        "label": "說明後維持現狀",
+        "effects": {
+          "legitimacy": -1,
+          "approval": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  }
+]

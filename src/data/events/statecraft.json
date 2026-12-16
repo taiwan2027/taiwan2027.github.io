@@ -1,0 +1,320 @@
+[
+  {
+    "id": "adv_leak",
+    "category": "politics",
+    "weight": 0,
+    "cooldown": 0,
+    "title": "閣員內部討論外流",
+    "text": "一位與國家路線意見相左的閣員，被指將內部會議討論內容透露給媒體，引發外界質疑決策過程。",
+    "conditions": [],
+    "choices": [
+      {
+        "label": "撤換該閣員，公開切割",
+        "effects": {
+          "cabinet.fire": 1,
+          "legitimacy": -1,
+          "pc": -2
+        }
+      },
+      {
+        "label": "低調處理，要求內部檢討",
+        "effects": {
+          "approval": -2,
+          "spirit.cabinet_scandal": 1
+        }
+      },
+      {
+        "label": "公開承認路線分歧，邀各方討論",
+        "effects": {
+          "legitimacy": 1,
+          "stability": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "sc_rally",
+    "category": "politics",
+    "weight": 4,
+    "cooldown": 12,
+    "title": "外部壓力下的團結",
+    "text": "外部壓力升高，社會出現團結一致的氣氛，各界呼籲暫時擱置歧見。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 65
+      }
+    ],
+    "choices": [
+      {
+        "label": "順勢呼籲團結",
+        "effects": {
+          "spirit.rally_flag": 1,
+          "tension": 1
+        }
+      },
+      {
+        "label": "冷靜以對，避免煽動情緒",
+        "effects": {
+          "stability": 1,
+          "pc": 2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sc_war_weary",
+    "category": "politics",
+    "weight": 7,
+    "cooldown": 12,
+    "title": "動員疲乏",
+    "text": "長期動員讓社會疲乏，青年延長服役與企業人力徵用的抱怨越來越多。",
+    "conditions": [
+      {
+        "law": "mobilization",
+        "gte": 2
+      }
+    ],
+    "choices": [
+      {
+        "label": "適度縮短役期、補償企業",
+        "effects": {
+          "budget": -5,
+          "readiness": -2
+        }
+      },
+      {
+        "label": "加強宣導，維持現狀",
+        "effects": {
+          "spirit.war_weary": 1,
+          "pc": -2
+        }
+      },
+      {
+        "label": "降一級動員程度",
+        "effects": {
+          "readiness": -4,
+          "approval": 3,
+          "pc": -3
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sc_trade_coercion",
+    "category": "economy",
+    "weight": 7,
+    "cooldown": 12,
+    "title": "經濟脅迫風險上升",
+    "text": "全面開放的市場讓主要貿易夥伴有了施壓的槓桿，特定產品突然遭到進口限制。",
+    "conditions": [
+      {
+        "law": "trade",
+        "gte": 3
+      }
+    ],
+    "choices": [
+      {
+        "label": "尋找替代市場",
+        "effects": {
+          "budget": -4,
+          "trade": -2,
+          "spirit.trade_diversified": 1
+        }
+      },
+      {
+        "label": "提交國際仲裁",
+        "effects": {
+          "legitimacy": 1,
+          "trade": -3,
+          "gdp": -1
+        }
+      },
+      {
+        "label": "私下讓步換取解除",
+        "effects": {
+          "approval": -3,
+          "trade": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sc_polarize_bridge",
+    "category": "politics",
+    "weight": 3,
+    "cooldown": 40,
+    "title": "跨黨和解的契機",
+    "text": "一場重大災害救援中，朝野合作順利，輿論呼籲把這種合作延續到其他議題。",
+    "conditions": [
+      {
+        "spirit": "tw_polarized"
+      },
+      {
+        "stat": "stability",
+        "gte": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "推動跨黨常設協商機制",
+        "effects": {
+          "spirit.tw_polarized": -1,
+          "spirit.social_trust": 1,
+          "pc": -6,
+          "approval": -1
+        }
+      },
+      {
+        "label": "口頭肯定，但不改變做法",
+        "effects": {
+          "approval": 1,
+          "pc": 1
+        }
+      },
+      {
+        "label": "把功勞歸給執政團隊",
+        "effects": {
+          "approval": 2,
+          "stability": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "sc_capital_flight",
+    "category": "economy",
+    "weight": 5,
+    "cooldown": 12,
+    "title": "資金外流警訊",
+    "text": "局勢緊張，外資連續數月賣超，部分企業將營運總部遷往海外。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 70
+      }
+    ],
+    "choices": [
+      {
+        "label": "央行進場穩定市場",
+        "effects": {
+          "budget": -6,
+          "stability": 1
+        }
+      },
+      {
+        "label": "公布穩定經濟措施",
+        "effects": {
+          "budget": -3,
+          "spirit.capital_flight": 1
+        }
+      },
+      {
+        "label": "限制資本流出",
+        "effects": {
+          "trade": -4,
+          "legitimacy": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sc_austerity",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 12,
+    "title": "財政緊縮的抉擇",
+    "text": "財政見底，財政部門提出全面緊縮方案，各部會都被要求刪減預算。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lte": 15
+      }
+    ],
+    "choices": [
+      {
+        "label": "全面緊縮",
+        "effects": {
+          "spirit.austerity": 1,
+          "budget": 3
+        }
+      },
+      {
+        "label": "保留社福、刪減國防與建設",
+        "effects": {
+          "budget": 4,
+          "readiness": -3
+        }
+      },
+      {
+        "label": "暫緩緊縮，舉債維持",
+        "effects": {
+          "budget": 6,
+          "debt": 6
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  },
+  {
+    "id": "sc_reform_window",
+    "category": "politics",
+    "weight": 4,
+    "cooldown": 20,
+    "title": "改革窗口",
+    "text": "施政滿意度回升，幕僚建議趁勢推動延宕已久的行政改革。",
+    "conditions": [
+      {
+        "stat": "approval",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "全力推動改革",
+        "effects": {
+          "spirit.reform_drive": 1,
+          "pc": -4
+        }
+      },
+      {
+        "label": "先穩住民意",
+        "effects": {
+          "pc": 3,
+          "approval": 1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan",
+      "china"
+    ]
+  }
+]
