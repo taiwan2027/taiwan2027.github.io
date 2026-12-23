@@ -1,11 +1,13 @@
 // v0.9 大戰略機制的畫面：國家精神（總覽）、法律與閣員（政治分頁子頁）。
 // 按鈕一律 data-pol="hoi" data-op=… data-id=… data-arg=…，由 politics-panel.js 的 bindCivic 轉給引擎 hoiOp。
+import { stanceView } from "../engine/stance.js";
 import { country } from "../engine/index.js";
 import { SPIRITS } from "../data/spirits.js";
 import { STAT_LABELS, CATEGORY_LABELS } from "../data/labels.js";
 import { LAWS, lawCost } from "../data/laws.js";
-import { SLOTS, ADVISOR_MAP, appointCost } from "../data/advisors.js";
-import { lawStatus, appointStatus, advisorsFor, pcGain, PC_MAX } from "../engine/statecraft.js";
+import { SLOTS, ADVISOR_MAP } from "../data/advisors.js";
+import { portraitSvg, advisorLook } from "./portrait.js";
+import { lawStatus, appointStatus, advisorsFor, pcGain, PC_MAX, appointPrice, cabFree, cabinetMissing, cabinetGate, dismissPrice, dismissStatus } from "../engine/statecraft.js";
 import { focusStatus, rushStatus, focusTurns, treesFor } from "../engine/focus_tree.js";
 import { FOCUS_MAP, FOCUS_RUSH_PC } from "../data/focus_trees.js";
 import { supplyView } from "../engine/supply.js";
@@ -41,15 +43,16 @@ export function cabinetPage(S, ui) {
       ${cur > 0 ? btn("law", k, cur - 1, `降為「${def.levels[cur - 1].name}」（${lawCost(cur - 1)}）`, lawStatus(S, k, cur - 1)) : ""}
       ${cur < def.levels.length - 1 ? btn("law", k, cur + 1, `升為「${def.levels[cur + 1].name}」（${lawCost(cur + 1)}）`, lawStatus(S, k, cur + 1)) : ""}</td></tr>`;
   }).join("");
-  const pool = advisorsFor(S);
+  const pool = advisorsFor(S), miss = cabinetMissing(S), total = Object.keys(SLOTS).length, forming = S.player === "taiwan" && S.role !== "caucus" && (cabFree(S) || miss.length > 0);
   const slots = Object.entries(SLOTS).map(([slot, name]) => {
     const now = ADVISOR_MAP[c.cabinet[slot]];
-    const cands = pool.filter((a) => a.slot === slot).map((a) => `<p class="small"><strong>${a.name}</strong>（${a.stance}｜能力 ${"★".repeat(a.ability)}｜忠誠 ${"★".repeat(a.loyalty)}）${esc(a.bio)}<br>${modText(a)}${a.unlock ? "｜解鎖專屬行動" : ""}${a.clash.length ? "｜與部分路線衝突" : ""}
-      ${now?.id === a.id ? `<span class="tag">在任</span> ${btn("dismiss", slot, null, "免職", { ok: true })}` : btn("appoint", a.id, null, `任命（${appointCost(a)}）`, appointStatus(S, a.id))}</p>`).join("");
-    return `<details${ui.open?.["cab_" + slot] ? " open" : ""} data-grp="cab_${slot}"><summary>${name}：${now ? now.name : "出缺"}</summary>${cands}</details>`;
+    const cands = pool.filter((a) => a.slot === slot).map((a) => `<p class="small advrow">${portraitSvg(advisorLook(a.id), 44, a.name)}<span><strong>${a.name}</strong>（${a.stance}｜能力 ${"★".repeat(a.ability)}｜忠誠 ${"★".repeat(a.loyalty)}）${esc(a.bio)}<br>${modText(a)}${a.unlock ? "｜解鎖專屬行動" : ""}${a.clash.length ? "｜與部分路線衝突" : ""}
+      ${now?.id === a.id ? `<span class="tag">在任</span> ${btn("dismiss", slot, null, dismissPrice(S) ? `免職（${dismissPrice(S)} 政治資本）` : "免職", dismissStatus(S, slot))}` : btn("appoint", a.id, null, `任命（${appointPrice(S, a) ? `${appointPrice(S, a)} 政治資本` : cabFree(S) ? "組閣期免費" : "補缺免費"}）`, appointStatus(S, a.id))}</span></p>`).join("");
+    return `<details${(forming ? !now : ui.open?.["cab_" + slot]) ? " open" : ""} data-grp="${forming ? "form" : "cab"}_${slot}"><summary>${now ? portraitSvg(advisorLook(now.id), 22, now.name) : ""} ${name}：${now ? now.name : "出缺"}</summary>${cands}</details>`;
   }).join("");
-  return `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，同一部法律調整後冷卻 4 季；台灣部分級別需立法院過半支持。</p><table class="fisc">${laws}</table></div>
-    <div class="card"><strong>內閣與顧問</strong><p class="small">人物皆為虛構。立場與國家路線衝突的閣員，忠誠度越低越可能請辭或讓內部討論外流。</p>${slots}</div>`;
+  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，同一部法律調整後冷卻 4 季；台灣部分級別需立法院過半支持。</p><table class="fisc">${laws}</table></div>`;
+  const cabCard = `<div class="card" id="cabinetCard"><strong>內閣與顧問${forming ? `（已選 ${total - miss.length}／${total}）` : ""}</strong>${forming ? `<p><span class="tag">${!miss.length ? "已完成" : cabFree(S) ? "組閣中" : "出缺"}</span> ${miss.length ? cabinetGate(S).message : "內閣已經選完，可以結束本季。"}</p>` : ""}<p class="small">${S.player === "taiwan" ? (cabFree(S) ? "這一季任命不花政治資本，也不用行動點。之後撤換與免職要花政治資本；" : "撤換與免職要花政治資本；") + "有人離任時，補缺免費，而且要補上才能結束本季。" : cabFree(S) ? "<strong>組閣期：這一季任命不花政治資本，季末仍出缺的職位由黨部推薦補上。</strong>" : "撤換或補缺要花政治資本。"}人物皆為虛構。立場與國家路線衝突的閣員，忠誠度越低越可能請辭或讓內部討論外流。</p>${slots}</div>`;
+  return forming ? cabCard + lawCard : lawCard + cabCard; // 組閣期先看到內閣
 }
 
 /** 國策進度一行（季簡報、總覽用）。 */
@@ -91,5 +94,6 @@ export function allianceCard(S) {
   const v = allianceView(S); if (!v) return "";
   const cn = S.player === "china";
   const rows = v.map((a) => `<tr><td>${a.name}</td><td>承諾 ${a.commit}</td><td class="small">${cn ? "對台安排" : "條約"}：${a.treaty}｜${cn ? "對台軍售" : "軍售審批"}：${a.arms}${cn ? `｜對你的制裁：${a.sanction}` : ""}<br>政策重點：${a.focus}｜國內壓力 ${a.pressure}${a.support ? `｜本次危機：${{ direct: "直接介入", indirect: "間接支援", none: "觀望" }[a.support]}` : ""}</td></tr>`).join("");
-  return `<div class="card"><table class="fisc">${rows}</table><p class="small">${cn ? "數字代表美日對台灣的承諾與對你的制裁；承諾越高，封鎖或衝突時越可能出手支援台灣。" : "承諾越高，封鎖或衝突時越可能出手（條約等級越高越可能直接介入）；承諾高又碰上高緊張，盟友會要求你克制；承諾太低會出現被拋棄的焦慮。"}國名與政策為抽象情境。</p></div>`;
+  const warn = cn ? "" : stanceView(S)?.warn;
+  return `<div class="card"><table class="fisc">${rows}</table>${warn ? `<p class="small"><strong>${warn}</strong></p>` : ""}<p class="small">${cn ? "數字代表美日對台灣的承諾與對你的制裁；承諾越高，封鎖或衝突時越可能出手支援台灣。" : "承諾越高，封鎖或衝突時越可能出手（條約等級越高越可能直接介入）；承諾高又碰上高緊張，盟友會要求你克制；承諾太低會出現被拋棄的焦慮。"}國名與政策為抽象情境。</p></div>`;
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createGame, country, continueAsNewPresident, endTurn, resolveEvent, getPendingEvent, choiceViews, checkCondition, serialize, deserialize, performAction,
+  createGame, country, continueAsNewPresident, continueAfterTerm, endTurn, resolveEvent, getPendingEvent, choiceViews, checkCondition, serialize, deserialize, performAction,
   commissionPoll, pollValue, civicView, appointPremier, dissolveLegislature, issueEmergencyDecree, liftEmergency, reconsiderBill,
   resolveNoConfidence, polFields, proposeReferendum, campaignReferendum, commissionReferendumPoll, referendumView, setReferendumDayRule,
 } from "../src/engine/index.js";
@@ -12,7 +12,7 @@ import {
   T, THRESHOLDS, atLeast, moreThanHalf, amendmentVotePasses, courtConvicts, ordinaryReferendumPasses, constitutionalReferendumPasses,
   referendumPasses, recallVotePasses, electSeats, largestRemainder, seatsTotal, nowAbs, absMonth,
 } from "../src/engine/constitution.js";
-import { holdPresidentialElection, advancePolitics } from "../src/engine/politics.js";
+import { holdPresidentialElection, holdLocalElections, holdLegislativeElection, rulingMood, landOf, advancePolitics } from "../src/engine/politics.js";
 import { chooseVoteAbs, holdReferendum, supportTruth, isLegacyReferendumMonth } from "../src/engine/referendum.js";
 import { marginOfError, pollSeries, advancePolls } from "../src/engine/polls.js";
 import { ELECTORATE, REFERENDUM_TEMPLATES, REFERENDUM_BY_ID, POLL_TIERS, POLL_GROUPS, LY } from "../src/data/politics.js";
@@ -27,7 +27,7 @@ function clearEvents(S, pick = (v) => v.find((x) => x.available).index) {
   for (let g = 0; S.pendingEvent && g < 8; g++) assert.ok(resolveEvent(S, pick(choiceViews(S, getPendingEvent(S)))).ok);
   assert.equal(S.pendingEvent, null);
 }
-const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAsNewPresident(S); assert.ok(endTurn(S).ok); clearEvents(S); } };
+const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); assert.ok(endTurn(S).ok); clearEvents(S); } };
 const setSeats = (S, seats) => { P(S).ly.seats = { hc: 0, ca: 0, xs: 0, ot: 0, ...seats }; };
 
 // ───────── 法定門檻（邊界值）─────────
@@ -143,19 +143,22 @@ test("委託民調：花預算換取更小的誤差；每回合每題一次；�
   assert.equal(commissionPoll(S, "defenseSpending", "standard").ok, false);
   assert.equal(commissionPoll(S, "不存在", "standard").ok, false);
   assert.ok(marginOfError(50, 4000, 0.5) < marginOfError(50, 500, 1.6));
-  // 群組一起調查：委託「維持現狀」會同時更新三項立場
+  // 群組一起調查：委託一黨的支持度會同時更新各黨
   c.budget = 50;
-  assert.ok(commissionPoll(S, "statusQuo", "standard").ok);
-  assert.equal(pollSeries(S, "independence").at(-1).n, POLL_TIERS.standard.n);
+  assert.ok(commissionPoll(S, "vote_hc", "standard").ok);
+  assert.equal(pollSeries(S, "vote_ca").at(-1).n, POLL_TIERS.standard.n);
+  // 統獨立場改由每年第三季的政大定期民調提供，不能委託，也不扣錢
+  for (const k of ["stance", "statusQuo", "independence", "unification"]) assert.equal(commissionPoll(S, k, "standard").ok, false, k);
+  assert.equal(c.budget, 50 - POLL_TIERS.standard.cost);
 });
 
-test("統獨傾向民調一次委託：只花一次費用，三項合計 100、各有誤差與變化，真實民意不變", () => {
+test("政黨支持度民調一次委託：只花一次費用，各項合計 100、各有誤差與變化，真實民意不變", () => {
   const S = newGame(3), c = country(S);
   const b0 = c.budget, truth0 = { ...c.polls.truth };
-  const r = commissionPoll(S, "stance", "standard");
+  const r = commissionPoll(S, "vote", "standard");
   assert.ok(r.ok, r.message);
   assert.equal(c.budget, b0 - 2, "整組只扣一次標準調查費用");
-  const keys = ["statusQuo", "independence", "unification"];
+  const keys = POLL_GROUPS.vote;
   assert.deepEqual(Object.keys(r.results).sort(), [...keys].sort());
   const sum = keys.reduce((a, k) => a + r.results[k].value, 0);
   assert.ok(Math.abs(sum - 100) < 0.5, `合計 ${sum}`);
@@ -165,8 +168,8 @@ test("統獨傾向民調一次委託：只花一次費用，三項合計 100、�
     assert.equal(c.polls.shown[k].kind, "commissioned");
   }
   assert.deepEqual(c.polls.truth, truth0, "委託調查不改變真實民意");
-  assert.equal(commissionPoll(S, "stance").ok, false, "同一回合不可重複委託");
-  assert.equal(commissionPoll(S, "independence").ok, false, "單項與整組共用次數");
+  assert.equal(commissionPoll(S, "vote").ok, false, "同一回合不可重複委託");
+  assert.equal(commissionPoll(S, "vote_ca").ok, false, "單項與整組共用次數");
   assert.ok(commissionPoll(S, "govApproval").ok, "其他單項議題仍可個別委託");
 });
 
@@ -347,7 +350,7 @@ test("選舉依真實時程（待查證）：2028 年 1 月總統與立委選舉
   const log = [];
   for (let i = 0; i < 6; i++) {
     const before = { ly: P(S).ly.termNo, el: P(S).lastElection, pres: P(S).president.termStart };
-    if (S.gameOver?.continuable) continueAsNewPresident(S);
+    if (S.gameOver?.continuable) continueAfterTerm(S);
     assert.ok(endTurn(S).ok); clearEvents(S);
     if (P(S).lastElection !== before.el) log.push(`election ${S.year}Q${Math.ceil(S.month / 3)}`);
     if (P(S).ly.termNo !== before.ly) log.push(`ly ${S.year}Q${Math.ceil(S.month / 3)}`);
@@ -599,8 +602,8 @@ test("民調驅動事件：政府支持率低時才出現「支持率下滑」�
 });
 
 // ───────── 存檔遷移 ─────────
-test("存檔版本為 11；舊版存檔不升級；新存檔含民調與憲政狀態，可往返並繼續遊玩", () => {
-  assert.equal(SAVE_VERSION, 11);
+test("存檔版本為 12；舊版存檔不升級；新存檔含民調與憲政狀態，可往返並繼續遊玩", () => {
+  assert.equal(SAVE_VERSION, 12);
   const S = newGame(12);
   step(S, 6);
   for (const v of [1, 2, 3, 4]) assert.throws(() => deserialize(JSON.stringify({ v, state: S })));
@@ -625,4 +628,45 @@ test("不是台灣時不執行憲政模組：民調照常、憲政檢視為停�
   assert.ok(pollValue(S, "govApproval") > 0);
   assert.equal(S.politics.chronicle.length, 0);
   assert.ok(S.log.some((l) => l.includes("定期選舉結果")));
+});
+
+/** 兩岸與內政的情境：g 由 1（都很好）到 −1（都很差）；只換一邊時另一邊給 0。 */
+const climate = (S, cross, home) => {
+  const c = S.countries.taiwan, h = (mid, span) => mid + span * home; S.tension = 36 - 36 * cross; S.crossStrait = { attitude: 50 + 30 * cross, response: "", turn: 0 }; c.relations.china = 65 + 20 * cross;
+  c.approval = h(48, 40); c.budget = h(50, 45); c.legitimacy = h(70, 28); c.gdp = c.trade = c.stability = h(58, 35);
+};
+const LEVELS = [1, 0.5, 0, -0.5, -1];
+const localAt = (seed, party, cross, home) => { const S = createGame({ seed, player: "taiwan" }); P(S).presidentParty = party; climate(S, cross, home); holdLocalElections(S); return P(S).local.last.wins; };
+const lyAt = (seed, party, cross, home) => { const S = createGame({ seed, player: "taiwan" }); P(S).presidentParty = party; climate(S, cross, home); holdLegislativeElection(S, false); return P(S).lastElection.seats; };
+
+test("兩岸與內政變差時，執政黨的縣市與立委席次都不會變多（同一個種子）", () => {
+  for (let seed = 1; seed <= 12; seed++) for (const party of ["hc", "ca", "xs"]) for (const at of [localAt, lyAt]) for (const path of [(g) => [g, g], (g) => [g, 0], (g) => [0, g], (g) => [g, -1], (g) => [-1, g], (g) => [g, 1], (g) => [1, g]]) {
+    const got = LEVELS.map((g) => at(seed, party, ...path(g))[party]);
+    assert.ok(got.every((n, i) => !i || n <= got[i - 1]), `${at === lyAt ? "立委" : "縣市"} ${party} 種子 ${seed}：${got}`);
+  }
+});
+
+test("縣市長選舉：兩岸與內政同時一面倒才會 22 比 0；只有一邊差或局勢普通不會；總數 22；中國玩家沿用舊規則", () => {
+  const run = (cross, home) => Array.from({ length: 40 }, (_, k) => localAt(k + 1, "hc", cross, home)), swept = (w) => Object.values(w).includes(22), n = (l) => l.filter(swept).length;
+  for (const l of [run(0, 0), run(-1, 0), run(0, -1), run(1, 0), run(1, -1), run(-1, 1)]) { assert.equal(n(l), 0); assert.ok(l.every((w) => Object.values(w).reduce((a, b) => a + b, 0) === 22)); }
+  assert.ok(n(run(-1, -1)) >= 30 && n(run(1, 1)) >= 30);
+  assert.ok(run(0, 0).some((w) => w.other > 0));
+  const S = createGame({ seed: 4, player: "taiwan" }); climate(S, -1, -1); holdLocalElections(S);
+  assert.match(S.results.at(-1).impact, /兩岸情勢緊張.*內政拖累/);
+  assert.equal(landOf(1, -1), 0); assert.equal(landOf(0.3, 0.3), 0);
+  const C = createGame({ seed: 4, player: "china" }); holdLocalElections(C); assert.equal(P(C).local.last.cross, undefined);
+});
+
+test("立委席次：平常的變動不大，兩岸與內政同時一面倒時才容易超過 30 席；沒有硬上限，總數 113", () => {
+  const move = (cross, home) => Array.from({ length: 40 }, (_, k) => { const S = createGame({ seed: k + 1, player: "taiwan" }), was = { ...P(S).ly.seats }; climate(S, cross, home); holdLegislativeElection(S, false); const e = P(S).lastElection.seats; assert.equal(seatsTotal(e), 113); return Math.max(...["hc", "ca", "xs"].map((id) => Math.abs(e[id] - (was[id] ?? 0)))); });
+  const big = (l) => l.filter((d) => d > 30).length;
+  assert.ok(big(move(0, 0)) <= 2); assert.ok(big(move(-1, -1)) >= 20, `${big(move(-1, -1))}`);
+  assert.ok(big(move(-1, 0)) < big(move(-1, -1)));
+});
+
+test("單一政黨 85 席（全體 3/4）：能在立法院通過修憲案的提出，仍要公民複決；84 席不行；選後畫面會提醒", () => {
+  const at = (n) => { const S = createGame({ seed: 6, player: "taiwan" }); P(S).ly.seats = { hc: n, ca: 105 - n, xs: 6, ot: 2 }; return proposeReferendum(S, "national_title_amendment", "legislature"); };
+  const yes = at(85); assert.equal(yes.ok, true); assert.notEqual(yes.passed, false); assert.notEqual(yes.proposal.stage, "passed");
+  assert.equal(at(84).passed, false);
+  for (let seed = 1, hit = 0; seed <= 40 && !hit; seed++) { const S = createGame({ seed, player: "taiwan" }); climate(S, 1, 1); Object.assign(S.countries.taiwan.polls.truth, { vote_hc: 55, vote_ca: 33, vote_xs: 9 }); holdLegislativeElection(S, false); hit = P(S).lastElection.seats.hc >= 85; if (hit) assert.match(S.results.at(-1).impact, /四分之三.*公民複決/); assert.ok(hit || seed < 40); }
 });

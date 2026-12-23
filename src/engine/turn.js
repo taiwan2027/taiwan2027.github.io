@@ -1,19 +1,22 @@
 import { forcesPeaceTick } from "./theater.js";
 import { revenueRows, ratingOf, localInterest, fiscalTick } from "./fiscal.js";
 import { reportResult } from "./election_report.js";
-import { country, addLog, applyEffects, applyUnitEffects, clamp, ok, fail, AP_PER_TURN, MONTHS_PER_TURN } from "./state.js";
+import { country, bookBudget, addLog, applyEffects, applyUnitEffects, clamp, ok, fail, AP_PER_TURN, MONTHS_PER_TURN, tensionFloor } from "./state.js";
 import { randInt } from "./rng.js";
+import { goalsTick } from "./goals.js";
 import { pickEvent, scheduleEvent, eventText, eventHeadline, passesCommonFilters, EVENT_MAP } from "./events.js";
 import { advancePolls } from "./polls.js";
+import { moodTick } from "./nccu.js";
 import { advancePolitics } from "./politics.js";
 import { checkStreakEndings, checkTimeLimit } from "./endings.js";
 import { advanceWorld, advanceStory } from "./world.js";
 import { mainlineTick } from "./mainline.js";
+import { storyTick } from "./story.js";
 import { billTick, coalitionTick, caucusTick } from "./parliament.js";
 import { intelTick } from "./intel.js";
 import { extremeTick } from "./extreme.js";
 import { wartimeTick, warApBonus } from "./wartime.js";
-import { statecraftTick } from "./statecraft.js";
+import { statecraftTick, cabinetGate } from "./statecraft.js";
 import { modPct } from "./spirits.js";
 
 const STAT_KEYS = ["gdp", "budget", "stability", "approval", "legitimacy", "trade", "readiness"];
@@ -24,8 +27,15 @@ export const regressionStep = (v) =>
 /** 緊張度連續 LADDER_STREAK 回合（季）≥ LADDER_TENSION 時，排入升級階梯事件。 */
 export const LADDER_TENSION = 60, LADDER_STREAK = 1;
 export const REGRESSION_PASSES = 2;
+/** 台灣的財政結餘超過 SURPLUS，各部會開始追加動支：每多 6 點多扣 1（每季套用兩次），錢存不成一座山。 */
+export const SURPLUS = 60;
+/** 平時存不了那麼多，開戰那一季動用一次國安準備金，讓戰時不會比以前更早見底。 */
+export const WAR_FUND = 14;
 /** 高緊張的經濟拖累有下限：經濟韌性 ≤ TENSION_GDP_FLOOR 時不再往下拖（避免長期貼底）。 */
 export const TENSION_GDP_FLOOR = 30;
+/** 新增的軍備與後勤等級超過 ARMS_FREE 的部分，每級每季另付維護費。 */
+export const ARMS_FREE = 3;
+export const armsUpkeep = (c) => Math.ceil(Math.max(0, Object.entries(c.cap ?? {}).reduce((x, [k, v]) => x + v - (c.capBase?.[k] ?? v), 0) - ARMS_FREE) * 0.7);
 /** 每季財政收支 = 月度公式 × FISCAL_MULT。 */
 export const FISCAL_MULT = 2;
 const LADDER_ENTRY = { china: "cn_ladder_decision" };
@@ -74,6 +84,12 @@ export function partyReview(S) {
 }
 
 /** 結束回合。回傳 { ok, event, gameOver? }；event 為本回合待玩家決策的事件，平靜的回合為 null。 */
+/** 畫面的「結束本季」：總統上任第一季要先選完內閣。 */
+export function nextQuarter(S) {
+  const gate = S.pendingEvent ? ok() : cabinetGate(S);
+  return gate.ok ? endTurn(S) : gate;
+}
+
 export function endTurn(S) {
   if (S.gameOver) return fail("遊戲已結束。");
   if (S.pendingEvent) return fail("請先處理本回合事件。");
@@ -89,18 +105,28 @@ export function endTurn(S) {
 
   // 財政收支
   const f = fiscalFlow(c);
+  let bal = c.budget;
   applyEffects(S, { budget: f.net });
+  bal = bookBudget(S, "稅收與固定支出", bal);
+  const arms = S.player === "taiwan" ? armsUpkeep(c) : 0;
+  if (arms) { applyEffects(S, { budget: -arms }); bal = bookBudget(S, "軍備維護費（存量偏高）", bal); }
   const ft = fiscalTick(c, S.turn);
   applyEffects(S, ft.fx);
   ft.notes.forEach((n) => addLog(S, n));
+  // 財政見底：連續越久懲罰越重（拖欠補助、軍費與薪資，最後波及經濟與戰備）
+  S.brokeStreak = c.budget <= BROKE_BUDGET ? Math.min(4, (S.brokeStreak ?? 0) + 1) : Math.max(0, (S.brokeStreak ?? 0) - 1);
+  if (c.budget > BROKE_BUDGET && c.budget <= 20) applyEffects(S, { approval: c.budget <= 12 ? -2 : -1 }); // 財政吃緊：補助縮水、民怨漸增（還沒到見底）
   if (c.budget <= BROKE_BUDGET) {
-    applyEffects(S, { approval: -2, stability: -1 });
-    addLog(S, "財政見底：部分補助與建設款項延後撥付，民怨上升。");
+    const n = S.brokeStreak;
+    applyEffects(S, { approval: -2 - n, stability: -1 - Math.floor(n / 2), readiness: n >= 2 ? -2 : 0, gdp: n >= 3 ? -1 : 0 });
+    addLog(S, n >= 3 ? "財政連續見底：軍費、薪資與補助都在拖欠，戰備與經濟開始受損。" : "財政見底：部分補助與建設款項延後撥付，民怨上升。");
   }
   statecraftTick(S); // 政治資本、國家精神、法律與閣員的持續效果
+  (S.history ??= []).push({ turn: S.turn, year: S.year, gdp: c.gdp, budget: c.budget, stability: c.stability, approval: c.approval, readiness: c.readiness, tension: S.tension, P: S.story?.P }); // 走勢圖用（季初快照）
   // 延遲生效的政策（稅制改革、招商等）
   for (const d of (S.delayed ??= []).filter((x) => x.due <= S.turn)) { applyEffects(S, d.effects); addLog(S, d.log); }
   S.delayed = S.delayed.filter((x) => x.due > S.turn);
+  bal = bookBudget(S, "政策生效", bal);
 
   // 背景經濟與制度漂移
   if (S.world < 45) applyEffects(S, { gdp: -2, approval: -1 });
@@ -110,9 +136,11 @@ export function endTurn(S) {
 
   // 數值回歸：極端值往中間拉
   for (let i = 0; i < REGRESSION_PASSES; i++) {
-    for (const k of STAT_KEYS) c[k] = clamp(c[k] + regressionStep(c[k]));
+    for (const k of STAT_KEYS) c[k] = clamp(c[k] + (k === "budget" && S.player === "taiwan" && c[k] > SURPLUS && S.phase !== "war" ? -Math.ceil((c[k] - SURPLUS) / 6) : regressionStep(c[k])));
     for (const k of Object.keys(c.relations)) c.relations[k] = clamp(c.relations[k] + regressionStep(c.relations[k])); // 關係也要維護，不經營會淡化
   }
+
+  bal = bookBudget(S, c.budget > bal ? "支出自動縮減" : "結餘偏高，各部會追加動支", bal);
 
   // 單位持續效果（一季套用兩次月度的維持效果）
   for (const u of c.units) for (let i = 0; i < 2; i++) {
@@ -121,16 +149,17 @@ export function endTurn(S) {
   }
   if (!["blockade", "war"].includes(S.phase)) applyEffects(S, forcesPeaceTick(S)); // 兵力調度：平時為部署與訓練（戰時由 wartimeTick 結算）
 
-  S.tension = clamp(S.tension + randInt(S, -3, 6) + Math.round((50 - (S.crossStrait?.attitude ?? 50)) / 20) + (S.tension < 15 ? 2 : 0)); // 略偏上升：平均 +1.5／季；對岸態度好時漂移較小（−2…+2）
-  S.world = clamp(S.world + randInt(S, -4, 3));
+  S.tension = clamp(S.tension + randInt(S, -3, 6) + Math.round((50 - (S.crossStrait?.attitude ?? 50)) / 20) + (S.tension < tensionFloor(S) ? 2 : 0)); // 略偏上升：平均 +1.5／季；對岸態度好時漂移較小（−2…+2）
+  S.world = clamp(S.world + randInt(S, -3, 3) + Math.round((58 - S.world) / 12)); // 國際環境：隨機起伏，並往中間回歸（否則長期只會單向惡化）
   if (S.crossStrait) S.crossStrait.attitude += Math.sign(50 - S.crossStrait.attitude); // 對岸態度每季往中間回落 1（善意與敵意都會淡化）
 
   // 民調：更新真實民意並做例行民調（每季三次月度漂移，之後的選舉與事件條件都依此）
   for (let i = 0; i < MONTHS_PER_TURN; i++) advancePolls(S);
+  S.nccuPage = moodTick(S)?.y ?? null; // 政大定期民調（每年第三季）：畫面看完就清掉
   if (S.player === "taiwan") {
     // 台灣依憲政體制運作：總統與立委選舉、不信任案、公投等見 politics.js；不使用通用的「每 12 回合選舉」
     advancePolitics(S);
-    billTick(S); coalitionTick(S); caucusTick(S);
+    billTick(S); coalitionTick(S); caucusTick(S); goalsTick(S);
   } else {
     S.electionIn--;
     if (S.electionIn <= 0) {
@@ -140,11 +169,19 @@ export function endTurn(S) {
   }
   extremeTick(S);
   if (S.gameOver || checkStreakEndings(S)) return over();
+  bal = bookBudget(S, "地方配合與其他", bal);
   intelTick(S);
+  bal = bookBudget(S, "情報經費", bal);
   advanceWorld(S);
   advanceStory(S);
   mainlineTick(S); // 主線章節與內閣介入
+  bal = bookBudget(S, "國際與政局變動", bal);
+  storyTick(S); // 主軸 v2（台灣）：四幕加壓、開戰窗口、選前案件、美國角色
+  if (S.gameOver) return over();
+  bal = bookBudget(S, "先前決定的後續", bal);
   if (wartimeTick(S) || S.gameOver) return over();
+  bal = bookBudget(S, "戰時支出", bal);
+  if (S.player === "taiwan" && S.phase === "war" && !S.wartime.fund) { S.wartime.fund = S.turn; c.budget = clamp(c.budget + WAR_FUND); bookBudget(S, "動用國安準備金（一次）", bal); }
   S.ap = AP_PER_TURN + warApBonus(S);
 
   // 危機升級：緊張度連續偏高 → 排入升級階梯

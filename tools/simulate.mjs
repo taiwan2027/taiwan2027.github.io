@@ -4,6 +4,7 @@
 // 環境變數：IDLE=1 什麼都不做；STOP=1 任期結束時收手（預設以新任總統繼續）；
 //           WATCH=事件id,… 統計指定事件出現的局數。CAUCUS=1 敗選時轉任國會黨團領袖；DOCTRINE=路線id 開局路線；EXTREME=1 隨機策略也會按極端選項。
 import { createGame, country, performAction, endTurn, resolveEvent, getPendingEvent, choiceViews, EVENT_MAP, continueAsNewPresident, continueAsCaucusLeader } from "../src/engine/index.js";
+import { cabinetMissing, autofillCabinet } from "../src/engine/statecraft.js";
 import { ACTIONS } from "../src/data/actions.js";
 import { setForces, forcePool, STANCES, SECTORS } from "../src/engine/theater.js";
 import { eventAllowed } from "../src/engine/roles.js";
@@ -55,7 +56,7 @@ for (let g = 0; g < GAMES; g++) {
     restTry++; if (setForces(S, alloc, st).ok) restOk++;
   };
   try { for (let t = 0; t < TURNS; t++) {
-    if (S.gameOver?.continuable) { termEnds++; if (process.env.STOP) break; if (process.env.CAUCUS && S.gameOver.caucusOption) continueAsCaucusLeader(S); else continueAsNewPresident(S); }
+    if (S.gameOver?.continuable) { termEnds++; if (process.env.STOP) break; if (S.gameOver.caucusOption) continueAsCaucusLeader(S); else continueAsNewPresident(S); } // 敗選只能轉任黨團領袖
     if (S.gameOver) break;
     if (STRATEGY === "greedy") {
       const ranked = ACTIONS.filter((a) => !a.countries || a.countries.includes(player)).sort((a, b) => score(b.effects) - score(a.effects));
@@ -68,6 +69,7 @@ for (let g = 0; g < GAMES; g++) {
       // 行動 16 種 + 指派任務：約 1/5 的機會是指派隨機單位的隨機任務
       { const a = ACTIONS[Math.floor(rnd() * ACTIONS.length)]; if (!a.extreme || process.env.EXTREME) performAction(S, a.id); } // 極端選項預設不隨機按（EXTREME=1 才納入）
     }
+    if (cabinetMissing(S).length) autofillCabinet(S); // 內閣有空缺就先補滿
     if (!endTurn(S).ok) continue; // 本回合結算觸發結局：回到迴圈開頭處理
     peak = Math.max(peak, S.tension);
     let guard = 0;

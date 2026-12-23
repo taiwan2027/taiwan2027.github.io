@@ -97,9 +97,9 @@ test("冷卻：剛發生的事件在冷卻期內不會再被抽到，期滿後�
   assert.ok(ids(S).includes("detente_opportunity"));
   mem(S).seen.detente_opportunity = { turn: S.turn, choice: 0 };
   assert.ok(!ids(S).includes("detente_opportunity"));
-  S.turn += 3;
+  S.turn += 7;
   assert.ok(!ids(S).includes("detente_opportunity"));
-  S.turn += 1; // cooldown 12 個月 = 4 季
+  S.turn += 1; // 隨機事件至少隔 MIN_REPEAT_GAP 24 個月 = 8 季（比事件自己的 cooldown 12 個月長）
   assert.ok(ids(S).includes("detente_opportunity"));
 });
 
@@ -146,6 +146,7 @@ test("旗標：選項會設定與清除旗標，並影響事件權重", () => {
 
 test("連鎖：發債 → 六個月（兩季）後必定出現債務檢討；處理後旗標被清除", () => {
   const S = createGame({ seed: 7 });
+  S.politics.electionDelay = 999; // 只驗連鎖時程，不讓選舉提早結束這一局
   force(S, "fiscal_pressure");
   assert.ok(resolveEvent(S, 2).ok);
   assert.ok("debt_burden" in mem(S).flags);
@@ -207,7 +208,8 @@ test("敘事記憶各國獨立：切換國家不會共用旗標與冷卻", () =>
 
 test("事件有機率落空（平靜回合），且後續事件不受機率影響", () => {
   const S = createGame({ seed: 11 });
-  S.month = 6; // 台灣在 6 月沒有排程事件；排程事件本來就不受機率影響
+  S.month = 6; // 排程事件本來就不受機率影響：第二季唯一的排程事件（五月世衛大會）先標成冷卻中
+  mem(S).seen.side_dip_wha = { turn: Infinity, choice: 0 };
   let calm = 0, busy = 0;
   for (let i = 0; i < 400; i++) { S.turn++; (pickEvent(S) ? busy++ : calm++); }
   assert.ok(calm > 10 && busy > 250, `calm=${calm} busy=${busy}`);
@@ -215,6 +217,9 @@ test("事件有機率落空（平靜回合），且後續事件不受機率影�
   S.turn += 1;
   assert.equal(pickEvent(S).id, "hotline_followup");
 });
+
+/** 大選前一季讓台灣玩家的政黨大幅領先，留任總統：這裡驗的是總統任內的事件池，不是選舉勝負。 */
+const holdOffice = (S) => { if (S.player === "taiwan" && S.electionIn <= 1) Object.assign(S.countries.taiwan.polls.truth, { vote_hc: 90, vote_ca: 5, vote_xs: 5 }); };
 
 test("長期模擬：四個國家各跑數百回合不出錯、數值不越界，且絕大多數事件都有可能到達", () => {
   const fired = new Set();
@@ -234,7 +239,8 @@ test("長期模擬：四個國家各跑數百回合不出錯、數值不越界�
   };
   for (const player of countryIds) {
     for (let run = 0; run < 3; run++) {
-      let S = createGame({ seed: 100 + countryIds.indexOf(player) * 10 + run, player });
+      const noStory = (G) => ((G.story = null), G); // 這裡驗證舊事件池可達；主軸 v2 事件另由 story.test.js 驗證
+      let S = noStory(createGame({ seed: 100 + countryIds.indexOf(player) * 10 + run, player }));
       for (let i = 0; i < 400; i++) {
         if (i % 4 === 0) {
           const pr = profiles[(i / 4 + run) % profiles.length], c = country(S);
@@ -247,7 +253,8 @@ test("長期模擬：四個國家各跑數百回合不出錯、數值不越界�
             if (c.stocks) Object.assign(c.stocks, lo ? { energy: 8, food: 15, materials: 15, shipping: 30 } : { energy: 70, food: 70, materials: 70, shipping: 70 });
             if (c.allies) { Object.assign(c.allies.usa, lo ? { commit: 30, pressure: 75, arms: 0, sanction: 2 } : { commit: 75, pressure: 40, arms: 3, sanction: 0 }); c.allies.japan.pressure = lo ? 75 : 40; } }
         }
-        if (S.gameOver) S = createGame({ seed: 1000 + i, player }); // 結局（任期結束、時間上限）後換一局繼續
+        if (S.gameOver) S = noStory(createGame({ seed: 1000 + i, player }));
+        holdOffice(S); // 結局（任期結束、時間上限）後換一局繼續
         assert.ok(endTurn(S).ok);
         // 事件可能立即連鎖（例如不信任案通過 → 必須當場決定解散與否），所以要一路處理到沒有待決事件
         for (let guard = 0; S.pendingEvent && guard < 6; guard++) { fired.add(S.pendingEvent); assert.ok(resolveEvent(S, coverageChoice(S)).ok); }
@@ -415,7 +422,7 @@ const advanceTo = (S, month) => {
 /** 進入該季並處理完本季所有事件，回傳本季依序出現的事件 id。 */
 const stepInto = (S, month) => {
   advanceTo(S, month);
-  S.tension = 55; // 緊張度 ≥ 50：行事曆事件要求決策（平穩時只寫進情報摘要）；< 60 不觸發升級階梯
+  S.tension = 59; // 緊張度 ≥ 58：行事曆事件要求決策（平穩時只寫進情報摘要）；< 60 不觸發升級階梯
   assert.ok(endTurn(S).ok);
   return drain(S);
 };
@@ -451,16 +458,15 @@ test("排程事件：一整年依季出現中共年度會議行事曆", () => {
   const S = createGame({ seed: 32, player: "china" });
   const byQ = {};
   for (let i = 0; i < 8; i++) {
-    S.tension = 55;
+    S.tension = 59;
     endTurn(S);
     byQ[`${S.year}-Q${Math.ceil(S.month / 3)}`] = drain(S).filter((id) => id.startsWith("cn_"));
   }
-  const names = Object.values(byQ).flat();
+  const names = [...Object.values(byQ).flat(), ...Object.keys(S.countries.china.mem.seen)]; // 每季只有一件要決策，其餘寫成情報摘要
   for (const id of ["cn_taiwan_work_conference", "cn_two_sessions", "cn_politburo_economy", "cn_beidaihe", "cn_central_economic_work"]) {
     assert.ok(names.includes(id), `缺少 ${id}：${JSON.stringify(byQ)}`);
   }
-  assert.ok([...byQ["2028-Q1"], ...byQ["2028-Q2"]].includes("cn_two_sessions"), JSON.stringify(byQ)); // 同季超過 3 件時順延一季
-  assert.ok(Object.entries(byQ).some(([k, v]) => k.endsWith("Q3") && v.includes("cn_beidaihe")), JSON.stringify(byQ));
+  for (const v of Object.values(byQ)) assert.ok(v.filter((id) => EVENT_MAP[id]?.category === "calendar").length <= 1, JSON.stringify(byQ));
 });
 
 test("黨代表大會每五年一次：2027／2032 年 10 月取代一般的秋季全會", () => {
@@ -473,11 +479,14 @@ test("黨代表大會每五年一次：2027／2032 年 10 月取代一般的秋�
 
 test("同一季有多個排程事件時都在本季依序處理（每季最多 3 件，超過的順延、不會遺失）", () => {
   const S = createGame({ seed: 34, player: "taiwan" });
+  S.story = null; // 測主軸 v2 以外的舊系統：關掉主軸，免得主軸事件佔掉本季名額
   const got = stepInto(S, 3);
-  for (const id of ["tw_two_sessions_language"]) assert.ok(got.includes(id), JSON.stringify(got)); // 台灣的兩會研判已併入 tw_two_sessions_language
+  assert.equal(got.filter((id) => EVENT_MAP[id]?.category === "calendar").length, 1, JSON.stringify(got)); // 每季最多一件行事曆事件要決策，其餘寫成情報摘要
+  assert.ok(mem(S).seen.tw_two_sessions_language, "台灣的兩會研判（決策或情報摘要）");
   assert.ok(got.length <= MAX_EVENTS_PER_TURN);
   // 塞超過上限的到期事件：多的留在佇列，下一季處理
   const T = createGame({ seed: 36, player: "taiwan" });
+  T.story = null;
   for (const id of ["hotline_followup", "debt_review", "tech_dividend", "civil_unrest_escalation"]) scheduleEvent(T, id, 0);
   T.tension = 40;
   assert.ok(endTurn(T).ok);
@@ -582,6 +591,7 @@ test("每個事件選項都有至少 2 項可見影響，且預覽列出全部�
 
 test("連鎖事件的標題寫出來源「［因為：○○］」，標題與說明分行，不出現「事件之後」", () => {
   const S = createGame({ seed: 41 });
+  S.politics.electionDelay = 999; // 只驗標題，不讓選舉提早結束這一局
   force(S, "fiscal_pressure");
   assert.ok(resolveEvent(S, 2).ok);
   let headline = null;

@@ -7,13 +7,17 @@ import { CAP_START } from "../data/forces.js";
 import { FISC_START, applyFisc } from "./fiscal.js";
 import { initIntel } from "./intel.js";
 import { startHandover } from "./party_style.js";
+import { START } from "../data/politics.js";
+import { startInOpposition } from "./parliament.js";
+import { initGoals } from "./goals.js";
 import { chooseDoctrine } from "./doctrine.js";
-import { grantSpirit, removeSpirit, fireLeaker, PC_MAX } from "./spirits.js";
+import { grantSpirit, removeSpirit, fireLeaker, replaceLeaker, reshuffle, PC_MAX } from "./spirits.js";
 import { applyStock } from "./supply.js";
 import { applyAlly } from "./alliance.js";
 import { initStatecraft } from "./statecraft.js";
+import { initStory, applyStoryKey } from "./story.js";
 
-export const SAVE_VERSION = 11; // 跟遊戲版本對應：原型 0.11 → 11（package.json 0.11.0、刊頭「原型 0.11」）。每次改版都要升；舊版存檔一律丟棄、重新開局
+export const SAVE_VERSION = 12; // 跟遊戲版本對應：原型 0.12 → 12（package.json 0.12.0、刊頭「原型 0.12」）。每次改版都要升；舊版存檔一律丟棄、重新開局
 /** v0.5 起一回合 = 一季（3 個月）。S.month 存的是該季第一個月（1、4、7、10）。 */
 export const MONTHS_PER_TURN = 3;
 export const quarterOf = (month) => Math.ceil(month / MONTHS_PER_TURN);
@@ -21,14 +25,14 @@ export const quarterOf = (month) => Math.ceil(month / MONTHS_PER_TURN);
 export const monthsToTurns = (m) => (m > 0 ? Math.ceil(m / MONTHS_PER_TURN) : 0);
 /** 每季行動點數；大型政策花 2 點，其餘 1 點（見 data/actions.js 的 cost）。 */
 export const AP_PER_TURN = 6;
-/** 時間上限：第 40 回合（2036 年第 4 季）結束時進入「長期僵持」結局。 */
-export const MAX_TURN = 40;
+/** 時間上限：第 56 回合（2040 年第 4 季）結束時進入「長期僵持」結局。 */
+export const MAX_TURN = 56;
 /** v4 新增的狀態欄位（新局與舊存檔遷移共用）。 */
 export const v4Fields = () => ({
   ap: AP_PER_TURN,
   cooldowns: {},   // 行動 id → 可再次使用的回合
   actionUse: {},   // 行動 id → 上次使用的回合（遞減報酬用）
-  streaks: { highTension: 0, cnCollapse: 0 },
+  streaks: { highTension: 0, cnCollapse: 0, cnPressure: 0 },
   gameOver: null,  // { id, title, text, turn, continuable? }
   endingsSeen: [], // 選擇繼續的結局（最後回顧用）
 });
@@ -72,7 +76,13 @@ export function createGame({ seed = (Date.now() ^ (Math.random() * 2 ** 32)) >>>
   S.politics = initPolitics(S, seed);
   initStatecraft(S, seed); // v0.9：政治資本、法律、閣員、國家精神
   addLog(S, "新遊戲開始：玩家擔任所選國家的最高政治決策者。");
-  if (player === "taiwan" && party) { S.politics.presidentParty = party; startHandover(S); } // v0.6：開局選執政黨
+  if (player === "taiwan") {
+    const opposition = !!party && party !== START.presidentParty; // 藍、白以在野黨主席開局，總統仍是綠色島嶼黨
+    S.goals = initGoals(S, party ?? START.presidentParty, opposition);
+    if (opposition) startInOpposition(S, party);
+    else if (party) startHandover(S);
+  }
+  initStory(S, seed); // v0.12：主軸 v2（台灣）
   return S;
 }
 
@@ -92,10 +102,14 @@ export function addLog(S, text) {
  */
 /** 緊張度低於此值時，降溫效果剩三分之一。 */
 export const LOW_TENSION = 20;
+/** 緊張度下限：降溫手段只能壓到這裡（不能刷到 0）。台灣主線的統一壓力越高，下限越高（對岸的壓力是常數）。 */
+export const TENSION_FLOOR = 12;
+export const tensionFloor = (S) => TENSION_FLOOR + Math.round((S.story?.P ?? 0) * 0.4);
 export function applyEffects(S, effects = {}) {
   const c = country(S);
   for (const [key, d] of Object.entries(effects)) {
-    if (GLOBAL_KEYS.includes(key)) S[key] = clamp(S[key] + (key === "tension" && d < 0 && S.tension < LOW_TENSION ? Math.trunc(d / 3) : d)); // 緊張已低時再降溫的效果減半，避免刷到 0
+    if (key === "tension" && d < 0) { const fl = tensionFloor(S); if (S.tension > fl) S.tension = clamp(Math.max(fl, S.tension + (S.tension < LOW_TENSION ? Math.trunc(d / 3) : d))); } // 降溫有下限，緊張已低時效果剩三分之一
+    else if (GLOBAL_KEYS.includes(key)) S[key] = clamp(S[key] + d);
     else if (key.startsWith("opinion.")) {
       // 真實民意（隱藏）的位移；該國沒有此議題時略過（與 relations 對自己略過同理）
       const truth = c.polls?.truth, k = key.slice("opinion.".length);
@@ -103,7 +117,10 @@ export function applyEffects(S, effects = {}) {
     } else if (key.startsWith("fisc.")) applyFisc(c, key.slice(5), d);
     else if (key.startsWith("spirit.")) { if (d > 0) grantSpirit(c, key.slice(7), S.turn); else removeSpirit(c, key.slice(7)); }
     else if (key === "cabinet.fire") fireLeaker(c);
+    else if (key === "cabinet.replace") { const t = replaceLeaker(c, S.player); if (t) addLog(S, t); }
+    else if (key === "cabinet.reshuffle") { const t = reshuffle(c, S.player); if (t) addLog(S, `內閣改組：${t}`); }
     else if (key.startsWith("main.") || key.startsWith("cab.")) applyMainKey(S, key, d);
+    else if (key.startsWith("story.") || key.startsWith("vote.") || key.startsWith("us.")) applyStoryKey(S, key, d);
     else if (key.startsWith("stock.")) applyStock(c, key.slice(6), d);
     else if (key.startsWith("ally.")) applyAlly(c, key.slice(5), d);
     else if (key === "pc") { if (c.pc != null) c.pc = Math.max(0, Math.min(PC_MAX, c.pc + d)); }
@@ -116,6 +133,25 @@ export function applyEffects(S, effects = {}) {
     } else if (typeof c[key] === "number") c[key] = clamp(c[key] + (d > 0 && SOFT_CAP_KEYS.includes(key) && c[key] >= SOFT_CAP ? Math.ceil(d / 2) : d));
     else throw new Error(`未知的數值鍵：${key}`);
   }
+}
+
+/** 台灣的單筆支出：超過 4 的部分減半，大筆採購與大型事件不會一次打穿財政；同一季的事件已扣滿 EVENT_SPEND 時，後面的事件只收一半。還債不減。 */
+export const EVENT_SPEND = 6;
+export function easeSpend(S, fx, event = false) {
+  if (!(fx?.budget < 0) || S.player !== "taiwan" || fx.debt < 0) return fx;
+  const d = -fx.budget, once = d > 4 ? 4 + Math.ceil((d - 4) / 2) : d;
+  const spent = event ? (S.fiscLog ?? []).reduce((a, x) => a + (x.ev && x.t === S.turn && x.d < 0 ? -x.d : 0), 0) : 0;
+  return { ...fx, budget: -(spent >= EVENT_SPEND ? Math.ceil(once / 2) : once) };
+}
+
+/** 財政明細（台灣）：把這一步前後的財政差額記下來，畫面用來說明這一季為什麼增減；只留最近兩季。回傳目前的財政。 */
+export function bookBudget(S, label, from, ev = false) {
+  const now = country(S).budget;
+  if (S.player === "taiwan" && now !== from) {
+    const log = S.fiscLog?.length && S.fiscLog[0].t < S.turn - 1 ? (S.fiscLog = S.fiscLog.filter((x) => x.t >= S.turn - 1)) : (S.fiscLog ??= []);
+    log.push({ t: S.turn, label, d: now - from, ...(ev && { ev: 1 }) });
+  }
+  return now;
 }
 
 /** 推動真實民意；立場三類（維持現狀／獨立／統一）合計恆為 100，由「維持現狀」吸收差額。 */

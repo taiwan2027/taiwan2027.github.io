@@ -2,10 +2,11 @@
 // 只讀引擎檢視；groupView／tabNote 不碰 DOM，可在 node 測試。
 import { ACTIONS } from "../data/actions.js";
 import { GROUPS, GROUP_MAP } from "../data/ui-groups.js";
+import { hintOf } from "../engine/actions.js";
 import { actionStatus, actionCost, isDiminished, isBoosted, isCostly, partyFits, roleOf, roleLabel } from "../engine/index.js";
 
 // 這個國家／政黨／身分看得到的行動：別名（舊 id）、他國、他黨專屬、限定其他身分的不列；戰時行動不在階段內也不列（非常手段例外，要顯示門檻）
-const listed = (S, a) => !a.alias && (!a.countries || a.countries.includes(S.player)) && partyFits(S, a) && (!a.roles || a.roles.includes(roleOf(S)))
+const listed = (S, a) => !a.alias && (!a.countries || a.countries.includes(S.player)) && partyFits(S, a) && (!a.own || a.own === S.caucus?.party) && (!a.roles || a.roles.includes(roleOf(S)))
   && (a.extreme || !a.needPhase || a.needPhase.includes(S.phase ?? "peace"))
   && (!a.needFocus || S.focus?.done.includes(a.needFocus)) && (!a.needAdvisor || Object.values(S.countries[S.player].cabinet ?? {}).includes(a.needAdvisor)); // 國策、閣員解鎖的行動：解鎖前不列
 
@@ -27,9 +28,9 @@ export function tabNote(S, tab) {
   return any ? "" : `本身分無此區可執行的行動（${roleLabel(S)}），以下資訊僅供參考。`;
 }
 
-const TAG = (a) => (a.decree || a.id.startsWith("war_martial") ? `<span class="tag">憲政</span>` : "") + (a.party ? "【本黨】" : "");
-const btn = (S, a) => `<button data-act="action" data-id="${a.id}">${TAG(a)}${a.label}<br><span class="small">${a.hint}｜${actionCost(a, S)} 點${isDiminished(S, a.id) ? "｜近期用過，效果減半" : ""}${isBoosted(S, a.id) ? "｜路線加成" : isCostly(S, a.id) ? "｜與路線不合" : ""}</span></button>`;
-const off = (S, { def: a, reason }) => `<button disabled>${TAG(a)}${a.label}<br><span class="small">${reason}</span></button>`;
+const TAG = (a) => (a.decree || a.id.startsWith("war_martial") ? `<span class="tag">憲政</span>` : "") + (a.party || a.own ? "【本黨】" : "");
+const btn = (S, a) => `<button class="act" data-act="action" data-id="${a.id}"><span>${TAG(a)}${a.label}</span><small>${hintOf(S, a)}${isDiminished(S, a.id) ? "｜近期用過，效果減半" : ""}${isBoosted(S, a.id) ? "｜路線加成" : isCostly(S, a.id) ? "｜與路線不合" : ""}</small><span class="cost">${actionCost(a, S)} 點</span></button>`;
+const off = (S, { def: a, reason }) => `<button class="act" data-id="${a.id}" disabled><span>${TAG(a)}${a.label}</span><small>${reason}</small><span class="cost"></span></button>`;
 
 /** 一個可折疊群組。open 未指定時：第一個群組或本季有新可用行動時展開。extra 放在群組內、行動之前。 */
 export function groupHtml(S, gid, { open = false, extra = "" } = {}) {

@@ -3,7 +3,8 @@ import { COUNTRIES } from "../data/countries.js";
 import { doctrinesFor, DOCTRINE_DOMAINS } from "../data/doctrines.js";
 import { STAT_LABELS } from "../data/labels.js";
 import { PARTY_STYLES } from "../data/party_styles.js";
-import { START } from "../data/politics.js";
+import { START, PARTIES } from "../data/politics.js";
+import { PARTY_FACE, PARTY_GOALS } from "../data/goals.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -48,19 +49,21 @@ export function showStartScreen(onPick, { notice = "", onContinue = null } = {})
 
 const fxText = (fx) => Object.entries(fx).map(([k, v]) => `${k.startsWith("relations.") ? "對" + COUNTRIES[k.slice(10)].name + "關係" : k === "tension" ? "緊張度" : STAT_LABELS[k] ?? k} ${v > 0 ? "+" : ""}${v}`).join("、");
 
-/** 台灣第二步：選執政黨（不同執政風格）。 */
+/** 台灣第二步：選政黨。綠色島嶼黨從執政開局；另外兩黨以黨主席身分在野開局，勝選後才進總統府（那時再選國家路線）。 */
 function showPartyStep(p, onPick) {
   const box = $("startCards");
   box.innerHTML = "";
-  $("startNotice").textContent = "選擇執政黨。各黨的專屬行動、事件、受限行動與評分重點都不同。";
+  $("startNotice").textContent = "選擇你帶領的政黨。難度來自開局的位置與國會席次，不代表哪條路線比較對。";
   for (const st of Object.values(PARTY_STYLES)) {
     const card = document.createElement("button");
     card.type = "button"; card.className = "startcard"; card.dataset.party = st.party;
-    const h = document.createElement("h3"); h.textContent = st.title;
+    const goal = PARTY_GOALS[st.party], opp = st.party !== START.presidentParty;
+    const h = document.createElement("h3"); h.textContent = `${PARTIES[st.party].name}｜難度：${goal.level}`;
+    const t = document.createElement("p"); t.textContent = `目標「${goal.name}」：${goal.pitch}`;
     const ul = document.createElement("ul");
-    for (const line of [`優先：${st.priorities.join("、")}`, st.factionNote, `評分重點：${st.scoreText}`, `國會席次：${START.seats[st.party]} / 113`]) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
-    card.append(h, ul);
-    card.onclick = () => showDoctrineStep(p, onPick, st.party);
+    for (const line of [`開局身分：${goal.start}`, `對岸怎麼對你：${PARTY_FACE[st.party]}`, `專屬失敗「${goal.fail.name}」：${goal.fail.text}`, `優先：${st.priorities.join("、")}`, `${opp ? "執政後：" : ""}${st.factionNote}`, `國會席次：${START.seats[st.party]} / 113`]) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
+    card.append(h, t, ul);
+    card.onclick = () => { if (!opp) return showDoctrineStep(p, onPick, st.party); hideStartScreen(); onPick(p.id, null, st.party); };
     box.append(card);
   }
   const back = document.createElement("button");

@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, fiscalFlow, serialize, deserialize, continueAsNewPresident } from "../src/engine/index.js";
+import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, fiscalFlow, serialize, deserialize, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
 import { briefView, SIM_KEYS } from "../src/engine/world.js";
 import { ARCS } from "../src/data/storyline.js";
 
 const clear = (S) => { for (let g = 0; S.pendingEvent && g < 8; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); };
-const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAsNewPresident(S); assert.ok(endTurn(S).ok); clear(S); } };
+const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); assert.ok(endTurn(S).ok); clear(S); } };
 
 test("每季都有對岸國情簡報：五項數值與變化、1–3 句政策或發言；美日各一句", () => {
   for (const player of ["taiwan", "china"]) {

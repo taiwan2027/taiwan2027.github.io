@@ -156,7 +156,7 @@ export const PROFILE_IDS = Object.keys(PARTY_PROFILES);
 export const MAJOR_PROFILE_IDS = PROFILE_IDS.filter((id) => PARTY_PROFILES[id].tier === "seat");
 
 // 與 const-poll 憲政／民調系統（src/data/politics.js）的對照：
-// 那裡的海潮（hc）、長安（ca）、新曦（xs）、其他（ot）是【虛構】政黨原型，用於席次與倒閣、覆議等機制，
+// 那裡的綠色島嶼（hc）、藍色太陽（ca）、白色力量（xs）、其他（ot）是【虛構】政黨原型，用於席次與倒閣、覆議等機制，
 // 不預測真實選舉。這裡的「立場剖面」是對真實政黨公開政策方向的概括，用於敘事事件。
 // 下表只表示「結構上相近的角色」（執政黨／最大在野黨／關鍵少數／其他），僅供教學對照，不是等同。
 export const ARCHETYPE_LINK = { dpp: "hc", kmt: "ca", tpp: "xs", npp: "ot", tsp: "ot", pfp: "ot", np: "ot", gp: "ot" };

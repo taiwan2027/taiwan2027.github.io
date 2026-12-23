@@ -1,4 +1,9 @@
 // 法案為虛構範本，不代表任何真實草案或政黨立場。axis／direction 決定各黨（虛構）依意識形態的支持度。
+/** 法案名稱：已經三讀過的法案再提，就是修正案（rev＝先前通過的次數）。 */
+export const billTitle = (b) => BILLS.find((x) => x.id === b.id).title + (b.rev ? `第 ${b.rev} 次修正案` : "");
+/** 這個法案先前三讀過幾次（舊存檔從近期結果推算）。 */
+export const billPasses = (p, id) => p?.billPassed?.[id] ?? (p?.billsDone ?? []).filter((x) => x.id === id && x.pass).length;
+
 export const BILLS = [
   {id: "special_tax",title: "特別稅條例",desc: "為因應國防與韌性支出，限期開徵特別稅；期滿自動停徵。",area: "budget",axis: "defense",direction: 1,clauses: [{label: "溫和版：限期三季、僅限高所得",strength: 1,effects: {"fisc.special": 3,approval: -1}},{label: "標準版：限期四季",strength: 2,effects: {"fisc.special": 4,approval: -2}},{label: "強力版：限期五季、擴大課徵",strength: 3,effects: {"fisc.special": 5,approval: -3,gdp: -1}}],failEffects: {approval: -1,legitimacy: -1}},
   {id: "defense_special_act",title: "國防特別條例",desc: "旨在擴大國防預算彈性，允許在緊急狀態下快速動員資源與採購關鍵防禦設備。",area: "defense",axis: "defense",direction: 1,clauses: [{label: "溫和版：僅限特定防禦設備",strength: 1,effects: {readiness: 2,budget: -2,tension: 1}},{label: "標準版：擴大動員權限",strength: 2,effects: {readiness: 4,budget: -4,tension: 2}},{label: "強力版：全面戰時動員權",strength: 3,effects: {readiness: 5,budget: -5,tension: 5}}],failEffects: {approval: -2,readiness: -1}},

@@ -1,0 +1,291 @@
+[
+  {
+    "id": "side_home_hoarding",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 18,
+    "title": "海峽緊張與民生囤貨潮",
+    "text": "隨著海峽軍事對峙升溫，網路社群開始流傳「封島倒數」的假訊息，導致各大賣場的米、衛生紙與瓶裝水被搶購一空。民眾對供應鏈中斷感到焦慮，甚至出現惡意囤貨行為。政府必須在維持市場秩序與安撫民心之間做出抉擇，否則可能引發社會動盪。",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "開放政府儲備物資供應",
+        "effects": {
+          "approval": 4,
+          "budget": -5,
+          "stability": 3
+        }
+      },
+      {
+        "label": "實施民生物資限購令",
+        "effects": {
+          "stability": 5,
+          "approval": -3,
+          "trade": -2
+        }
+      },
+      {
+        "label": "公開喊話闢謠並穩定人心",
+        "effects": {
+          "approval": 2,
+          "stability": -2
+        }
+      }
+    ],
+    "engineQueued": true,
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "lt": 55
+          }
+        ],
+        "text": "強颱逼近，網路上同時流傳對岸要「封鎖演習」的假消息，超市的米、罐頭與衛生紙被搬空。業者說補貨要三天，有人開始在網路上加價轉賣。地方首長要中央表態。"
+      }
+    ]
+  },
+  {
+    "id": "side_home_price_freeze",
+    "category": "economy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 24,
+    "title": "囤貨潮後的物價跳漲",
+    "text": "在經歷了大規模囤貨潮後，市場供應鏈出現斷層，導致民生物資價格大幅跳漲。民眾紛紛要求政府介入凍漲價格，但零售業者警告，若強行凍漲將導致貨源完全消失，甚至引發黑市交易。政府必須決定如何處理這場物價與供應的拉鋸戰。",
+    "conditions": [
+      {
+        "seen": "side_home_hoarding"
+      }
+    ],
+    "choices": [
+      {
+        "label": "發布民生物資凍漲令",
+        "effects": {
+          "approval": 4,
+          "vote.econ": -4,
+          "trade": -2
+        },
+        "setFlags": [
+          "home_price_frozen"
+        ]
+      },
+      {
+        "label": "由財政補貼業者吸收漲幅",
+        "effects": {
+          "budget": -7,
+          "trade": 3,
+          "approval": 2
+        },
+        "setFlags": [
+          "home_price_subsidy"
+        ]
+      },
+      {
+        "label": "向盟友調借戰略儲備物資",
+        "effects": {
+          "stability": 4,
+          "ally.usa.commit": -3,
+          "approval": 1
+        },
+        "setFlags": [
+          "home_price_ally"
+        ]
+      }
+    ],
+    "engineQueued": true,
+    "textVariants": [
+      {
+        "if": [
+          {
+            "flag": "home_front_ready"
+          }
+        ],
+        "text": "囤貨潮過後物價跳漲，但因為全社會韌性演練時建立的儲備清單，政府手上有貨可放。業者、消費者團體與盟友都在看你怎麼處理：每一條路都要付出代價。"
+      }
+    ]
+  },
+  {
+    "id": "side_home_resilience_drill",
+    "category": "country",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "全社會防衛韌性演練",
+    "text": "為了應對可能的斷電、斷網或封鎖情境，政府提議啟動「全社會防衛韌性演練」。此計畫涵蓋地方政府、醫院、電廠與便利商店的協作。這項演練能顯著提升社會韌性，但會消耗大量預算並可能造成短期內的社會不便。您將如何規劃這項演練的規模與深度？",
+    "choices": [
+      {
+        "label": "擴大至全國規模實施",
+        "effects": {
+          "readiness": 6,
+          "budget": -7,
+          "approval": -2
+        },
+        "setFlags": [
+          "home_front_ready"
+        ]
+      },
+      {
+        "label": "僅在重點縣市試辦",
+        "effects": {
+          "readiness": 3,
+          "budget": -3,
+          "approval": 2
+        }
+      },
+      {
+        "label": "維持現有書面計畫",
+        "effects": {
+          "readiness": -2,
+          "budget": 2,
+          "approval": 3
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_elec_primary",
+    "roles": ["president", "president_elect"],
+    "category": "polling",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "黨內初選民調爭議",
+    "text": "大選前一年半，黨內初選民調結果出爐，兩位參選人僅差兩個百分點。落後的一方強烈指控民調題目設計不公，並在社群媒體上發動攻擊，導致黨內支持者產生嚴重撕裂。作為領導人，您必須決定如何處理這場足以影響大選動能的內部爭議。",
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 6
+      },
+      {
+        "stat": "electionIn",
+        "gte": 4
+      }
+    ],
+    "choices": [
+      {
+        "label": "維持現有民調結果",
+        "effects": {
+          "approval": -2,
+          "vote.mid": 3,
+          "stability": -2
+        }
+      },
+      {
+        "label": "重新辦理民調程序",
+        "effects": {
+          "approval": 3,
+          "budget": -3,
+          "stability": -2
+        }
+      },
+      {
+        "label": "協調整合兩位參選人",
+        "effects": {
+          "stability": 3,
+          "approval": 2,
+          "vote.auto": -3
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_elec_draft",
+    "roles": ["president", "president_elect"],
+    "category": "polling",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "高人氣首長徵召爭議",
+    "text": "在初選爭議後，黨內激進派主張徵召一位極具人氣的地方首長參選，以取代初選勝出者，認為這樣能最大化選票動能。然而，此舉可能被視為對初選規則的破壞。您必須決定是否要打破既有程序，以換取更高的選票支持度。",
+    "conditions": [
+      {
+        "seen": "side_elec_primary"
+      }
+    ],
+    "choices": [
+      {
+        "label": "尊重初選結果，拒絕徵召",
+        "effects": {
+          "approval": 2,
+          "vote.mid": 2,
+          "stability": -3
+        }
+      },
+      {
+        "label": "徵召高人氣首長參選",
+        "effects": {
+          "vote.youth": 6,
+          "approval": -4,
+          "stability": -3
+        }
+      },
+      {
+        "label": "安排其擔任副手搭檔",
+        "effects": {
+          "vote.mid": 3,
+          "vote.youth": 2,
+          "stability": -2
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_elec_honeymoon",
+    "roles": ["president", "president_elect"],
+    "category": "polling",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 0,
+    "title": "勝選後的蜜月期抉擇",
+    "text": "您已成功當選，目前支持度處於高點，這被視為政治上的「蜜月期」。幕僚建議趁此時機推動最具爭議性的改革，以建立長期執政基礎。然而，過早觸及敏感議題也可能導致支持度迅速流失。您打算如何利用這段關鍵的政治紅利？",
+    "engineQueued": true,
+    "choices": [
+      {
+        "label": "推動國防改革與預算重組",
+        "effects": {
+          "readiness": 6,
+          "approval": -3,
+          "budget": -4
+        }
+      },
+      {
+        "label": "推動兩岸交流框架",
+        "effects": {
+          "story.C": 5,
+          "approval": -4,
+          "relations.china": 4
+        }
+      },
+      {
+        "label": "優先處理民生與經濟補貼",
+        "effects": {
+          "approval": 6,
+          "gdp": 2,
+          "readiness": -2
+        }
+      }
+    ]
+  }
+]

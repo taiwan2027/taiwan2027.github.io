@@ -1034,7 +1034,7 @@
   {
     "id": "war_reconstruction",
     "category": "crisis",
-    "weight": 40,
+    "weight": 0,
     "countries": [
       "taiwan",
       "china"
@@ -1070,15 +1070,18 @@
     "conditions": [
       {
         "phase": [
-          "ceasefire"
+          "ceasefire",
+          "crisis",
+          "peace"
         ]
       }
-    ]
+    ],
+    "engineQueued": true
   },
   {
     "id": "war_accountability",
     "category": "crisis",
-    "weight": 30,
+    "weight": 0,
     "countries": [
       "taiwan"
     ],
@@ -1111,10 +1114,13 @@
     "conditions": [
       {
         "phase": [
-          "ceasefire"
+          "ceasefire",
+          "crisis",
+          "peace"
         ]
       }
-    ]
+    ],
+    "engineQueued": true
   },
   {
     "id": "war_caucus_budget",
@@ -1270,6 +1276,9 @@
             "momentum": 0.5,
             "unity": -3
           }
+        ],
+        "setFlags": [
+          "opp_peace_motion"
         ]
       },
       {
@@ -1283,6 +1292,9 @@
             "type": "caucus",
             "unity": 2
           }
+        ],
+        "setFlags": [
+          "opp_back_talks"
         ]
       },
       {
@@ -1307,6 +1319,747 @@
           "blockade",
           "war"
         ]
+      }
+    ]
+  },
+  {
+    "id": "war_l_refugees",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "國內流離與收容",
+    "text": "{warReport}戰事拖長，沿海與外島的民眾陸續轉移，各縣市的收容量不一。地方首長要求中央統一調度，也有縣市說「再收就要出事了」。",
+    "choices": [
+      {
+        "label": "中央統一調度，設立跨縣市收容與照護網",
+        "effects": {
+          "budget": -3,
+          "stability": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "請民間團體與宗教組織協助，政府補貼",
+        "effects": {
+          "budget": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1,
+              "supply": -0.2
+            }
+          }
+        ]
+      },
+      {
+        "label": "鼓勵自行投靠親友，政府只提供津貼",
+        "effects": {
+          "budget": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_l_economy_plan",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "戰時經濟：產業怎麼撐",
+    "text": "{warReport}晶片廠、港口與能源設施的產能都受影響。經濟部提出三種做法：保關鍵產業、保民生、保外銷。每一種都有人受傷。",
+    "choices": [
+      {
+        "label": "集中資源保晶片與關鍵製造，其他產業限電",
+        "effects": {
+          "gdp": 1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -1,
+              "supply": 0.3
+            }
+          }
+        ]
+      },
+      {
+        "label": "優先民生與糧食，減少外銷產能",
+        "effects": {
+          "gdp": -1,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "開放民間以外幣與易貨維持貿易",
+        "effects": {
+          "trade": 2,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "supply": 0.2,
+              "intl": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "supply",
+        "lt": 14
+      }
+    ]
+  },
+  {
+    "id": "war_l_cyber_home",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "社會韌性：停電與網路中斷",
+    "text": "{warReport}大範圍停電與網路中斷讓民眾彼此失聯。有人把責任歸給政府，也有人開始自組社區網路。",
+    "choices": [
+      {
+        "label": "啟動備援通訊與社區互助站，公開每日報告",
+        "effects": {
+          "budget": -2,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "優先恢復軍事與政府網路，民間隨後",
+        "effects": {
+          "stability": -1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "開放民間業者與志工修復，政府負責協調",
+        "effects": {
+          "budget": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "will",
+        "lt": 70
+      }
+    ]
+  },
+  {
+    "id": "war_l_domestic_split",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "朝野的戰時共識",
+    "text": "{warReport}戰事拖到第二年，在野黨開始公開質疑戰時預算與緊急權。有人說「現在不是吵架的時候」，也有人說「戰時更要有人監督」。",
+    "choices": [
+      {
+        "label": "邀請朝野組成國安諮詢小組，公開報告",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "援引緊急權，減少審查程序",
+        "effects": {
+          "legitimacy": -3,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "接受預算逐季審查，換取在野支持",
+        "effects": {
+          "approval": -1,
+          "legitimacy": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_l_diaspora",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "海外僑民與捐款",
+    "text": "{warReport}海外台灣僑民自發捐款、辦遊行，各國媒體開始大量報導。一些國家的國會議員也公開表態。",
+    "choices": [
+      {
+        "label": "設立透明的戰時捐款專戶，公開收支",
+        "effects": {
+          "legitimacy": 1,
+          "budget": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "請僑民遊說所在國政府，擴大國際支持",
+        "effects": {
+          "approval": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "低調感謝，避免被指為在製造國際壓力",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "intl",
+        "gte": 40
+      }
+    ]
+  },
+  {
+    "id": "war_l_veterans",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "傷兵與軍屬照顧",
+    "text": "{warReport}陣亡與受傷的官兵越來越多，軍屬團體要求更明確的撫卹、就業與醫療照顧，也要求知道前線的真實狀況。",
+    "choices": [
+      {
+        "label": "提高撫卹與醫療補助，成立專責機構",
+        "effects": {
+          "budget": -3,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 3
+            }
+          }
+        ]
+      },
+      {
+        "label": "定期公開傷亡數字，並辦理軍屬說明會",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "維持現行制度，戰後再通盤檢討",
+        "effects": {
+          "budget": 1,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "phase": [
+          "war"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_l_ally_fatigue",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "盟友的耐心",
+    "text": "{warReport}盟國國內開始出現「還要援助多久」的聲音。一位盟國議員公開說，援助要有期限，也要有出口策略。",
+    "choices": [
+      {
+        "label": "提出明確的戰後與停火條件，爭取盟友長期承諾",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "請盟友公開保證，換取我方配合他們的限制",
+        "effects": {
+          "approval": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 3,
+              "will": -1
+            }
+          }
+        ]
+      },
+      {
+        "label": "轉向自力更生，減少對援助的依賴",
+        "effects": {
+          "budget": -2,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": -2,
+              "supply": 0.3
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "intl",
+        "lt": 75
+      }
+    ]
+  },
+  {
+    "id": "war_l_second_front",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 9,
+    "title": "對岸的新手段：經濟與資訊雙線",
+    "text": "{warReport}對岸宣布對台灣出口與金融機構實施新的制裁，同時加強資訊戰。幾家企業私下詢問政府能不能保護。",
+    "choices": [
+      {
+        "label": "設立企業保護與緊急融資機制",
+        "effects": {
+          "budget": -3,
+          "gdp": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1,
+              "supply": 0.3
+            }
+          }
+        ]
+      },
+      {
+        "label": "與盟國協調聯合制裁反制",
+        "effects": {
+          "trade": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "公開揭露資訊戰案例，強化民眾辨識",
+        "effects": {
+          "approval": 1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "war": "supply",
+        "lt": 18
+      }
+    ]
+  },
+  {
+    "id": "war_l_exhaustion",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 12,
+    "title": "第二年的疲憊",
+    "text": "{warReport}戰事進入第二年。民調顯示，多數人仍支持守住，但也有越來越多人說「要一個結束的方法」。前線與後方的疲憊同時出現。",
+    "choices": [
+      {
+        "label": "公開說明戰略目標與可能的結束方式",
+        "effects": {
+          "legitimacy": 2,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "加強宣傳與表揚，維持士氣",
+        "effects": {
+          "budget": -1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "私下探詢停火談判的可能條件",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -1,
+              "intl": 1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "phase": [
+          "war"
+        ]
+      },
+      {
+        "war": "will",
+        "lt": 70
+      }
+    ]
+  },
+  {
+    "id": "war_l_reconstruction_plan",
+    "category": "crisis",
+    "weight": 0,
+    "countries": [
+      "taiwan"
+    ],
+    "cooldown": 12,
+    "title": "為戰後預做準備",
+    "text": "{warReport}幕僚提出：戰事再久，重建的規畫也要開始，包括基礎設施、產業與社會修復。有人說這會被看成示弱，有人說不準備會更糟。",
+    "choices": [
+      {
+        "label": "成立戰後重建委員會，邀請盟國與國際機構參與",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 1,
+              "intl": 2
+            }
+          }
+        ]
+      },
+      {
+        "label": "只做內部規畫，不公開",
+        "effects": {
+          "budget": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "label": "暫緩，全力以赴戰事",
+        "effects": {
+          "budget": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "warGauge",
+            "gauges": {
+              "will": -1
+            }
+          }
+        ]
+      }
+    ],
+    "warPool": true,
+    "engineQueued": true,
+    "conditions": [
+      {
+        "phase": [
+          "blockade",
+          "war"
+        ]
+      },
+      {
+        "phase": [
+          "war"
+        ]
+      },
+      {
+        "war": "intl",
+        "gte": 50
       }
     ]
   }

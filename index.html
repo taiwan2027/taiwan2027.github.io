@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>台海2027</title>
-<meta name="claude:search" content="台海2027是一款回合制國家戰略模擬遊戲，玩家擔任台灣總統或中國最高領導層，每回合一個月，處理治理、外交、政治與危機事件。畫面以政府公文與作戰簡報為風格：白紙、墨線、朱紅印章與藍色鉛筆註記，中央是可縮放的東亞行政區地圖。類似政治兵推、大戰略遊戲。">
+<meta name="claude:search" content="台海2027是一款回合制國家戰略模擬遊戲，2027 到 2040 年、每回合一季、共 56 季，玩家可選台灣三個虛構政黨之一或中國最高領導層，處理治理、外交、政治與危機事件。畫面以政府公文與作戰簡報為風格：白紙、墨線、朱紅印章與藍色鉛筆註記，中央是可縮放的東亞行政區地圖。類似政治兵推、大戰略遊戲。">
 <!-- 不載入任何外部字型：楷書用系統的標楷體，內文用系統黑體（離線與單檔版都能用） -->
 </head>
 <body>
@@ -15,11 +15,11 @@
  <div class="seal" aria-hidden="true"><span>台海</span><span>二〇</span><span>二七</span></div>
  <div class="mast-title">
   <h1>台海2027</h1>
-  <div class="sub">國家安全會議・季度決策卷宗　<span class="fileno">原型 0.11</span></div>
+  <div class="sub">國家安全會議・季度決策卷宗　<span class="fileno">原型 0.12</span></div>
  </div>
  <div class="mast-turn">
   <div class="stamp" id="turnStamp"><span id="turnLabel"></span></div>
-  <button class="primary" id="nextTurn">結束本季，送出決策</button><span class="aphint" id="apHint"></span>
+  <button class="primary" id="nextTurn">結束本季，送出決策<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button><span class="aphint" id="apHint"></span>
  </div>
 </header>
 <main>
@@ -37,8 +37,8 @@
   </details>
  </aside>
  <section class="panel">
-  <div class="tabs">
-   <button class="active" data-act="tab" data-id="overview">總覽</button><button data-act="tab" data-id="domestic">內政</button><button data-act="tab" data-id="foreign">外交與兩岸</button><button data-act="tab" data-id="military">軍事</button><button data-act="tab" data-id="intel">情報</button><button data-act="tab" data-id="politics">政治</button>
+  <div class="tabs" id="tabs" role="tablist" data-tabs="main">
+   <button role="tab" data-act="tab" data-id="overview">總覽</button><button role="tab" data-act="tab" data-id="domestic">內政</button><button role="tab" data-act="tab" data-id="foreign">外交與兩岸</button><button role="tab" data-act="tab" data-id="military">軍事</button><button role="tab" data-act="tab" data-id="intel">情報</button><button role="tab" data-act="tab" data-id="politics">政治</button>
   </div>
   <div id="tab-overview">
    <div id="ovTodo"></div>
@@ -62,7 +62,7 @@
 </main>
 <footer>單機原型／虛構情境與抽象化數值，非預測工具、軍事專業建議或真實作戰模擬。進度會自動存在本機瀏覽器（localStorage）；按「重新開始」會清除。</footer>
 <div class="modal" id="startScreen"><div class="modalbox startbox"><div class="startseal" aria-hidden="true">台海<br>2027</div><h2>選擇你坐的位子</h2><p class="small">時間從 2027 年 1 月開始，一回合代表一季。角色一經選定就<strong>不能更換</strong>，想換只能重新開始。美國與日本不能操作，但仍會在局勢中出現。</p><p class="small warnnote" id="startNotice"></p><div class="startcards" id="startCards"></div></div></div>
-<div class="modal" id="modal"><div class="modalbox memo"><div class="memohead"><span class="redstamp" id="modalStamp">急件</span><span class="tag" id="modalMeta"></span></div><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalChoices"></div></div></div>
+<div class="modal" id="modal"><div class="modalbox memo"><div class="memohead"><span class="redstamp" id="modalStamp">急件</span><span class="tag" id="modalMeta"></span></div><h2 id="modalTitle"></h2><div class="person" id="modalPerson" hidden></div><p id="modalText"></p><div id="modalChoices"></div></div></div>
 <div id="toasts"></div>
 <script type="module" src="/src/main.js"></script>
 </body>

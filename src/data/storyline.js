@@ -17,7 +17,12 @@ export const TIMELINE = [
   { year: 2034, quarter: 4, headline: "美國期中選舉舉行，影響對外援助與防衛預算分配。", verify: true },
   { year: 2034, quarter: 4, headline: "台灣縣市長選舉展開，地方發展與資源分配成為核心議題。", verify: true },
   { year: 2036, quarter: 1, headline: "台灣總統與立委選舉舉行，社會對未來發展走向產生高度關注。", verify: true },
-  { year: 2036, quarter: 4, headline: "美國總統大選舉行，影響全球地緣政治與貿易秩序。", verify: true }
+  { year: 2036, quarter: 4, headline: "美國總統大選舉行，影響全球地緣政治與貿易秩序。", verify: true },
+  { year: 2037, quarter: 3, headline: "共軍建軍 110 週年，北京舉行大規模紀念活動。", verify: true },
+  { year: 2037, quarter: 4, headline: "中共第二十三次全國代表大會召開，2035 目標年後的第一次黨代會。", verify: true },
+  { year: 2038, quarter: 4, headline: "美國期中選舉與台灣縣市長選舉同月舉行。", verify: true },
+  { year: 2040, quarter: 1, headline: "台灣總統與立委選舉舉行。", verify: true },
+  { year: 2040, quarter: 4, headline: "美國總統大選舉行。", verify: true }
 ];
 
 export const ARCS = [

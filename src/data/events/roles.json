@@ -62,7 +62,7 @@
     "countries": [
       "taiwan"
     ],
-    "weight": 3,
+    "weight": 9,
     "cooldown": 12,
     "title": "在野布局",
     "text": "新政府施政剛起步。黨團要全面監督、選擇性合作，還是集中火力在少數議題？",
@@ -108,6 +108,25 @@
             "momentum": 1
           }
         ]
+      }
+    ],
+    "conditions": [
+      {
+        "since": "inaugurated",
+        "within": 9
+      }
+    ],
+    "textVariants": [
+      {
+        "if": [
+          {
+            "not": {
+              "since": "power_turnover",
+              "within": 9
+            }
+          }
+        ],
+        "text": "執政黨連任，新任期剛開始。黨團要全面監督、選擇性合作，還是集中火力在少數議題？"
       }
     ]
   },
@@ -336,6 +355,7 @@
     "id": "trans_handover",
     "category": "party",
     "audience": "transition",
+    "roles": ["president", "president_elect"],
     "weight": 0,
     "engineQueued": true,
     "countries": [

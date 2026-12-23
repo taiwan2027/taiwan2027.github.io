@@ -1,5 +1,6 @@
 // 「政治」分頁：施政與黨務、國會與憲政（國會、行政院長、解散、緊急命令、聯合政府）、選舉與民調（民調、公投）、黨團、非常手段。
 // 只讀引擎的檢視函式（civicView／pollView／referendumView）與呼叫引擎動作；本檔不含任何遊戲規則。
+import { hintOf } from "../engine/actions.js";
 import {
   civicView, pollView, referendumView, appointPremier, dissolveLegislature, issueEmergencyDecree, liftEmergency,
   commissionPoll, proposeReferendum, campaignReferendum, commissionReferendumPoll, setReferendumDayRule,
@@ -9,6 +10,7 @@ import { POLL_TIERS, PARTIES, REFERENDUM_BY_ID } from "../data/politics.js";
 import { partySection } from "./p2-panel.js";
 import { groupsHtml, groupView, groupIds, secHtml } from "./groups-view.js";
 import { POLITICS_PAGES } from "../data/ui-groups.js";
+import { nccuCharts, bindNccu } from "./nccu.js";
 import { cabinetPage, focusPage } from "./hoi-panel.js";
 import { hoiOp } from "../engine/statecraft.js";
 import { country, pollValue, roleOf } from "../engine/index.js";
@@ -19,7 +21,7 @@ const STAGE = { review: "審核中（≤60 日）", signature: "連署中", veri
 const SOURCE = { citizen: "公民提案", executive: "行政院提案", legislature: "立法院提案", defensive: "防禦性公投（總統）" };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const civicState = (ui) => (ui.civic ??= { section: "policy", tier: "standard", refTemplate: "status_quo_reaffirm", refSource: "citizen" });
+export const civicState = (ui) => (ui.civic ??= { section: "policy", tier: "standard", refTemplate: "status_quo_reaffirm", refSource: "citizen" });
 
 const bar = (pct, color = "var(--accent)") => `<div class="bar"><span style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></span></div>`;
 
@@ -40,7 +42,7 @@ function govSection(S, ui) {
   if (v.emergency) status.push(`<span class="tag warn">緊急命令${v.emergency.ratified ? "（已追認）" : "（待追認）"}</span>`);
   if (v.martialLaw) status.push(`<span class="tag warn">戒嚴</span>`);
   if (v.dissolution.open) status.push(`<span class="tag hot">解散窗口開啟中（不信任案通過後十日內）</span>`);
-  if (v.ly.pending) status.push(`<span class="tag">新國會將於 ${v.ly.pending.startAbs - (S.year * 12 + S.month - 1)} 個月後就職</span>`);
+  if (v.ly.pending) status.push(`<span class="tag">新國會二月一日就職</span>`);
   const lv = v.lastVote;
   const pr = v.president, pm = v.premier;
   return `
@@ -107,14 +109,16 @@ function pollSection(S, st) {
     if (!r.group) return row(r, `<button data-pol="poll" data-id="${r.issue}" title="委託民調以縮小誤差">委託調查</button>`);
     if (seenGroup.has(r.group)) return "";
     seenGroup.add(r.group);
+    if (r.group === "stance") return ""; // 統獨改看上面的政大定期民調
     // 同一群組（統獨三類、政黨支持）一張卡：三段式橫條＋各項數字，一個按鈕一次調查、只花一次費用
     const members = rows.filter((x) => x.group === r.group && x.entry);
     const bar = members.map((m, i) => `<span class="seg seg${i}" style="width:${m.entry.value}%" title="${esc(m.label)} ${m.entry.value}%">${m.entry.value >= 8 ? esc(m.label.replace(/^傾向|^政黨支持：/, "")) : ""}</span>`).join("");
-    const title = r.group === "stance" ? "統獨傾向（三類合計 100%）" : "政黨支持度（合計 100%）";
-    return `<div class="groupcard"><div class="grouphead">${title}<button data-pol="poll" data-id="${r.group}" title="一次調查整組，只花一次費用">委託${r.group === "stance" ? "統獨傾向" : "政黨支持度"}民調</button></div>
+    const title = "政黨支持度（合計 100%）";
+    return `<div class="groupcard"><div class="grouphead">${title}<button data-pol="poll" data-id="${r.group}" title="一次調查整組，只花一次費用">委託政黨支持度民調</button></div>
       <div class="segbar">${bar}</div>${members.map((m) => row(m, "")).join("")}</div>`;
   }).join("");
-  return `<div class="card"><strong>民調偵測系統</strong>
+  const nccu = S.player === "taiwan" ? `<div class="card small"><strong>政大選舉研究中心定期民調</strong><p>每年第三季自動出現，不用行動點，也不用委託。它影響答應談統一時要付的民意代價、選舉時的政黨支持，以及國會願不願意讓統一文件排審。</p>${nccuCharts(S)}</div>` : "";
+  return `${nccu}<div class="card"><strong>民調偵測系統</strong>
     <p class="small">畫面上看到的是「民調顯示值」，已含抽樣誤差與非抽樣誤差；真實民意是隱藏的。例行民調每回合免費但樣本小（n=500）；委託民調花財政換取較小的誤差。折線陰影＝95% 誤差範圍，圓點＝委託調查。事件與選舉都依真實民意運作，所以單一民調可能誤導。</p>
     <div class="tiers">${tiers}</div></div>
     <div class="card pollcard">${body}</div>`;
@@ -169,7 +173,7 @@ function extremeSection(S) {
   const v = groupView(S, "pol_extreme");
   if (!v.total) return `<div class="card"><p class="small">本身分沒有非常手段可選。</p></div>`;
   const row = (a, ok, reason) => `<div class="exrow"><span class="tag ${ok ? "hot" : ""}">${ok ? "門檻已達" : "未達"}</span>
-    <button data-act="action" data-id="${a.id}"${ok ? "" : " disabled"}>${esc(a.label)}<br><span class="small">${esc(ok ? a.hint : reason)}</span></button></div>`;
+    <button data-act="action" data-id="${a.id}"${ok ? "" : " disabled"}>${esc(a.label)}<br><span class="small">${esc(ok ? hintOf(S, a) : reason)}</span></button></div>`;
   return `<details class="extreme"><summary>非常手段（${v.avail.length}／${v.total} 項已達門檻）</summary>
     <p class="small">這些選項會根本改變局勢，多半不可逆；執行前會再送一次確認公文。</p>
     ${v.avail.map((x) => row(x.def, true)).join("")}${v.blocked.map((x) => row(x.def, false, x.reason)).join("")}</details>`;
@@ -182,7 +186,7 @@ export function renderCivic(S, ui) {
   const st = civicState(ui);
   const pages = POLITICS_PAGES.filter(([k]) => (k !== "caucus" || roleOf(S) === "caucus") && (k !== "extreme" || groupView(S, "pol_extreme").total) && (k !== "congress" || S.player === "taiwan"));
   if (!pages.some(([k]) => k === st.section)) st.section = "policy"; // 舊版子頁名稱或身分改變後回到第一頁
-  const nav = pages.map(([k, label]) => `<button class="${st.section === k ? "active" : ""}" data-pol="section" data-id="${k}">${label}</button>`).join("");
+  const nav = pages.map(([k, label]) => `<button role="tab" aria-selected="${st.section === k}" tabindex="${st.section === k ? 0 : -1}" data-pol="section" data-id="${k}">${label}</button>`).join("");
   const ps = partySection(S, st), c = country(S);
   const env = `<div class="card"><strong>政治環境</strong><p>政府支持率（民調）${Math.round(pollValue(S, "govApproval") ?? c.approval)}｜制度合法性 ${c.legitimacy}｜社會穩定 ${c.stability}</p><p>${S.player === "china" ? "距離下一次黨內人事與路線檢討" : "距離下一次全國性選舉"}：${S.electionIn} 季</p></div>`;
   const body = {
@@ -195,12 +199,13 @@ export function renderCivic(S, ui) {
     extreme: () => extremeSection(S),
   }[st.section]();
   const note = groupIds("politics").some((g) => { const v = groupView(S, g); return v.visible && v.permitted; }) ? "" : `<div class="notice">本身分無此區可執行的行動，以下資訊僅供參考。</div>`;
-  root.innerHTML = `${note}<div class="civicnav">${nav}</div>${body}`;
+  root.innerHTML = `${note}<div class="tabs sub" role="tablist" data-tabs="civic">${nav}</div>${body}`;
 }
 
 /** 綁定事件。getState：取得目前的 S；handle：main.js 的統一結果處理（提示＋存檔＋重畫）；prompt：顯示待決事件。 */
 export function bindCivic({ getState, getUi, handle, prompt }) {
   const root = document; // 政治分頁與情報分頁都用 data-pol
+  bindNccu(root);
   const run = (result) => { handle(result); if (getState().pendingEvent) prompt(); };
   root.addEventListener("change", (e) => {
     const el = e.target.closest("[data-pol]");
@@ -221,7 +226,7 @@ export function bindCivic({ getState, getUi, handle, prompt }) {
     const el = e.target.closest("button[data-pol]");
     if (!el || el.disabled) return;
     const S = getState(), st = civicState(getUi()), { pol, id, stance } = el.dataset;
-    const need = { appoint: "appoint", dissolve: "appoint", emergency: "emergency", liftEmergency: "emergency", propose: "bill", coalition: "appoint", allocSave: "intel", refPropose: st.refSource === "executive" || st.refSource === "defensive" ? "policy" : null }[pol];
+    const need = { appoint: "appoint", dissolve: "appoint", emergency: "emergency", liftEmergency: "emergency", propose: S.role === "caucus" ? null : "bill", coalition: "appoint", allocSave: "intel", refPropose: st.refSource === "executive" || st.refSource === "defensive" ? "policy" : null }[pol];
     if (need) { const pw = requirePower(S, need); if (!pw.ok) return run(pw); }
     if (pol === "section") { st.section = id; handle({ ok: true }); }
     else if (pol === "hoi") run(hoiOp(S, el.dataset.op, id, el.dataset.arg));

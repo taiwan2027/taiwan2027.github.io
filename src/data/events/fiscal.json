@@ -629,5 +629,156 @@
     "countries": [
       "taiwan"
     ]
+  },
+  {
+    "id": "rev_dividend",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 14,
+    "title": "公股銀行的股利",
+    "text": "公股銀行今年賺得比預期多。財政部想全部繳庫，銀行主管希望留下一半，說下一次有人擠兌時會用到。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lte": 45
+      },
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      },
+      {
+        "stat": "gdp",
+        "gte": 45
+      }
+    ],
+    "choices": [
+      {
+        "label": "全數繳庫",
+        "effects": {
+          "budget": 9,
+          "stability": -2
+        }
+      },
+      {
+        "label": "繳一半，留一半",
+        "effects": {
+          "budget": 5,
+          "approval": -1
+        }
+      },
+      {
+        "label": "留在銀行當準備",
+        "effects": {
+          "stability": 2,
+          "legitimacy": 1,
+          "budget": -1
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "rev_tax_case",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 14,
+    "title": "一間公司的海外帳本",
+    "text": "國稅局拿到一份海外帳本。公司願意補稅和解，金額不小；檢方說，再查下去可能還有別人。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lte": 45
+      },
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "補稅和解，錢先進來",
+        "effects": {
+          "budget": 8,
+          "legitimacy": -2
+        }
+      },
+      {
+        "label": "查到底，依法開罰",
+        "effects": {
+          "budget": 4,
+          "legitimacy": 2,
+          "gdp": -2
+        }
+      },
+      {
+        "label": "要求公開名單，金額慢慢追",
+        "effects": {
+          "budget": 2,
+          "approval": 2,
+          "trade": -2
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
+  },
+  {
+    "id": "rev_export_boom",
+    "category": "economy",
+    "weight": 6,
+    "cooldown": 14,
+    "title": "訂單排到明年",
+    "text": "伺服器與精密機械的訂單排到明年，稅收比預算多。工廠說缺工，縣市長說缺電，財經首長說這種好景通常只有四季。",
+    "conditions": [
+      {
+        "stat": "budget",
+        "lte": 45
+      },
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      },
+      {
+        "stat": "trade",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "超收的稅先補財政",
+        "effects": {
+          "budget": 10,
+          "approval": -2
+        }
+      },
+      {
+        "label": "一半補財政，一半補電網",
+        "effects": {
+          "budget": 4,
+          "gdp": 2,
+          "approval": -1
+        }
+      },
+      {
+        "label": "加班趕工，先把訂單吃下來",
+        "effects": {
+          "budget": 6,
+          "trade": 2,
+          "stability": -3
+        }
+      }
+    ],
+    "countries": [
+      "taiwan"
+    ]
   }
 ]

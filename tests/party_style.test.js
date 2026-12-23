@@ -6,7 +6,10 @@ import { EVENTS } from "../src/data/events/index.js";
 import { PARTY_STYLES, GOVERNING_PARTIES } from "../src/data/party_styles.js";
 import { actionCost } from "../src/engine/actions.js";
 import { stalemateScore } from "../src/engine/endings.js";
-import { handoverBrief } from "../src/engine/party_style.js";
+import { handoverBrief, startHandover } from "../src/engine/party_style.js";
+
+/** 各黨執政的局面：藍、白從在野開局，這裡直接讓該黨就任，檢查執政風格。 */
+const govern = (seed, p) => { const S = createGame({ seed, party: p }); if (S.role === "caucus") { S.role = "president"; S.caucus = null; S.politics.presidentParty = p; startHandover(S); } return S; };
 
 test("每個可執政政黨至少 3 個專屬行動與 3 個專屬事件", () => {
   for (const p of GOVERNING_PARTIES) {
@@ -16,7 +19,7 @@ test("每個可執政政黨至少 3 個專屬行動與 3 個專屬事件", () =>
 });
 
 test("換黨：行動清單、封鎖、代價與評分不同；開局有交接簡報", () => {
-  const G = Object.fromEntries(GOVERNING_PARTIES.map((p) => { const S = createGame({ seed: 7, party: p }); S.ap = 20; return [p, S]; }));
+  const G = Object.fromEntries(GOVERNING_PARTIES.map((p) => { const S = govern(7, p); S.ap = 20; return [p, S]; }));
   for (const p of GOVERNING_PARTIES) {
     const S = G[p];
     assert.equal(S.politics.presidentParty, p);
@@ -35,8 +38,8 @@ test("換黨：行動清單、封鎖、代價與評分不同；開局有交接�
 test("各黨事件池不同：只會遇到本黨專屬事件", () => {
   for (const p of GOVERNING_PARTIES) {
     const seen = new Set();
-    for (let seed = 1; seed <= 4; seed++) {
-      const S = createGame({ seed, party: p });
+    for (let seed = 1; seed <= 20 && ![...seen].some((id) => EVENTS.find((e) => e.id === id)?.party); seed++) { // 黨專屬事件稀少：跑到遇到為止（最多 20 局）
+      const S = govern(seed, p);
       for (let i = 0; i < 28 && !S.gameOver; i++) {
         endTurn(S);
         for (let g = 0; S.pendingEvent && g < 6; g++) { seen.add(S.pendingEvent); resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }

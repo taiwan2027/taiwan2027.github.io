@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, country, choiceViews, EVENT_MAP } from "../src/engine/index.js";
+import { createGame, country, choiceViews, EVENT_MAP, continueAfterTerm } from "../src/engine/index.js";
 import { rivalIntent } from "../src/engine/intel.js";
 import { startWar, wartimeTick } from "../src/engine/wartime.js";
 
@@ -38,14 +38,17 @@ test("戰時每季都有一個戰時決策，且不連續重複同一件", () =>
 });
 
 test("每次選舉都送出結果簽呈（台灣：總統、立委、縣市；中國：黨內人事檢討）", async () => {
-  const { endTurn, resolveEvent, continueAsNewPresident } = await import("../src/engine/index.js");
+  const { endTurn, resolveEvent, continueAsNewPresident, continueAfterTerm } = await import("../src/engine/index.js");
   for (const [player, want] of [["taiwan", ["總統選舉結果", "立法委員選舉結果", "縣市首長選舉結果"]], ["china", ["黨內人事與路線檢討"]]]) {
-    const S = createGame({ seed: 5, player }), seen = new Set();
+    const seen = new Set();
+    for (const seed of [5, 6, 7]) { // 幾個種子合計：單一局可能提早結束（戰敗），碰不到 2030 年的縣市選舉
+    const S = createGame({ seed, player });
     for (let i = 0; i < 40; i++) {
-      if (S.gameOver) { if (!continueAsNewPresident(S).ok) break; }
+      if (S.gameOver) { if (!continueAsNewPresident(S).ok && !(S.gameOver?.continuable && continueAfterTerm(S).ok)) break; } // 敗選就轉任黨團繼續
       endTurn(S);
       for (const r of S.results ?? []) { seen.add(r.title); assert.ok(r.rows.length && r.impact && r.next.length, r.title); }
       for (let g = 0; S.pendingEvent && g < 6; g++) resolveEvent(S, 0);
+    }
     }
     for (const t of want) assert.ok(seen.has(t), `${player} 缺 ${t}：${[...seen]}`);
   }
@@ -63,7 +66,7 @@ test("v0.6 存檔（沒有兵力調度、兩岸態度、談判冷卻等欄位）
   delete old.state.wartime.talksNext; old.state.wartime.postures = { A1: "hold" }; old.state.wartime.postured = false;
   const S = deserialize(JSON.stringify(old));
   for (let i = 0; i < 30; i++) {
-    if (S.gameOver?.continuable) continueAsNewPresident(S);
+    if (S.gameOver?.continuable) continueAfterTerm(S);
     if (S.gameOver) break;
     assert.ok(endTurn(S).ok || S.gameOver);
     for (let g = 0; S.pendingEvent && g < 8; g++) assert.ok(resolveEvent(S, choiceViews(S, getPendingEventOf(S)).find((v) => v.available).index).ok);

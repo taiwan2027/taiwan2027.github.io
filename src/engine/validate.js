@@ -1,13 +1,15 @@
 import { STAT_LABELS, CATEGORY_LABELS } from "../data/labels.js";
 import { SPIRITS } from "../data/spirits.js";
 import { STOCKS } from "../data/supply.js";
-import { COMPARATOR_KEYS } from "./events.js";
+import { COMPARATOR_KEYS, MY_KEYS } from "./events.js";
+import { MARKS } from "../data/marks.js";
+import { REEF_KEYS } from "./reef.js";
 import { POLL_ISSUE_KEYS, OPINION_KEYS } from "../data/politics.js";
 import { POL_FIELD_KEYS, ACT_TYPES, PREMIER_STANCES, EMERGENCY_KINDS } from "./politics.js";
 import { REFERENDUM_BY_ID } from "../data/politics.js";
 
 const STAT_KEYS = Object.keys(STAT_LABELS);
-const CONDITION_KEYS = ["anyOf", "allOf", "not", "flag", "noFlag", "seen", "notSeen", "chose", "relation", "stat", "poll", "pol", "phase", "war", "intel", "cs", "ruling", "fisc", "spirit", "law", "focus", "stock", "ally", "cab", "main"];
+const CONDITION_KEYS = ["verdict", "seat", "km", "anyOf", "allOf", "not", "flag", "noFlag", "since", "passed", "seen", "notSeen", "chose", "relation", "stat", "poll", "pol", "phase", "war", "intel", "cs", "ruling", "fisc", "spirit", "law", "focus", "stock", "ally", "cab", "main", "story", "usType", "mark", "role", "mine", "my", "govChose", "reef", "rerun"];
 const EXTRA_STATS = ["turn", "month", "year", "electionIn"];
 
 /**
@@ -18,7 +20,7 @@ export function validateEvents(events, { countryIds }) {
   const errors = [];
   const ids = new Set(events.map((e) => e.id));
   const flagsRead = new Map(); // flag → 讀取處
-  const flagsSet = new Set();
+  const flagsSet = new Set(["fought"]); // fought 由引擎在開戰時設定
   const triggered = new Set();
   const err = (where, msg) => errors.push(`${where}：${msg}`);
 
@@ -39,7 +41,9 @@ export function validateEvents(events, { countryIds }) {
         if (!SPIRITS[k.slice(7)]) err(where, `未知的國家精神 ${k}`);
       } else if (/^main\.(resil|backing|channel|cohesion|focus|path\.(backing|channel))$/.test(k) || /^cab\.(focus|bonus)$/.test(k)) {
         // 主線與內閣鍵（src/engine/mainline.js）
-      } else if (k !== "cabinet.fire" && !STAT_KEYS.includes(k)) err(where, `未知的數值鍵 ${k}`);
+      } else if (/^story\.(P|W|M|C|push)$/.test(k) || /^us\.(deal|room)$/.test(k) || /^vote\.(auto|mid|exch|econ|youth)$/.test(k)) {
+        // 主軸 v2 鍵（src/engine/story.js）
+      } else if (!["cabinet.fire", "cabinet.replace", "cabinet.reshuffle"].includes(k) && !STAT_KEYS.includes(k)) err(where, `未知的數值鍵 ${k}`);
     }
   };
 
@@ -74,6 +78,15 @@ export function validateEvents(events, { countryIds }) {
     } else if (k === "stat") {
       if (![...STAT_KEYS, ...EXTRA_STATS].includes(cond.stat)) err(where, `未知的數值 ${cond.stat}`);
       if (!cmp.length) err(where, "stat 條件缺少比較運算（lt/lte/gt/gte/eq）");
+    } else if (k === "mark") {
+      if (!MARKS[cond.mark]) err(where, `未知的印記 ${cond.mark}`);
+    } else if (k === "my") {
+      if (!MY_KEYS.includes(cond.my)) err(where, `未知的本黨數字 ${cond.my}`);
+      if (!cmp.length) err(where, "my 條件缺少比較運算（lt/lte/gt/gte/eq）");
+    } else if (k === "reef") {
+      if (!REEF_KEYS[cond.reef]) err(where, `未知的北礁條件 ${cond.reef}`);
+    } else if (k === "govChose") {
+      if (!ids.has(cond.govChose)) err(where, `條件引用了不存在的事件 ${cond.govChose}`);
     }
   };
 
@@ -85,6 +98,7 @@ export function validateEvents(events, { countryIds }) {
       if (["lobby", "campaignBoost"].includes(a.type) && typeof a.value !== "number") err(where, `act ${a.type} 需要數字 value`);
       if (a.type === "emergencyDecree" && !EMERGENCY_KINDS[a.kind]) err(where, `act emergencyDecree 的 kind 必須是 ${Object.keys(EMERGENCY_KINDS).join("／")}`);
       if (a.type === "budgetDeadlock" && typeof a.delta !== "number") err(where, "act budgetDeadlock 需要數字 delta");
+      if (a.type === "billStance" && !["support", "amend", "oppose", "boycott"].includes(a.stance)) err(where, "act billStance 的 stance 必須是 support／amend／oppose／boycott");
       if (a.type === "warCmd" && !Object.keys(a.set ?? {}).every((k) => ["ready", "defense", "retal", "supplyPri"].includes(k))) err(where, "act warCmd 只能設定 ready／defense／retal／supplyPri");
     }
   };
@@ -118,6 +132,7 @@ export function validateEvents(events, { countryIds }) {
     if (ev.alwaysAsk != null && typeof ev.alwaysAsk !== "boolean") err(w, "alwaysAsk 必須是布林值");
     if ((ev.briefUnless || ev.alwaysAsk) && ev.category !== "calendar") err(w, "briefUnless／alwaysAsk 只用於 calendar 類事件");
     (ev.briefUnless ?? []).forEach((c) => checkCond(w, c));
+    for (const x of ev.recall ?? []) { x.if.forEach((c) => checkCond(w, c)); checkEffects(w, x.effects); checkConsequences(w, x); }
     for (const mod of ev.weightMods ?? []) {
       (mod.if ?? []).forEach((c) => checkCond(w, c));
       if (typeof mod.mult !== "number" || mod.mult < 0) err(w, "weightMods.mult 必須是 ≥0 的數字");
@@ -129,9 +144,15 @@ export function validateEvents(events, { countryIds }) {
       const cw = `${w} 選項${i}`;
       if (!ch.label) err(cw, "缺少 label");
       checkEffects(cw, ch.effects);
-      (ch.requires ?? []).forEach((c) => checkCond(cw, c));
+      [...(ch.requires ?? []), ...(ch.showIf ?? [])].forEach((c) => checkCond(cw, c));
       if (ch.requires?.length && !ch.requiresText) err(cw, "有 requires 時必須提供 requiresText 說明原因");
       checkConsequences(cw, ch);
+      for (const m of [...(ch.marks ?? []), ...(ch.cases ?? []).flatMap((x) => x.marks ?? [])]) if (!MARKS[m.replace(/^-/, "")]) err(cw, `未知的印記 ${m}`);
+      for (const x of [...(ch.cases ?? []), ...(ch.later ?? [])]) {
+        checkEffects(cw, x.effects); checkConsequences(cw, x);
+        [...(x.if ?? []), ...(x.when ?? [])].forEach((c) => checkCond(cw, c));
+        if (x.when && !(x.until > 0)) err(cw, "later 有 when 時必須提供 until");
+      }
       for (const o of ch.random ?? []) {
         checkEffects(cw, o.effects);
         checkConsequences(cw, o);

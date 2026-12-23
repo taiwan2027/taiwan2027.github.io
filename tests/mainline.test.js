@@ -22,7 +22,7 @@ test("效果依鍵累積到主線軸，每軸 −2…+2", () => {
 
 test("章節：每 10 季一章，第一章開章事件會出現，章末依目標結算並留下旗標", () => {
   assert.equal(chapterOf(1), 1); assert.equal(chapterOf(10), 1); assert.equal(chapterOf(11), 2); assert.equal(chapterOf(40), 4);
-  const S = createGame({ seed: 7 });
+  const S = createGame({ seed: 7, player: "china" }); // 台灣改走主軸 v2（story.test.js），章節制留給中國
   const seen = play(S, 12);
   assert.ok(seen.includes("main_c1_open"), "第一章開章");
   const m = mainState(S);
@@ -46,6 +46,7 @@ test("閣員依偏好表態，選項會改變信任度；信任度過低又反�
 
 test("信任度過低觸發公開表態，冷處理之後請辭；主線事件文字代入閣員姓名", () => {
   const S = createGame({ seed: 5 }), c = country(S);
+  S.story = null; // 只測閣員信任機制，關掉主軸免得主軸事件佔掉前幾季名額
   c.cabinet ??= {}; c.cabinet.foreign = "tw_for_shen"; (c.cabMood ??= {}).tw_for_shen = 5;
   const seen = play(S, 3);
   assert.ok(seen.includes("cab_dissent"));
@@ -67,10 +68,11 @@ test("整局 40 季：主線四章都開過，結局附主線評語，畫面資�
   for (const player of ["taiwan", "china"]) {
     const S = createGame({ seed: 11, player });
     const seen = play(S, 45);
-    for (const n of [1, 2, 3, 4]) assert.ok(seen.includes(`main_c${n}_open`) || S.gameOver?.turn < n * 10, `${player} 第${n}章`);
+    if (player === "taiwan") assert.ok(seen.includes("sv_m0_01") && S.story.maxAct >= 1, "台灣走主軸 v2");
+    else for (const n of [1, 2, 3, 4]) assert.ok(seen.includes(`main_c${n}_open`) || S.gameOver?.turn < n * 10, `${player} 第${n}章`);
     const v = mainlineView(S);
     assert.ok(v.title && v.axes.length === 4);
-    if (S.gameOver && Object.keys(mainState(S).results).length) assert.match(S.gameOver.text, /十年局/);
+    if (S.gameOver && player === "china" && Object.keys(mainState(S).results).length) assert.match(S.gameOver.text, /十年局/);
     assert.ok(typeof mainlineVerdict(S) === "string");
   }
 });

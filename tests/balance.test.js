@@ -6,7 +6,7 @@ import { ARCS } from "../src/data/storyline.js";
 import {
   createGame, country, performAction, endTurn, resolveEvent, getPendingEvent, choiceViews,
   serialize, deserialize, EVENT_MAP, eventText, AP_PER_TURN, MAX_TURN, fiscalFlow, actionStatus,
-  setForces, forcePool, continueAsNewPresident,
+  setForces, forcePool, continueAsNewPresident, continueAfterTerm,
 } from "../src/engine/index.js";
 import { regressionStep, LADDER_TENSION } from "../src/engine/turn.js";
 import { eventWeight, isBriefOnly, CRISIS_TENSION } from "../src/engine/events.js";
@@ -21,6 +21,7 @@ const game = (seed = 1, player = "taiwan") => createGame({ seed, player });
 /** 結束回合並把所有待決事件選第一個可選項處理掉。 */
 function step(S, n = 1) {
   for (let i = 0; i < n; i++) {
+    if (S.gameOver?.continuable) continueAfterTerm(S); // 敗選或任期屆滿：照遊戲提供的選項接著玩
     assert.ok(endTurn(S).ok);
     for (let g = 0; S.pendingEvent && g < 8; g++) {
       const v = choiceViews(S, getPendingEvent(S)).find((x) => x.available);
@@ -106,7 +107,7 @@ test("存檔：版本落後的存檔一律拒絕並提示重新開始；目前�
   step(S, 3);
   for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.throws(() => deserialize(JSON.stringify({ v, state: S })), /重新開始/);
   const m = deserialize(serialize(S));
-  assert.equal(m.version, 11);
+  assert.equal(m.version, 12);
   assert.ok(performAction(m, "consult").ok);
   step(m, 3);
 });
@@ -184,6 +185,7 @@ test("驗證器：textVariants 格式錯誤、briefUnless 用在非行事曆事�
 test("緊張度一季 ≥ 60 → 排入升級階梯（台灣：行政施壓；中國：施壓工具選擇）", () => {
   for (const [player, id] of [["taiwan", "ladder_admin_pressure"], ["china", "cn_ladder_decision"]]) {
     const S = game(13, player);
+    S.story = null; // 測主軸 v2 以外的舊系統：關掉主軸，免得主軸事件佔掉本季名額
     let got = null;
     for (let i = 0; i < 1 && got === null; i++) {
       S.tension = LADDER_TENSION + 5;
@@ -241,6 +243,7 @@ test("先前從未觸發的事件：從台灣或中國可隨機抽到的事件�
 
 test("雙邊關係也會回歸：不經營的話，對美關係從 78 往 70 掉（ally_wavering／tw_poll_usa_doubt 因此可能出現）", () => {
   const S = game(15, "taiwan"), c = country(S);
+  S.story = null; // 測主軸 v2 以外的舊系統：關掉主軸，免得主軸事件佔掉本季名額
   c.relations.usa = 78;
   for (let i = 0; i < 4; i++) { S.tension = 40; step(S); } // 2028 年第 1 季大選前
   assert.ok(c.relations.usa <= 74, `對美關係 ${c.relations.usa}`); // 執政黨專屬事件可能小幅加回
@@ -321,14 +324,16 @@ test("長期僵持與中國領導層更替不能繼續", () => {
   assert.equal(continueAsNewPresident(S).ok, false);
 });
 
-test("政黨輪替後選擇繼續：遊戲照常進行，到原任期屆滿時新任總統就職、執政黨換人", () => {
+test("政黨輪替後只能轉任黨團領袖：遊戲照常進行，到原任期屆滿時新任總統就職、執政黨換人", () => {
   const S = game(23);
   S.politics.presidentParty = "xs";
   holdPresidentialElection(S);
   const winner = S.politics.president.pending.party;
-  assert.ok(continueAsNewPresident(S).ok);
+  assert.equal(continueAsNewPresident(S).ok, false, "敗選後不能照樣當總統");
+  assert.ok(continueAfterTerm(S).ok);
+  assert.equal(S.role, "caucus");
   for (let i = 0; i < 60 && S.politics.presidentParty !== winner; i++) { // 本局的總統任期到 2030 年初
-    if (S.gameOver) assert.ok(continueAsNewPresident(S).ok);
+    if (S.gameOver) assert.ok(continueAfterTerm(S).ok);
     step(S);
   }
   assert.equal(S.politics.presidentParty, winner);

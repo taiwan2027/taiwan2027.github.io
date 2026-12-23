@@ -13,7 +13,8 @@
 // 投票日：現行第 23 條為「公告成立後 3 個月起至 6 個月內舉行；期間內有全國性選舉者，與該選舉同日」。
 // 現行條文已不含「每兩年 8 月第四個星期六」；該舊制保留為可切換規則 dayRule: "legacy_august"（預設不使用）。
 import { reportResult } from "./election_report.js";
-import { REFERENDUM_BY_ID, REFERENDUM_KINDS, REFERENDUM_TEMPLATES, ELECTORATE } from "../data/politics.js";
+import { REFERENDUM_BY_ID, REFERENDUM_KINDS, REFERENDUM_TEMPLATES, ELECTORATE, PARTY_IDS } from "../data/politics.js";
+import { playerParty } from "./parliament.js";
 import { LY_ELECTION_OFFSET, PRES_ELECTION_OFFSET } from "./politics.js";
 import { country, addLog, applyEffects, ok, fail, MONTHS_PER_TURN } from "./state.js";
 import { nextFloatOf, gaussOf } from "./rng.js";
@@ -81,11 +82,15 @@ function announce(S, p, reason) {
 
 const lock = (S, p, why) => R(S).locks.push({ template: p.template, untilAbs: nowAbs(S) + 24, why });
 
+/** 席次達全體立委 3/4（113 席中的 85 席）的政黨；沒有就是 undefined。增修條文第 12 條：1/4 提議、3/4 出席、出席 3/4 決議，之後仍要公民複決。 */
+export const superParty = (S) => PARTY_IDS.find((id) => (S.politics.ly.seats[id] ?? 0) >= T.amendQuorum);
 /** 立法院對公投提案／修憲案的表決（以各黨傾向模擬）。 */
 function lyDecide(S, tpl) {
   const ly = S.politics.ly;
   const v = simulateVote(S.politics, ly.seats, tpl.lean);
   const constitutional = tpl.cls === "constitutional";
+  const big = constitutional && superParty(S);
+  if (big && (big === playerParty(S) || tpl.lean[big] > 0)) { v.yes = Math.max(v.yes, ly.seats[big]); v.no = v.total - v.yes; } // 單一政黨有 3/4 席次：黨團表決一致，自己就能通過修憲案的提出
   const passed = constitutional ? amendmentVotePasses(v.total, v.yes) : v.yes > v.no;
   S.politics.lastVote = { kind: constitutional ? "amendment" : "referendum", yes: v.yes, no: v.no, need: constitutional ? atLeast(v.total, 3, 4) : null, total: v.total, passed, turn: S.turn, label: tpl.title };
   return { passed, ...v };
@@ -115,7 +120,7 @@ export function proposeReferendum(S, templateId, source) {
     if (source === "executive" && tpl.kind !== "policy") return fail("行政院僅得就「重大政策」提出公投案（公民投票法第 14 條）。");
     if (source === "legislature" && !constitutional && tpl.kind !== "policy") return fail("立法院以院會通過方式僅得提「重大政策」公投案（第 15 條第 2 項）；法律複決與立法原則創制須由公民連署。");
     if (constitutional) {
-      const proposers = Object.entries(tpl.lean).reduce((a, [party, l]) => a + (l > 0.15 ? P.ly.seats[party] ?? 0 : 0), 0);
+      const mine = playerParty(S), proposers = superParty(S) === mine ? P.ly.seats[mine] : Object.entries(tpl.lean).reduce((a, [party, l]) => a + (l > 0.15 ? P.ly.seats[party] ?? 0 : 0), 0);
       if (proposers < T.amendPropose) return fail(`提議人數不足：需全體立法委員 1/4（${T.amendPropose} 人），目前支持此案的黨團僅 ${proposers} 席。`);
     }
     const d = lyDecide(S, tpl);
@@ -154,7 +159,7 @@ export function campaignReferendum(S, id, stance) {
   if (!["for", "against", "info"].includes(stance)) return fail("無效的宣導立場。");
   const c = country(S);
   if (p.campaign.count >= 4) return fail("此案的宣導已達上限。");
-  if (c.budget < 2) return fail("財政能力不足。");
+  if (c.budget < 2) return fail(`財政能力不足，還差 ${Math.ceil(2 - c.budget)}。`);
   c.budget -= 2; p.campaign.count++;
   if (stance === "info") { p.campaign.turnout += 1.2; applyEffects(S, { legitimacy: 1 }); }
   else { p.campaign.net += stance === "for" ? 2.2 : -2.2; applyEffects(S, { legitimacy: -1 }); }
@@ -169,7 +174,7 @@ export function commissionReferendumPoll(S, id, tier = "standard") {
   if (!p || FINAL.has(p.stage) || !t) return fail("沒有可調查的公投案或規格無效。");
   const c = country(S);
   if (p.polls.at(-1)?.turn === S.turn) return fail("本回合已調查過此案。");
-  if (c.budget < t.cost) return fail("財政能力不足，無法委託民調。");
+  if (c.budget < t.cost) return fail(`財政能力不足，無法委託民調，還差 ${Math.ceil(t.cost - c.budget)}。`);
   c.budget -= t.cost;
   const tpl = REFERENDUM_BY_ID[p.template];
   const truth = clampF(supportTruth(S, tpl) + p.campaign.net, 1, 99);

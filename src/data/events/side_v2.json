@@ -1,0 +1,150 @@
+[
+  {
+    "id": "side_dip_climax",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "engineQueued": true,
+    "cooldown": 0,
+    "title": "華府要求配合晶片管制",
+    "text": "韓森帶來華府的正式要求：台灣的晶片與設備出口要比照美方新一輪管制，對岸客戶占幾家大廠兩成營收。她說得很直白：「國會在看你們站哪一邊。」每一條路都有人要付帳。",
+    "choices": [
+      {
+        "label": "全面配合管制",
+        "effects": {
+          "relations.usa": 5,
+          "gdp": -5
+        },
+        "setFlags": [
+          "dip_full_align"
+        ]
+      },
+      {
+        "label": "爭取豁免，分階段配合",
+        "effects": {
+          "gdp": 3,
+          "ally.usa.commit": -4
+        },
+        "setFlags": [
+          "dip_hedge"
+        ]
+      },
+      {
+        "label": "配合並公開說明是美方要求",
+        "effects": {
+          "relations.usa": 3,
+          "vote.econ": -4,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_elec_climax",
+    "category": "politics",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "engineQueued": true,
+    "cooldown": 0,
+    "title": "選前最後一哩的支票",
+    "text": "大選剩不到半年，民調差距在誤差範圍內。競選總部要你在三件事裡挑一件當最後的主打：普發現金、國防特別預算，或請華府在選前宣布一批軍售。幕僚提醒：選後每一張支票都要兌現。",
+    "choices": [
+      {
+        "label": "宣布普發全民現金",
+        "effects": {
+          "approval": 5,
+          "budget": -8
+        },
+        "setFlags": [
+          "elec_cash"
+        ]
+      },
+      {
+        "label": "主打國防特別預算",
+        "effects": {
+          "readiness": 4,
+          "vote.mid": -4
+        },
+        "setFlags": [
+          "elec_defense"
+        ]
+      },
+      {
+        "label": "請華府選前宣布軍售",
+        "effects": {
+          "vote.auto": 4,
+          "ally.usa.commit": -3,
+          "tension": 2
+        },
+        "setFlags": [
+          "elec_arms"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "side_elec_payoff",
+    "category": "politics",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "engineQueued": true,
+    "cooldown": 0,
+    "title": "選後的支票到期",
+    "text": "選舉結束，競選時的承諾開始被一條條拿出來檢驗。媒體做了一張「政見兌現進度表」，第一列就是你選前最後主打的那件事。黨團問你：照原案推，還是因應現實調整？",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "flag": "elec_cash"
+          }
+        ],
+        "text": "選前宣布的普發現金要編進追加預算。主計處估算會讓今年赤字翻倍，國防部的採購案得延後。媒體的「政見兌現進度表」第一列就是這筆錢。照原案發，還是縮水？"
+      },
+      {
+        "if": [
+          {
+            "flag": "elec_defense"
+          }
+        ],
+        "text": "選前主打的國防特別預算送進立法院，在野黨說選舉都結束了，不必照競選規模編。中間選民當時對這張支票就不太買帳。照原案推，還是減半換取朝野共識？"
+      },
+      {
+        "if": [
+          {
+            "flag": "elec_arms"
+          }
+        ],
+        "text": "華府在選前宣布的軍售案到了付款期，對岸則把它當成「選舉操作」的證據，加大施壓。華府私下說，下次選前別再找他們幫忙。照付，還是延後部分批次？"
+      }
+    ],
+    "choices": [
+      {
+        "label": "照原案兌現承諾",
+        "effects": {
+          "legitimacy": 4,
+          "budget": -5
+        }
+      },
+      {
+        "label": "調整規模並公開說明",
+        "effects": {
+          "budget": 3,
+          "approval": -4
+        }
+      },
+      {
+        "label": "延後處理，先拚經濟",
+        "effects": {
+          "gdp": 2,
+          "legitimacy": -4
+        }
+      }
+    ]
+  }
+]

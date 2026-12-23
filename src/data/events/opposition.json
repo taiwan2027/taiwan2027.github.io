@@ -1,0 +1,1383 @@
+[
+  {
+    "id": "opp_gov_bill",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "政府法案送進立法院",
+    "text": "行政院把{bill}送進立法院。執政黨要你的黨團表態；你的票數決定它過不過得了，基本盤也在看你怎麼投。",
+    "choices": [
+      {
+        "label": "支持：國家需要，就投贊成",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "billStance",
+            "stance": "support"
+          },
+          {
+            "type": "caucus",
+            "influence": 2,
+            "momentum": -0.3
+          }
+        ]
+      },
+      {
+        "label": "要求修正後才支持",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "billStance",
+            "stance": "amend"
+          },
+          {
+            "type": "caucus",
+            "momentum": 0.2
+          }
+        ]
+      },
+      {
+        "label": "反對：這不是好法案",
+        "effects": {
+          "stability": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "billStance",
+            "stance": "oppose"
+          },
+          {
+            "type": "caucus",
+            "momentum": 0.4
+          }
+        ]
+      },
+      {
+        "label": "全力杯葛：占領主席台、拖延議程",
+        "effects": {
+          "stability": -2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "billStance",
+            "stance": "boycott"
+          },
+          {
+            "type": "caucus",
+            "momentum": 0.8,
+            "unity": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_gov_report",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "行政院施政報告",
+    "text": "行政院長到立法院做年度施政報告，列出這一年的政績、推動中的國策與預算。你的黨團要用什麼姿態回應？",
+    "choices": [
+      {
+        "label": "肯定部分成果，提出建設性批評",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 4,
+            "momentum": -0.2
+          }
+        ]
+      },
+      {
+        "label": "總質詢火力全開，追究施政缺失",
+        "effects": {
+          "approval": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2,
+            "momentum": 0.7
+          }
+        ]
+      },
+      {
+        "label": "提出在野版替代方案",
+        "effects": {
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3,
+            "momentum": 0.4,
+            "unity": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_local_campaign",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
+    "category": "party",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "地方選舉倒數一季",
+    "text": "縣市首長與議員選舉只剩三個月。地方選舉向來被當成執政的期中考：贏了，四年內中央地方合作順暢、大選有地方樁腳；輸了，黨內要究責，縣市長也可能不配合中央。黨部在等你決定要投入多少。",
+    "choices": [
+      {
+        "label": "親自全台輔選，把選舉當成期中考",
+        "effects": {
+          "stability": -1,
+          "budget": -1,
+          "approval": 1
+        },
+        "setFlags": [
+          "local_all_in"
+        ]
+      },
+      {
+        "label": "加碼地方建設補助，讓候選人有政績可講",
+        "effects": {
+          "budget": -4,
+          "debt": 2,
+          "approval": 1
+        },
+        "setFlags": [
+          "local_money"
+        ]
+      },
+      {
+        "label": "讓地方候選人自己打，中央專心施政",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1,
+          "approval": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "party_cab_demand",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
+    "category": "party",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "黨內要求換人",
+    "text": "黨團與中常委私下傳話：{minister}在黨內風評很差，基層說「選區跑不動」。他們要你換上黨推薦的人選，不然下次表決不保證團結。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "approval",
+            "lt": 35
+          }
+        ],
+        "text": "民調低迷，黨內開始有人公開說「內閣要負責」。黨團與中常委聯名要求內閣改組，矛頭第一個指向{minister}。不處理，黨內團結和下次表決都會出問題。"
+      }
+    ],
+    "choices": [
+      {
+        "label": "接受，換上黨推薦的人選",
+        "effects": {
+          "cabinet.replace": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 6
+          }
+        ]
+      },
+      {
+        "label": "擴大成內閣改組，給社會新氣象",
+        "effects": {
+          "cabinet.reshuffle": 1,
+          "stability": -1,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 4
+          }
+        ]
+      },
+      {
+        "label": "力挺閣員，頂住黨內壓力",
+        "effects": {
+          "legitimacy": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": -8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_coalition_rift",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "聯合政府出現裂痕",
+    "text": "你的黨團有人主張退出聯合政府，理由是政見沒有兌現、支持者覺得被當成橡皮圖章。執政黨希望你留下，但不想再讓步。",
+    "choices": [
+      {
+        "label": "留下，換一份公開的共同政策清單",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "coalitionPatch",
+            "stability": 28,
+            "consensus": 8
+          },
+          {
+            "type": "caucus",
+            "momentum": -0.4,
+            "unity": -5
+          }
+        ]
+      },
+      {
+        "label": "留下，但在重大法案上保留投票自由",
+        "effects": {
+          "stability": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "coalitionPatch",
+            "stability": 14,
+            "consensus": -4
+          },
+          {
+            "type": "caucus",
+            "momentum": 0.2
+          }
+        ]
+      },
+      {
+        "label": "退出聯合政府，回到在野監督",
+        "effects": {
+          "stability": -2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "coalitionBreak",
+            "why": "政策分歧無法化解"
+          },
+          {
+            "type": "caucus",
+            "momentum": 0.8,
+            "influence": -8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_opp_joint",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "朝野共同聲明",
+    "text": "局勢進入封鎖或交戰，總統府邀各黨發表共同聲明，內容是支持國防與民生調度。簽了，之後檢討政府會綁手綁腳；不簽，會被質疑在危機中扯後腿。",
+    "choices": [
+      {
+        "label": "簽署共同聲明，並要求定期向國會報告",
+        "effects": {
+          "stability": 3,
+          "legitimacy": 2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3,
+            "momentum": -0.5
+          }
+        ],
+        "setFlags": [
+          "opp_joint_statement"
+        ]
+      },
+      {
+        "label": "不簽，另提在野版主張",
+        "effects": {
+          "stability": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3
+          }
+        ]
+      },
+      {
+        "label": "拒絕背書，要求政府先為局勢負責",
+        "effects": {
+          "stability": -3,
+          "approval": -3
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.8,
+            "influence": -3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_local_campaign",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "地方選舉倒數一季",
+    "text": "縣市首長與議員選舉只剩三個月。對本黨來說，地方執政是大選前最重要的組織基礎；投入越多，輸了也越難交代。",
+    "choices": [
+      {
+        "label": "黨主席親自全台輔選",
+        "effects": {
+          "stability": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": -4
+          }
+        ],
+        "setFlags": [
+          "local_all_in"
+        ]
+      },
+      {
+        "label": "集中資源在五個關鍵縣市",
+        "effects": {
+          "stability": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": -2
+          }
+        ],
+        "setFlags": [
+          "local_money"
+        ]
+      },
+      {
+        "label": "讓地方自己打，黨中央專心準備大選",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_defense_line",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 6,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "國防案的在野立場",
+    "text": "國防特別條例要送審，基層分成兩派：一派擔心被說成不顧防衛，一派要求先查清楚預算效益。黨團只能有一個投票立場。",
+    "choices": [
+      {
+        "label": "支持主體，附帶公開審查進度",
+        "effects": {
+          "readiness": 2,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3
+          }
+        ]
+      },
+      {
+        "label": "要求刪減效益不明的項目",
+        "effects": {
+          "budget": 2,
+          "readiness": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2,
+            "momentum": 0.3
+          }
+        ]
+      },
+      {
+        "label": "整案退回，要求重編",
+        "effects": {
+          "readiness": -3,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.6,
+            "unity": -3
+          }
+        ]
+      }
+    ],
+    "textVariants": [
+      {
+        "if": [
+          {
+            "passed": "defense_special_act"
+          }
+        ],
+        "text": "國防特別條例上路後，政府送來修正案要追加項目。基層分成兩派：一派擔心被說成不顧防衛，一派要求先看前一輪的執行成果。黨團只能有一個投票立場。"
+      }
+    ]
+  },
+  {
+    "id": "opp_status_debate",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 6,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "本黨的兩岸論述",
+    "text": "媒體追問本黨執政後會怎麼處理兩岸關係。說得太清楚會丟掉一部分選民，說得太模糊會被說成沒有主張。",
+    "choices": [
+      {
+        "label": "以維持現狀為主軸，提出溝通機制",
+        "effects": {
+          "tension": -1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.4
+          }
+        ]
+      },
+      {
+        "label": "主張先強化防衛再談對話",
+        "effects": {
+          "readiness": 1,
+          "tension": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3,
+            "unity": 2
+          }
+        ]
+      },
+      {
+        "label": "主張擴大交流，換取降溫",
+        "effects": {
+          "tension": -2,
+          "relations.usa": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3,
+            "unity": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_us_visit",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 5,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "訪美行程",
+    "text": "本黨準備派團訪問美國，說明執政後的政策。對方會問國防承諾，國內會問有沒有私下允諾。",
+    "choices": [
+      {
+        "label": "公開承諾維持國防投入",
+        "effects": {
+          "relations.usa": 2,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3
+          }
+        ]
+      },
+      {
+        "label": "只談經貿與科技合作",
+        "effects": {
+          "relations.usa": 1,
+          "trade": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.2
+          }
+        ]
+      },
+      {
+        "label": "延後行程，先處理國內議題",
+        "effects": {
+          "relations.usa": -1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.2
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis",
+          "ceasefire"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_cn_invite",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 4,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "對岸邀請政黨參訪",
+    "text": "對岸透過管道邀請本黨派團參訪。這可能打開溝通，也可能被用來對照「不肯對話」的政府。",
+    "choices": [
+      {
+        "label": "接受，行程與談話全部公開",
+        "effects": {
+          "tension": -2,
+          "relations.china": 2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.2,
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "只派幕僚與學者層級",
+        "effects": {
+          "tension": -1,
+          "relations.china": 1
+        }
+      },
+      {
+        "label": "婉拒，主張由政府統一窗口",
+        "effects": {
+          "legitimacy": 2,
+          "relations.china": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 2
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "peace",
+          "crisis"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_livelihood",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 6,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "民生政見",
+    "text": "物價與居住是最近民調的第一名議題。智庫準備了三個版本，差別在於錢從哪裡來。",
+    "choices": [
+      {
+        "label": "推居住與托育方案，說清楚財源",
+        "effects": {
+          "stability": 1,
+          "budget": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.6
+          }
+        ]
+      },
+      {
+        "label": "主打減稅與補貼",
+        "effects": {
+          "approval": -1,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.8,
+            "influence": -2
+          }
+        ]
+      },
+      {
+        "label": "要求政府先公布執行成效",
+        "effects": {
+          "approval": -2,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3,
+            "influence": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_own_scandal",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 5,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "本黨立委被檢舉",
+    "text": "一名本黨立委被檢舉助理費用不實。還沒起訴，但執政黨已經開始要求你表態。",
+    "choices": [
+      {
+        "label": "停權並交由司法調查",
+        "effects": {
+          "legitimacy": 2,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": -5,
+            "momentum": 0.2
+          }
+        ]
+      },
+      {
+        "label": "要求當事人自己說明",
+        "effects": {
+          "legitimacy": -1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.3
+          }
+        ]
+      },
+      {
+        "label": "指控是選擇性辦案",
+        "effects": {
+          "legitimacy": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 5,
+            "momentum": -0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_party_alliance",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 5,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "在野整合的壓力",
+    "text": "另一個在野黨提議在部分選區互相禮讓。整合可以減少分票，但基層擔心黨的招牌越來越模糊。",
+    "choices": [
+      {
+        "label": "只在少數選區合作",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3
+          }
+        ]
+      },
+      {
+        "label": "談全面合作與共同政見",
+        "effects": {
+          "stability": 1,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.8,
+            "unity": -7
+          }
+        ]
+      },
+      {
+        "label": "拒絕，堅持自己的路線",
+        "effects": {
+          "legitimacy": 1,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_young_voters",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 5,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "青年選民",
+    "text": "青年組回報：年輕選民關心居住、薪資與役期，但對各黨都沒有太多信任。要花多少力氣經營，會排擠其他組織工作。",
+    "choices": [
+      {
+        "label": "開放網路審議，寫進政見",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.6,
+            "influence": -2
+          }
+        ]
+      },
+      {
+        "label": "在不分區名單放進青年代表",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.5,
+            "unity": -4
+          }
+        ]
+      },
+      {
+        "label": "維持原有的組織配票",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_tension_stand",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 9,
+    "cooldown": 24,
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 58
+      }
+    ],
+    "title": "局勢升高時的在野角色",
+    "text": "緊張升高，政府要求國會加速審查安全相關預算。黨內擔心給得太快會失去監督，給得太慢會被說成不顧大局。",
+    "choices": [
+      {
+        "label": "加速審查，換取閉門簡報",
+        "effects": {
+          "stability": 2,
+          "readiness": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 4,
+            "momentum": -0.2
+          }
+        ]
+      },
+      {
+        "label": "照原程序審，不提前也不拖延",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 1
+          }
+        ]
+      },
+      {
+        "label": "要求政府先提出降溫計畫",
+        "effects": {
+          "tension": -2,
+          "approval": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_energy_debate",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 5,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "能源辯論",
+    "text": "供電吃緊與電價調整同時發生。黨內對能源配比沒有共識，但媒體要求本黨給一個數字。",
+    "choices": [
+      {
+        "label": "提出分階段的能源配比",
+        "effects": {
+          "legitimacy": 1,
+          "gdp": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.4,
+            "unity": -3
+          }
+        ]
+      },
+      {
+        "label": "主攻電價與補貼",
+        "effects": {
+          "approval": -2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.6
+          }
+        ]
+      },
+      {
+        "label": "主張朝野共組能源委員會",
+        "effects": {
+          "stability": 1,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_campaign_fund",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 10,
+    "cooldown": 36,
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "stat": "electionIn",
+        "lte": 4
+      }
+    ],
+    "title": "選舉經費與募款",
+    "text": "大選將近，募款速度落後。大額捐款來得快，但外界會追問條件；小額捐款乾淨，卻需要時間。",
+    "choices": [
+      {
+        "label": "只收小額捐款，帳目即時公開",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3
+          }
+        ]
+      },
+      {
+        "label": "接受企業捐款，依法申報",
+        "effects": {
+          "legitimacy": -1,
+          "gdp": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.7,
+            "influence": -3
+          }
+        ]
+      },
+      {
+        "label": "縮減規模，把資源留給立委選區",
+        "effects": {
+          "stability": 1,
+          "budget": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "unity": 4,
+            "momentum": -0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opp_gov_offer",
+    "category": "party",
+    "audience": "opposition",
+    "weight": 6,
+    "cooldown": 30,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "執政黨的合作提議",
+    "text": "執政黨私下提議：你支持一項重大預算，換取本黨關心的法案優先排審。消息一旦走漏，支持者會質疑你被收編。",
+    "choices": [
+      {
+        "label": "接受交換，全文公開",
+        "effects": {
+          "stability": 2,
+          "legitimacy": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 6,
+            "momentum": -0.4
+          }
+        ]
+      },
+      {
+        "label": "只談程序，不綁投票",
+        "effects": {
+          "legitimacy": 1,
+          "stability": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "拒絕並公開提議內容",
+        "effects": {
+          "approval": -2,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.7,
+            "influence": -3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_opp_alert",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "audience": "opposition",
+    "conditions": [
+      {
+        "phase": [
+          "crisis",
+          "blockade"
+        ]
+      }
+    ],
+    "title": "總統府的緊急通報",
+    "text": "總統府向各黨通報：情報單位判斷下一季可能爆發武裝衝突，但無法排除只是施壓。你沒有決策權，卻要決定怎麼對支持者說。說重了，市場先亂；說輕了，事後會被追問為什麼沒有示警。",
+    "choices": [
+      {
+        "label": "暫停政治攻防，協助民生儲備與說明",
+        "effects": {
+          "stability": 2,
+          "approval": 1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.3,
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "要求政府到國會說明預警依據",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "主張立刻恢復兩岸溝通管道",
+        "effects": {
+          "tension": -2,
+          "approval": -1,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_opp_outbreak",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "audience": "opposition",
+    "title": "開戰的那一夜",
+    "text": "武裝衝突爆發。你不在決策桌上，是和多數人一樣從通報裡得知消息。黨部燈火通明，支持者等你的第一句話：是站到政府旁邊，還是先問這場仗為什麼沒有擋下來？不論怎麼說，都會有人記住。",
+    "choices": [
+      {
+        "label": "公開呼籲停火，保護平民優先",
+        "effects": {
+          "tension": -2,
+          "stability": -1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3,
+            "unity": -2
+          }
+        ],
+        "setFlags": [
+          "opp_peace_motion"
+        ]
+      },
+      {
+        "label": "支持政府防衛，暫停一切選舉活動",
+        "effects": {
+          "stability": 3,
+          "approval": 2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.6,
+            "unity": 2
+          }
+        ]
+      },
+      {
+        "label": "支持防衛，同時要求戰時決策接受國會監督",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_opp_rebuild",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "audience": "opposition",
+    "conditions": [
+      {
+        "phase": [
+          "ceasefire",
+          "crisis",
+          "peace"
+        ]
+      }
+    ],
+    "title": "戰後重建的預算",
+    "text": "停火生效，政府提出重建預算：住宅、電網與產業都要錢，其他政策得讓位。災區民代要求快，審計單位要求慢。你的黨團決定這筆錢什麼時候過、附帶什麼條件。",
+    "choices": [
+      {
+        "label": "加速通過，事後再查帳",
+        "effects": {
+          "gdp": 2,
+          "stability": 1,
+          "budget": -3
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2,
+            "momentum": -0.2
+          }
+        ]
+      },
+      {
+        "label": "通過，但要求逐案公開執行進度",
+        "effects": {
+          "gdp": 1,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 2
+          }
+        ]
+      },
+      {
+        "label": "刪減爭議項目，優先住宅與能源",
+        "effects": {
+          "gdp": 1,
+          "budget": 1,
+          "approval": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war_opp_accountability",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "category": "party",
+    "audience": "opposition",
+    "conditions": [
+      {
+        "phase": [
+          "ceasefire",
+          "crisis",
+          "peace"
+        ]
+      }
+    ],
+    "title": "國會的戰爭調查",
+    "text": "國會要成立調查委員會，檢討開戰前的判斷與戰時應變。陣亡者家屬坐在旁聽席。你的黨團可以要真相，也可以要政府下台，但很難兩樣都要；開戰時你說過的話也會被翻出來。",
+    "choices": [
+      {
+        "label": "支持獨立調查，本黨紀錄一併公開",
+        "effects": {
+          "legitimacy": 3,
+          "stability": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "influence": 3,
+            "unity": -2
+          }
+        ]
+      },
+      {
+        "label": "要求閣員先負政治責任",
+        "effects": {
+          "approval": -3,
+          "stability": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.6
+          }
+        ]
+      },
+      {
+        "label": "同意延後，先讓社會恢復",
+        "effects": {
+          "stability": 2,
+          "legitimacy": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.3,
+            "unity": 1
+          }
+        ]
+      }
+    ]
+  }
+]

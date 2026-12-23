@@ -1,6 +1,7 @@
 [
   {
     "id": "hc_deep_green_push",
+    "roles": ["president", "president_elect"],
     "party": "hc",
     "countries": [
       "taiwan"
@@ -110,6 +111,7 @@
   },
   {
     "id": "ca_local_faction",
+    "roles": ["president", "president_elect"],
     "party": "ca",
     "countries": [
       "taiwan"
@@ -215,6 +217,7 @@
   },
   {
     "id": "xs_minority_squeeze",
+    "roles": ["president", "president_elect"],
     "party": "xs",
     "countries": [
       "taiwan"
@@ -251,6 +254,7 @@
   },
   {
     "id": "xs_youth_wave",
+    "roles": ["president", "president_elect"],
     "party": "xs",
     "countries": [
       "taiwan"
@@ -286,6 +290,7 @@
   },
   {
     "id": "xs_founder_rift",
+    "roles": ["president", "president_elect"],
     "party": "xs",
     "countries": [
       "taiwan"

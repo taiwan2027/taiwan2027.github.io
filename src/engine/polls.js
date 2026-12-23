@@ -6,6 +6,8 @@ import {
   POLL_DEFS, POLL_GROUPS, POLL_INIT, POLL_ISSUES, POLL_TIERS, ROUTINE_POLL, COMMISSIONED_NON_SAMPLING,
   POLL_HISTORY_CAP, START,
 } from "../data/politics.js";
+import { STANCE_START, STANCE_REAL } from "../data/nccu.js";
+import { OPP_GROWTH } from "../data/goals.js";
 import { gaussOf, subSeed } from "./rng.js";
 import { country, addLog, ok, fail } from "./state.js";
 
@@ -18,7 +20,7 @@ export const issuesOf = (id) => POLL_ISSUES[id] ?? [];
 export function initPolls(S, id, c) {
   c.polls = {
     rng: subSeed(S.rng, "polls:" + id),
-    truth: { ...(POLL_INIT[id] ?? {}) },
+    truth: { ...(POLL_INIT[id] ?? {}), ...(id === "taiwan" && S.player === "taiwan" ? STANCE_START : {}) }, // 台灣局的統獨從政大 2026 年 6 月的數字開始
     shown: {},      // issue → 最新一筆 { turn, year, month, value, margin, n, kind }
     history: {},    // issue → 依時間排序的陣列（UI 畫折線用）
     commissioned: {}, // 議題或群組 → 最近一次委託的回合（每回合每題最多一次）
@@ -52,8 +54,8 @@ export function advanceOpinion(S, c = country(S)) {
     drift(c, "chinaEngage", init.chinaEngage - tension * 0.2 + (c.relations.china - 28) * 0.25, 0.06, 0.5);
     drift(c, "usaTrust", 0.85 * c.relations.usa + 5, 0.08, 0.4);
     // 國家定位傾向：緩慢回歸基準，事件造成的位移（opinion.*）要數十個月才會消退
-    drift(c, "independence", init.independence, 0.025, 0.3);
-    drift(c, "unification", init.unification, 0.025, 0.2);
+    drift(c, "independence", S.mood?.ind ?? STANCE_START.independence, 0.025, 0.3);
+    drift(c, "unification", S.mood?.uni ?? STANCE_START.unification, 0.025, 0.15);
     t.statusQuo = 100 - t.independence - t.unification;
     // 政黨支持度：執政黨隨政府表現，其餘依序補位；總和 100
     const pp = S.politics?.presidentParty ?? START.presidentParty;
@@ -65,6 +67,10 @@ export function advanceOpinion(S, c = country(S)) {
       target = { [pp]: govShare, xs: third, ot: 4 };
       target[other] = Math.max(8, 100 - govShare - third - 4);
     }
+    const cc = S.caucus, grow = OPP_GROWTH[cc?.party]; // 玩家在野：本黨支持度看黨團表現
+    if (grow && cc.party !== pp) target[cc.party] = Math.max(3, target[cc.party] + grow.base - Math.max(0, 50 - c.approval) * grow.leak + cc.momentum * grow.momentum + (cc.influence - 40) * grow.influence);
+    const lean = clampF((t.independence - STANCE_START.independence) * 0.1, -2, 2); // 統獨立場移動也會帶動政黨支持
+    target.hc += lean; target.ca = Math.max(3, target.ca - lean);
     for (const p of ["hc", "ca", "xs", "ot"]) drift(c, "vote_" + p, target[p], 0.08, 0.35);
     normalizeGroup(t, POLL_GROUPS.vote);
   } else {
@@ -116,6 +122,7 @@ export function runRoutinePolls(S, c = country(S)) {
   const done = new Set();
   for (const issue of issuesOf(id)) {
     const g = groupOf(issue);
+    if (g === "stance" && c.polls.shown[issue] && S.player === "taiwan") continue; // 統獨只看每年第三季的政大定期民調（src/engine/nccu.js）
     if (g) { if (done.has(g)) continue; done.add(g); pollIssues(S, c, POLL_GROUPS[g], ROUTINE_POLL.n, "routine", ROUTINE_POLL.nonSampling); }
     else pollIssues(S, c, [issue], ROUTINE_POLL.n, "routine", ROUTINE_POLL.nonSampling);
   }
@@ -127,7 +134,7 @@ export function advancePolls(S) {
   runRoutinePolls(S, c);
 }
 
-export const GROUP_LABELS = { stance: "統獨傾向", vote: "政黨支持度" };
+export const GROUP_LABELS = { vote: "政黨支持度" };
 
 /**
  * 玩家委託民調：花財政能力換取較小的誤差。同一議題（群組）每回合最多一次。
@@ -137,12 +144,13 @@ export const GROUP_LABELS = { stance: "統獨傾向", vote: "政黨支持度" };
 export function commissionPoll(S, issue, tier = "standard") {
   const c = country(S), t = POLL_TIERS[tier];
   const isGroup = issue in POLL_GROUPS;
+  if (issue === "stance" || groupOf(issue) === "stance") return fail("統獨立場改看每年第三季的政大定期民調，不另外委託。");
   const g = isGroup ? issue : groupOf(issue), key = g ?? issue;
   const issues = g ? POLL_GROUPS[g] : [issue];
   if ((!isGroup && !POLL_DEFS[issue]) || !t) return fail("無效的民調議題或規格。");
   if (!issues.every((i) => issuesOf(S.player).includes(i))) return fail("此國家沒有這個民調議題。");
   if (c.polls.commissioned[key] === S.turn) return fail("本回合已委託過這項民調，下回合再調查。");
-  if (c.budget < t.cost) return fail("財政能力不足，無法委託民調。");
+  if (c.budget < t.cost) return fail(`財政能力不足，無法委託民調，還差 ${Math.ceil(t.cost - c.budget)}。`);
   const before = Object.fromEntries(issues.map((i) => [i, c.polls.shown[i]?.value ?? null]));
   c.budget -= t.cost;
   c.polls.commissioned[key] = S.turn;

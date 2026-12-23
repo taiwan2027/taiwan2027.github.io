@@ -13,7 +13,7 @@ const EXEC = ["appoint", "military", "procurement", "emergency", "foreign", "bil
 const asCaucus = (seed) => { const S = createGame({ seed }); endTaiwanTerm(S, "turnover"); continueAsCaucusLeader(S); S.ap = 20; return S; };
 const asElect = (seed) => {
   const S = createGame({ seed }); S.politics.president.pending = { party: "ca", termsServed: 1, personNo: 2, startAbs: 9999 };
-  endTaiwanTerm(S, "turnover"); continueAsNewPresident(S); S.ap = 20; return S;
+  S.role = "president_elect"; S.ap = 20; return S; // 敗選不再以新任總統繼續；當選人身分直接設定
 };
 const drain = (S, seen) => { for (let g = 0; S.pendingEvent && g < 8; g++) { seen.add(S.pendingEvent); resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); } };
 
@@ -34,7 +34,7 @@ test("掃描全部行動：行政權類行動在黨團領袖與當選人身分�
   for (const id of ["buy_airdef", "ex_annual", "declare_independence", "war_decree_requisition", "war_martial", "coalition_talks", "open_conflict", "dip_usa", "cs_hotline", "bonds"])
     assert.equal(actionStatus(C, id).ok, false, id);
   assert.equal(setForces(C, { air: 1 }).ok, false, "不能調動軍隊");
-  assert.equal(proposeBill(C, "defense_special_act", 1).ok, false, "不能提出行政院法案");
+  { const B = asCaucus(92); B.ap = 6; assert.ok(proposeBill(B, "defense_special_act", 1).ok, "在野可以提委員提案"); assert.equal(B.politics.bill.by, "caucus", "是黨團提案，不是行政院法案"); }
   assert.equal(setIntelAlloc(C, { collection: 1, counter: 1, cyber: 1, vetting: 1 }).ok, false);
   assert.equal(changeDoctrine(C, "tw_pragmatic").ok, false);
   C.phase = "war"; assert.equal(setForces(C, {}, { air: "counter" }).ok, false);
@@ -62,11 +62,14 @@ test("掃描全部事件：行政事件不會出現在黨團領袖或當選人�
 test("當選人就職後取得行政權，並出現交接事件", () => {
   const S = createGame({ seed: 95 });
   S.politics.president.pending = { party: "ca", termsServed: 1, personNo: 2, startAbs: nowAbs(S) + 3 };
-  endTaiwanTerm(S, "turnover"); continueAsNewPresident(S);
+  endTaiwanTerm(S, "turnover");
+  assert.equal(continueAsNewPresident(S).ok, false, "本黨敗選不能以新任總統繼續");
+  assert.ok(continueAsCaucusLeader(S).ok); assert.equal(S.role, "caucus");
+  S.role = "president_elect"; S.caucus = null; // 當選人（例如黨團領袖獲提名勝選）就職前沒有行政權
   assert.equal(S.role, "president_elect"); assert.ok(!can(S, "appoint"));
   const seen = new Set(); drain(S, seen);
   assert.ok(S.politics.president.pending);
   endTurn(S); drain(S, seen);
   assert.equal(S.role, "president"); assert.ok(can(S, "appoint"));
-  assert.ok(seen.has("trans_handover") || S.log.some((l) => l.includes("交接")));
+  assert.ok(seen.has("trans_handover") || S.log.some((l) => l.includes("就職")));
 });

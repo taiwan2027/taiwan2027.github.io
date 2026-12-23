@@ -1,0 +1,371 @@
+[
+  {
+    "id": "side_dip_wha",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 7,
+    "cooldown": 12,
+    "title": "世界衛生大會觀察員爭取",
+    "schedule": {
+      "month": 5
+    },
+    "text": "每年五月的世界衛生大會是台灣爭取國際地位的關鍵戰場。目前台灣正積極爭取以觀察員身分出席，以展現公共衛生貢獻。然而，北京對此高度敏感，並可能透過外交管道施壓。總統必須決定採取何種外交策略，在國際聲勢與兩岸穩定之間取得平衡。",
+    "textVariants": [
+      {
+        "if": [
+          {
+            "relation": "usa",
+            "gte": 70
+          }
+        ],
+        "text": "由於美日公開表態支持台灣出席，國際關注度大幅提升，但也引發北京強烈反彈。這不僅是衛生議題，更演變成地緣政治的對抗。總統必須決定如何應對北京的強烈抗議，並維持與美日的緊密協作。"
+      },
+      {
+        "if": [
+          {
+            "seen": "side_dip_ally_switch"
+          }
+        ],
+        "text": "由於近期剛失去一項邦交國，提案國的聲勢明顯減弱，國際支持度出現動搖。在缺乏外交支撐的情況下，台灣必須重新評估爭取策略，是該轉向技術合作路線，還是繼續堅持原有的外交攻勢。"
+      }
+    ],
+    "choices": [
+      {
+        "label": "轉向技術合作路線",
+        "effects": {
+          "tension": -1,
+          "story.C": 2,
+          "approval": -2
+        },
+        "setFlags": [
+          "wha_technical"
+        ]
+      },
+      {
+        "label": "動員友邦聯合提案",
+        "effects": {
+          "relations.usa": 3,
+          "tension": 3,
+          "story.M": 2
+        },
+        "setFlags": [
+          "wha_proactive"
+        ]
+      },
+      {
+        "label": "低調處理換取氣氛",
+        "effects": {
+          "tension": -2,
+          "relations.china": 2,
+          "approval": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_dip_ally_switch",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 24,
+    "title": "邦交國斷交危機",
+    "text": "一個太平洋邦交國的總統私下傳訊，表示北京已開出包含港口使用權、低利貸款與獎學金的誘餌，要求在三十天內給出答覆。若台灣無法提供對等的經濟誘因或安全保障，該國極可能宣布斷交。這將嚴重影響台灣的國際地位與外交版圖。",
+    "choices": [
+      {
+        "label": "加碼經濟援助搶救",
+        "effects": {
+          "budget": -8,
+          "relations.china": -2,
+          "readiness": 1
+        },
+        "setFlags": [
+          "ally_saved"
+        ]
+      },
+      {
+        "label": "請求美國出面施壓",
+        "effects": {
+          "relations.usa": 3,
+          "tension": 3,
+          "relations.china": -3
+        },
+        "setFlags": [
+          "usa_pressured_ally"
+        ]
+      },
+      {
+        "label": "放手並轉向實質關係",
+        "effects": {
+          "budget": 3,
+          "relations.china": 1,
+          "approval": -4
+        },
+        "setFlags": [
+          "ally_lost"
+        ]
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_dip_ally_aftermath",
+    "category": "diplomacy",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 18,
+    "title": "斷交風波後的國內政治",
+    "conditions": [
+      {
+        "seen": "side_dip_ally_switch"
+      },
+      {
+        "noFlag": "ally_saved"
+      }
+    ],
+    "text": "隨著邦交國斷交風波發酵，國內輿論對「金錢外交」的有效性產生激烈爭論。在野黨強烈抨擊政府外交無能，並要求外交部長立即下台。此時若處理不當，可能導致外交政策陷入僵局，甚至影響到政府的穩定與民意支持度。",
+    "choices": [
+      {
+        "label": "重新檢討援外制度",
+        "effects": {
+          "approval": 3,
+          "budget": -2,
+          "vote.econ": 2
+        },
+        "setFlags": [
+          "diplomacy_reform"
+        ]
+      },
+      {
+        "label": "撤換外交部長",
+        "effects": {
+          "approval": 5,
+          "stability": -3,
+          "relations.usa": -1
+        },
+        "setFlags": [
+          "diplomacy_minister_replaced"
+        ]
+      },
+      {
+        "label": "強硬捍衛現行政策",
+        "effects": {
+          "stability": 3,
+          "approval": -4,
+          "tension": 2
+        }
+      }
+    ],
+    "engineQueued": true,
+    "textVariants": [
+      {
+        "if": [
+          {
+            "flag": "ally_saved"
+          }
+        ],
+        "text": "邦交保住了，但帳單也來了：援助金額曝光，立法院質疑錢花在哪裡，對岸媒體說台灣「用錢買朋友」。外交部長請示：要繼續加碼鞏固，還是趁機改革援外制度？"
+      }
+    ]
+  },
+  {
+    "id": "side_party_recall_wave",
+    "roles": ["president", "president_elect"],
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 15,
+    "title": "立委罷免連署浪潮",
+    "text": "民間團體近期發動大規模罷免連署，針對多位立委提出挑戰。執政黨內部出現分歧，部分派系認為應藉機打擊對手，而另一派系擔心此舉會導致社會撕裂。作為總統，您必須決定黨中央在面對這波罷免浪潮時應採取何種姿態。",
+    "choices": [
+      {
+        "label": "黨中央全力動員",
+        "effects": {
+          "stability": -3,
+          "approval": 2,
+          "vote.auto": 3
+        },
+        "setFlags": [
+          "party_mobilized"
+        ]
+      },
+      {
+        "label": "保持距離讓民間主導",
+        "effects": {
+          "stability": 3,
+          "approval": -2,
+          "vote.mid": 2
+        },
+        "setFlags": [
+          "party_neutral"
+        ]
+      },
+      {
+        "label": "公開呼籲停止罷免",
+        "effects": {
+          "stability": 5,
+          "approval": -3,
+          "tension": -1
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_party_purge",
+    "roles": ["president", "president_elect"],
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 0,
+    "engineQueued": true,
+    "title": "選舉失利後的黨內整肅",
+    "text": "在經歷重大選舉失利後，執政黨內部壓力劇增。基層黨員要求改革，派系之間互相指責，秘書長等核心人物也面臨下台壓力。這是一場關鍵的內部權力重組，您的處理方式將決定黨內凝聚力以及未來政策的推動能力。",
+    "choices": [
+      {
+        "label": "承擔責任並改組",
+        "effects": {
+          "approval": 4,
+          "stability": -2,
+          "vote.auto": 2
+        },
+        "setFlags": [
+          "party_reorganized"
+        ]
+      },
+      {
+        "label": "找替罪羊下台",
+        "effects": {
+          "stability": 4,
+          "approval": -3,
+          "vote.auto": -2
+        },
+        "setFlags": [
+          "party_purged"
+        ]
+      },
+      {
+        "label": "冷處理維持現狀",
+        "effects": {
+          "stability": -4,
+          "budget": 2,
+          "vote.auto": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_party_chair",
+    "roles": ["president", "president_elect"],
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 20,
+    "title": "黨主席改選與路線抉擇",
+    "text": "執政黨主席改選進入關鍵階段，兩位主要參選人的兩岸路線截然不同：一位主張透過增加交流來緩解緊張，另一位則主張強化國防與實質對抗。您的表態將直接影響黨內派系分布，並對未來選舉中的選民支持度產生顯著影響。",
+    "choices": [
+      {
+        "label": "支持交流派主席",
+        "effects": {
+          "vote.exch": 5,
+          "vote.auto": -3,
+          "relations.china": 2,
+          "tension": -2
+        },
+        "setFlags": [
+          "support_exchange_chair"
+        ]
+      },
+      {
+        "label": "支持國防強化派主席",
+        "effects": {
+          "vote.auto": 5,
+          "readiness": 3,
+          "tension": 3,
+          "relations.china": -2
+        },
+        "setFlags": [
+          "support_defense_chair"
+        ]
+      },
+      {
+        "label": "保持中立不表態",
+        "effects": {
+          "vote.mid": 3,
+          "approval": -2,
+          "stability": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_party_pact",
+    "roles": ["president", "president_elect"],
+    "category": "party",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 18,
+    "title": "朝野國安協議提議",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "text": "隨著兩岸緊張局勢升溫，在野黨主席私下接觸您，提議簽署一份「朝野國安協議」。內容包括保證國防預算不被削減，以換取在兩岸政策重大變動前，政府需與在野黨進行初步諮詢。這是一次在危機中尋求共識的機會，但也可能被視為權力讓渡。",
+    "choices": [
+      {
+        "label": "簽署協議達成共識",
+        "effects": {
+          "stability": 5,
+          "legitimacy": 3,
+          "vote.auto": -4
+        },
+        "setFlags": [
+          "cross_party_pact"
+        ]
+      },
+      {
+        "label": "拒絕協議，堅持主導",
+        "effects": {
+          "vote.auto": 4,
+          "stability": -3,
+          "relations.usa": -2
+        }
+      },
+      {
+        "label": "以地方建設預算換條件",
+        "effects": {
+          "stability": 3,
+          "budget": -6,
+          "vote.mid": 2
+        }
+      }
+    ],
+    "engineQueued": true,
+    "textVariants": [
+      {
+        "if": [
+          {
+            "stat": "tension",
+            "lt": 55
+          }
+        ],
+        "text": "在野黨主席提議簽署朝野國安協議：國防預算、反滲透與危機應變三件事不再拿來做選舉攻防。這是你走到現在最大的一次讓步交換，簽了要對自己的基本盤交代，不簽要面對社會說你只顧黨。"
+      }
+    ]
+  }
+]

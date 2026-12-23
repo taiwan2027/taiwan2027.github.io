@@ -28,6 +28,7 @@ export function advanceWorld(S) {
       let d = rint(S, -3, 3) + Math.sign(COUNTRIES[id][k] - c[k]);
       if (S.tension > 70) d += k === "readiness" ? 1 : k === "gdp" || k === "trade" ? -1 : 0;
       if (S.world < 45 && k === "gdp") d -= 1;
+      if (S.phase === "war" && S.player === "taiwan" && id === "china" && ["gdp", "stability", "approval"].includes(k)) d -= 1; // 長期戰爭侵蝕對岸內部（cnPressure 的來源）
       c[k] = clamp(c[k] + d);
     }
   }
@@ -69,7 +70,7 @@ const fxText = (fx) => Object.entries(fx).map(([k, d]) => `${k.startsWith("relat
 /** 本季頭條：主線時間軸節點＋推進故事線（每條一季一幕，每季最多 MAX_ARC_SCENES 條）。至少一則。 */
 export function advanceStory(S) {
   const sm = sim(S), y = S.year, q = quarterOf(S.month), now = qIndex(y, q);
-  const heads = TIMELINE.filter((m) => m.year === y && m.quarter === q).map((m) => `${m.headline}（日期待查證）`);
+  const heads = TIMELINE.filter((m) => m.year === y && m.quarter === q).map((m) => m.headline);
   let moved = 0;
   for (const a of ARCS) {
     if (moved >= MAX_ARC_SCENES) break;

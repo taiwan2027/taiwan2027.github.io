@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, serialize, deserialize, continueAsNewPresident } from "../src/engine/index.js";
+import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, serialize, deserialize, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
 import { proposeBill, billLeaning, BILL_MAP, coalitionChance, continueAsCaucusLeader, roleOf, parliamentView, MEDIA_LIMIT } from "../src/engine/parliament.js";
 import { intelMargin, setIntelAlloc, intelView } from "../src/engine/intel.js";
 import { extremeBrief, EXTREME } from "../src/engine/extreme.js";
@@ -11,7 +11,7 @@ import { PARTY_PROFILES } from "../src/data/parties.js";
 import { FORCES } from "../src/data/forces.js";
 
 const clear = (S) => { for (let g = 0; S.pendingEvent && g < 8; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); };
-const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAsNewPresident(S); assert.ok(endTurn(S).ok); clear(S); } };
+const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); assert.ok(endTurn(S).ok); clear(S); } };
 
 test("政黨統獨光譜：虛構政黨與真實政黨剖面都有 −2…+2 的統獨值", () => {
   for (const p of Object.values(PARTIES)) for (const k of ["sovereignty", "exchange", "defense", "usRelations"]) assert.ok(Math.abs(p.ideology[k]) <= 2, `${p.id}.${k}`);
@@ -28,7 +28,7 @@ test("黨內運作：派系協調提高團結；初選降低團結但增加選�
   assert.ok(S.politics.campaignBoost > b0 && S.politics.unity < u0 + 8);
 });
 
-test("總統提案：委員會 → 院會表決，兩季內有結果；國防案海潮黨支持、長安黨對兩岸監督條例反對", () => {
+test("總統提案：委員會 → 院會表決，兩季內有結果；國防案綠色島嶼黨支持、藍色太陽黨對兩岸監督條例反對", () => {
   const S = createGame({ seed: 61 });
   const def = billLeaning(S, BILL_MAP.defense_special_act, 2), cs = billLeaning(S, BILL_MAP.cross_strait_oversight, 2);
   assert.ok(def.hc > 0 && cs.ca < 0);

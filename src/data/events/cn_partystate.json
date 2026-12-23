@@ -656,6 +656,7 @@
   },
   {
     "id": "signal_cn_party_coordination",
+    "roles": ["president", "president_elect", "leader"],
     "category": "party",
     "countries": [
       "taiwan",

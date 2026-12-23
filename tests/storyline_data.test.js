@@ -7,10 +7,10 @@ const OK_KEYS = new Set([...Object.keys(STAT_LABELS), "relations.taiwan", "relat
 const BANNED = /習近平|賴清德|川普|拜登|石破|高市|民進黨|國民黨|民眾黨|共和黨|民主黨|自民黨|當選|勝選|敗選|登陸|座標/;
 const q = (x) => x.year * 4 + x.quarter;
 
-test("主線時間軸：2027–2036，依時間排序，選舉節點都標待查證且不預測結果", () => {
+test("主線時間軸：2027–2040，依時間排序，選舉節點都標待查證且不預測結果", () => {
   assert.ok(TIMELINE.length >= 14, `目前 ${TIMELINE.length}`);
   for (const [i, m] of TIMELINE.entries()) {
-    assert.ok(m.year >= 2027 && m.year <= 2036 && [1, 2, 3, 4].includes(m.quarter), JSON.stringify(m));
+    assert.ok(m.year >= 2027 && m.year <= 2040 && [1, 2, 3, 4].includes(m.quarter), JSON.stringify(m));
     if (i) assert.ok(q(m) >= q(TIMELINE[i - 1]), "需依時間排序");
     assert.equal(m.verify, true);
     assert.ok(m.headline.length >= 8 && m.headline.length <= 60, m.headline);

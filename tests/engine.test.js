@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 import {
   createGame, country, performAction, setForces, endTurn, resolveEvent,
-  getPendingEvent, choiceViews, serialize, deserialize, saveGame, loadGame, continueAsNewPresident,
+  getPendingEvent, choiceViews, serialize, deserialize, saveGame, loadGame, continueAsNewPresident, continueAfterTerm,
 } from "../src/engine/index.js";
 import { ACTIONS } from "../src/data/actions.js";
 
@@ -21,7 +21,8 @@ function chooseAvailable(S, pref) {
 /** 跑 n 回合；若該回合有事件，就選第 pickChoice(i) 個（不可選時退而求其次）。 */
 function play(S, n, pickChoice = () => 0) {
   for (let i = 0; i < n; i++) {
-    if (S.gameOver?.continuable) assert.ok(continueAsNewPresident(S).ok); // 任期結束後以新任總統繼續
+    if (S.gameOver?.continuable) assert.ok(continueAfterTerm(S).ok); // 任期結束後繼續（敗選轉任黨團）
+    if (S.gameOver) break; // 戰爭等真正的結局：這一局到此為止
     assert.ok(endTurn(S).ok);
     for (let guard = 0; S.pendingEvent && guard < 6; guard++) assert.ok(resolveEvent(S, chooseAvailable(S, pickChoice(i))).ok); // 立即連鎖的事件也要處理完
   }

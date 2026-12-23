@@ -15,7 +15,7 @@ import {
 import { PARTY_IDS as MODEL_PARTY_IDS } from "../src/data/politics.js";
 
 const countryIds = Object.keys(COUNTRIES);
-const NEW = EVENTS.filter((e) => (e.category === "party" || e.category === "influence") && !e.audience && !e.party); // 身分與執政黨專屬事件由 roles／party_style 測試驗證
+const NEW = EVENTS.filter((e) => (e.category === "party" || e.category === "influence") && !e.audience && !e.party && !e.id.startsWith("arc_")); // 人物線（arc_）由 story.test.js 驗證 // 身分與執政黨專屬事件由 roles／party_style 測試驗證
 const PARTY_EVENTS = EVENTS.filter((e) => e.category === "party");
 const INFLUENCE = EVENTS.filter((e) => e.category === "influence");
 const CN_STATE = PARTY_EVENTS.filter((e) => e.countries?.length === 1 && e.countries[0] === "china" || e.id === "signal_cn_party_coordination");
@@ -377,6 +377,9 @@ test("其他國家視角的影響力議題：美日是盟友協調與支持／�
 });
 
 // ───────── 長期模擬 ─────────
+/** 大選前一季讓台灣玩家的政黨大幅領先，留任總統：這裡驗的是總統任內的事件池，不是選舉勝負。 */
+const holdOffice = (S) => { if (S.player === "taiwan" && S.electionIn <= 1) Object.assign(S.countries.taiwan.polls.truth, { vote_hc: 90, vote_ca: 5, vote_xs: 5 }); };
+
 test("長期模擬：四個國家各跑數百回合，新事件大多會出現、數值不越界、結束回合不卡死", () => {
   const fired = new Set();
   const profiles = [
@@ -393,13 +396,15 @@ test("長期模擬：四個國家各跑數百回合，新事件大多會出現�
   };
   for (const player of countryIds) {
     for (let run = 0; run < 4; run++) {
-      let S = game(300 + countryIds.indexOf(player) * 10 + run, player);
+      const noStory = (G) => ((G.story = null), G); // 驗證舊事件池可達；主軸與人物線另由 story.test.js 驗證
+      let S = noStory(game(300 + countryIds.indexOf(player) * 10 + run, player));
       for (let i = 0; i < 400; i++) {
         if (i % 12 === 0) {
           const pr = profiles[(i / 12 + run) % profiles.length], c = country(S);
           S.tension = pr.tension; Object.assign(c, { budget: pr.budget, stability: pr.stability, approval: pr.approval, legitimacy: pr.legitimacy, trade: pr.trade, gdp: pr.gdp });
         }
-        if (S.gameOver) S = game(2000 + i, player); // 結局後換一局繼續
+        if (S.gameOver) S = noStory(game(2000 + i, player));
+        holdOffice(S); // 結局後換一局繼續
         const r = endTurn(S);
         assert.ok(r.ok, `endTurn 失敗：${r.message}`);
         // 憲政系統的事件可能接連排入（例如不信任案 → 結果），所以處理到沒有待決事件為止

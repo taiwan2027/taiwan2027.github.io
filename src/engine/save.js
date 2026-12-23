@@ -1,7 +1,8 @@
 import { SAVE_VERSION } from "./state.js";
 import { INTEL_START, DEFAULT_ALLOC } from "./intel.js";
 import { CAP_START } from "../data/forces.js";
-import { UNITY_START } from "./parliament.js";
+import { UNITY_START, playerParty } from "./parliament.js";
+import { initGoals } from "./goals.js";
 import { FISC_START } from "./fiscal.js";
 import { initStatecraft } from "./statecraft.js";
 
@@ -10,9 +11,11 @@ function migrate(S) {
   for (const [id, c] of Object.entries(S.countries)) { c.cap ??= { ...CAP_START[id] }; c.capBase ??= { ...CAP_START[id] }; c.intel ??= { ...INTEL_START[id] }; if (FISC_START[id]) c.fisc ??= { ...FISC_START[id] }; }
   S.intelAlloc ??= { ...DEFAULT_ALLOC }; S.infil ??= { level: 0, exposure: 0 }; S.rivalInfil ??= 20;
   S.role ??= "president"; S.caucus ??= null; S.mediaUse ??= []; S.version = SAVE_VERSION; S.phase ??= "peace"; S.phaseSince ??= S.turn; S.wartime ??= null; S.keyChoices ??= []; S.extreme ??= {}; S.doctrine ??= null;
+  (S.streaks ??= { highTension: 0, cnCollapse: 0 }).cnPressure ??= 0;
   const p = S.politics;
   if (p && S.player === "taiwan") { p.unity ??= UNITY_START; p.whip ??= -1; p.bill ??= null; p.billsDone ??= []; p.coalition ??= null; }
   initStatecraft(S);
+  if (p && S.player === "taiwan") S.goals ??= initGoals(S, playerParty(S)); // 0.12 舊局：身分不變，從現在起記錄該黨目標
   return S;
 }
 

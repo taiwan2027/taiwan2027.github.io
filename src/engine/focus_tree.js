@@ -15,10 +15,11 @@ export function focusTurns(S, id) {
   return Math.max(1, f.turns + (S.doctrine?.id === t.id ? 0 : 1) + (party && t.fit.includes(party) ? -1 : 0) + (party && t.misfit.includes(party) ? 1 : 0));
 }
 
-export function focusStatus(S, id) {
+/** ai＝true：在野時由執政黨（AI）推動，不檢查玩家的行政權。 */
+export function focusStatus(S, id, ai = false) {
   const f = FOCUS_MAP[id], st = S.focus;
   if (!f || TREE_MAP[f.tree].country !== S.player) return fail("未知的國策。");
-  const pw = requirePower(S, "policy"); if (!pw.ok) return pw;
+  if (!ai) { const pw = requirePower(S, "policy"); if (!pw.ok) return pw; }
   if (st.done.includes(id)) return fail("已完成。");
   if (st.active.some((a) => a.id === id)) return fail("推動中。");
   if (!f.pre.every((p) => st.done.includes(p))) return fail(`需要先完成「${f.pre.map((p) => FOCUS_MAP[p].name).join("、")}」。`);

@@ -11,13 +11,13 @@ export const ELECTORATE = 19_500_000;
 // ideology（−2…+2，虛構政黨的示意值）：sovereignty 統獨（−2 偏統一 … +2 偏主權獨立）、exchange 對中交流開放、
 // defense 國防優先、usRelations 對美合作。factions：黨內派系（虛構），weight 合計 1。
 export const PARTIES = {
-  hc: { id: "hc", name: "海潮黨", short: "海潮", color: "#5ab0a0",
+  hc: { id: "hc", name: "綠色島嶼黨", short: "綠色", color: "#3fa45b",
     ideology: { sovereignty: 1, exchange: -1, defense: 2, usRelations: 2 },
     factions: [{ id: "core", name: "主流派", weight: 0.5 }, { id: "deep", name: "本土深綠派", weight: 0.3 }, { id: "prag", name: "務實派", weight: 0.2 }] },
-  ca: { id: "ca", name: "長安黨", short: "長安", color: "#7aa2e0",
+  ca: { id: "ca", name: "藍色太陽黨", short: "藍色", color: "#7aa2e0",
     ideology: { sovereignty: -1, exchange: 2, defense: 1, usRelations: 1 },
     factions: [{ id: "core", name: "主流派", weight: 0.45 }, { id: "local", name: "地方派", weight: 0.35 }, { id: "young", name: "改革派", weight: 0.2 }] },
-  xs: { id: "xs", name: "新曦黨", short: "新曦", color: "#e0b45a",
+  xs: { id: "xs", name: "白色力量黨", short: "白色", color: "#d9dde3",
     ideology: { sovereignty: 0, exchange: 0, defense: 1, usRelations: 1 },
     factions: [{ id: "core", name: "創黨派", weight: 0.6 }, { id: "young", name: "青年派", weight: 0.4 }] },
   ot: { id: "ot", name: "無黨籍及小黨", short: "其他", color: "#9aa7b8",
@@ -149,6 +149,15 @@ export const REFERENDUM_TEMPLATES = [
       { weight: 5, effects: { "relations.usa": 1, "relations.japan": 1 }, text: "友好國家認為此舉提高決策透明度。" },
     ] },
     onFail: { effects: { legitimacy: -1, approval: -1 }, text: "提案未通過，現行談判與審議程序不變。" },
+  },
+  {
+    id: "cross_strait_arrangement", kind: "policy", cls: "ordinary", salience: 0.65,
+    title: "兩岸互不改變現狀暫行安排",
+    text: "您是否同意：政府依立法院審議通過之內容，與對岸簽署互不改變現狀、定期溝通並可隨時檢討終止之暫行安排？",
+    support: { terms: [["chinaEngage", 0.55], ["statusQuo", 0.4]], offset: -8 },
+    lean: { hc: -0.6, ca: 0.8, xs: 0.3, ot: 0.2 },
+    onPass: { effects: { tension: -5, "relations.china": 6, "relations.usa": -1, legitimacy: 2 }, text: "安排生效，溝通管道制度化；反對者質疑條文留給對岸太多解釋空間。" },
+    onFail: { effects: { "relations.china": -4, legitimacy: 1, approval: -2 }, text: "安排未獲通過，談判回到原點；對岸批評台灣反覆。" },
   },
   {
     id: "defense_policy_principles", kind: "policy", cls: "ordinary", salience: 0.5, defensive: true,

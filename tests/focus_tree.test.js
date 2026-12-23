@@ -1,14 +1,14 @@
 // v0.9 階段 2：國策樹。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, country, endTurn, actionStatus, resolveEvent, choiceViews, getPendingEvent, continueAsNewPresident } from "../src/engine/index.js";
+import { createGame, country, endTurn, actionStatus, resolveEvent, choiceViews, getPendingEvent, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
 import { startFocus, focusStatus, rushFocus, focusTurns, treesFor } from "../src/engine/focus_tree.js";
 import { FOCUS_TREES, FOCUS_MAP } from "../src/data/focus_trees.js";
 import { SPIRITS } from "../src/data/spirits.js";
 import { ACTIONS } from "../src/data/actions.js";
 import { hoiOp } from "../src/engine/statecraft.js";
 
-const play = (S, n) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAsNewPresident(S); if (S.gameOver) return; endTurn(S); for (let g = 0; S.pendingEvent && g < 6; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); } };
+const play = (S, n) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); if (S.gameOver) return; endTurn(S); for (let g = 0; S.pendingEvent && g < 6; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); } };
 
 test("資料：台灣、中國各 4 棵，每棵 12–16 項、3 條分支、2–4 季；前置、互斥、精神、解鎖行動都存在", () => {
   for (const c of ["taiwan", "china"]) assert.equal(FOCUS_TREES.filter((t) => t.country === c).length, 4);
@@ -27,6 +27,7 @@ test("資料：台灣、中國各 4 棵，每棵 12–16 項、3 條分支、2�
 
 test("推動：要前置、佔推動槽；完成後套用效果、精神、解鎖行動；起點國策 +1 槽", () => {
   const S = createGame({ seed: 1, player: "taiwan", doctrine: "tw_deterrence" });
+  S.politics.electionDelay = 999; // 測國策本身：不讓選舉把玩家換成黨團
   assert.equal(focusStatus(S, "det_r1").ok, false);
   assert.ok(startFocus(S, "det_root").ok);
   assert.equal(focusStatus(S, "det_a1").ok, false, "槽滿");
@@ -55,6 +56,7 @@ test("互斥、加速、非本路線與執政黨風格影響推動時間", () =>
   assert.equal(rushFocus(S, "gro_s2").ok, false, "每項只能加速一次");
   assert.equal(focusTurns(S, "hrd_m1"), FOCUS_MAP.hrd_m1.turns + 1, "非本路線 +1 季");
   const T = createGame({ seed: 3, player: "taiwan", doctrine: "tw_pragmatic", party: "ca" });
+  T.role = "president"; T.caucus = null; T.politics.presidentParty = "ca"; // 藍從在野開局：直接讓該黨就任，檢查執政風格
   assert.equal(focusTurns(T, "prg_c1"), FOCUS_MAP.prg_c1.turns - 1, "風格相合 −1 季");
   assert.equal(treesFor(T).length, 4);
 });

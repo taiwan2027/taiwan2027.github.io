@@ -3,6 +3,7 @@
 // 封鎖或戰爭開始時，依承諾與條約等級決定是否出手支援；承諾太低有被拋棄的風險，太高又碰上高緊張會被要求克制。
 import { addLog, applyEffects } from "./state.js";
 import { scheduleEvent } from "./events.js";
+import { PROVOKED } from "./wartime.js";
 import { nextFloatOf } from "./rng.js";
 import { grantSpirit, hasSpirit } from "./spirits.js";
 import { ALLIES, AI_FOCUS, ALLY_START, TREATY, ARMS, SANCTION } from "../data/alliances.js";
@@ -61,7 +62,7 @@ export function allianceTick(S, c) {
         a.support = { war: S.wartime.startTurn, kind: r < pd ? "direct" : r < a.commit / 100 ? "indirect" : "none" };
         addLog(S, `${ALLIES[who]}的決定：${{ direct: "直接介入支援", indirect: "提供間接支援（情報、物資、外交）", none: "保持觀望" }[a.support.kind]}${cn ? "（支援對象為台灣）" : ""}。`);
       }
-      const w = S.wartime, k = a.support.kind;
+      const w = S.wartime, k = w.provoked && w.warTurns < PROVOKED.aid ? (a.support.kind === "none" ? "none" : w.warTurns ? "indirect" : "none") : a.support.kind; // 台灣長期強硬升級出來的仗：援助晚一季才到，前幾季只有間接支援
       if (cn) { w.enemy = clampN(w.enemy + (k === "direct" ? 3 : k === "indirect" ? 1 : 0), 0, 100); w.intl = clampN(w.intl - (k === "direct" ? 2 : k === "indirect" ? 1 : 0), 0, 100); }
       else { w.lanes = clampN(w.lanes + (k === "direct" ? 4 : k === "indirect" ? 1 : 0), 0, 100); w.intl = clampN(w.intl + (k === "direct" ? 3 : k === "indirect" ? 2 : 0), 0, 100); }
     }

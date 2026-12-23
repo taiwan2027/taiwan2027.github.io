@@ -2,15 +2,20 @@ import { SAVE_VERSION } from "./engine/state.js";
 import { setCommand } from "./engine/warcommand.js";
 import "./style.css";
 import {
-  createGame, performAction, endTurn, resolveEvent, getPendingEvent, choiceViews, eventText, continueAsNewPresident,
-  continueAsCaucusLeader, extremeBrief, actionStatus, changeDoctrine, setForces,
+  createGame, performAction, nextQuarter, resolveEvent, getPendingEvent, choiceViews, eventText, continueAsNewPresident,
+  continueAsCaucusLeader, extremeBrief, actionStatus, actionCost, changeDoctrine, setForces,
   saveGame, loadGame, clearSave, hasUnreadableSave, handoverBrief,
+  lastPageView, writeLastPage, recalledPages, recallsFor, turnedPages, pageTitle, pageChoice, chainPage,
 } from "./engine/index.js";
+import { cabinetMissing, cabinetGate, cabFree } from "./engine/statecraft.js";
 import { render } from "./ui/render.js";
-import { showEventModal, showEndingModal, showMemoConfirm, toast, showHandover, showResult } from "./ui/overlay.js";
+import { eventPerson } from "./ui/portrait.js";
+import { showEventModal, showEndingModal, showMemoConfirm, toast, showHandover, showResult, showLastPage, flashPages, showHoldConfirm } from "./ui/overlay.js";
 import { ACTIONS } from "./data/actions.js";
-import { bindCivic } from "./ui/politics-panel.js";
+import { bindCivic, civicState } from "./ui/politics-panel.js";
 import { showStartScreen } from "./ui/start-screen.js";
+import { showNccu } from "./ui/nccu.js";
+import { slideTabs, SPIN, TICK } from "./ui/kit.js";
 import { PLAYABLE_IDS } from "./data/playable.js";
 
 // 只能選台灣或中國的領導人，且選定後不能更換。尚未選角時不存檔，避免重新整理後跳過選角。
@@ -26,6 +31,23 @@ const ui = { tab: "overview", selectedUnit: null }; // 純畫面狀態，不存�
 function refresh() {
   if (!awaitingPick) saveGame(S);
   render(S, ui);
+  document.querySelectorAll(".tabs").forEach(slideTabs);
+  markDone();
+}
+
+/** 本季做過的行動：在清單裡維持「本季已執行」的樣子。還能再做的（沒有冷卻）只閃一下。 */
+function markDone() {
+  if (ui.acted?.turn !== S.turn) ui.acted = { turn: S.turn, ids: new Set() };
+  for (const id of ui.acted.ids) for (const b of document.querySelectorAll(`.act[data-id="${id}"]:disabled`)) { b.classList.add("done"); b.querySelector(".cost").innerHTML = TICK; b.querySelector("small").prepend("本季已執行。"); }
+}
+/** 結果已經算完，這裡只把轉圈和打勾補在重畫後的按鈕上。 */
+function flashAct(id) {
+  ui.acted.ids.add(id);
+  for (const b of document.querySelectorAll(`.act[data-id="${id}"]`)) {
+    const c = b.querySelector(".cost"), was = c.innerHTML;
+    b.classList.add("busy"); c.innerHTML = SPIN;
+    setTimeout(() => { b.classList.replace("busy", "done"); c.innerHTML = TICK; if (!b.disabled) setTimeout(() => { b.classList.remove("done"); c.innerHTML = was; }, 900); }, 350);
+  }
 }
 
 function chooseRole(notice = "") {
@@ -65,7 +87,15 @@ function restart() {
   chooseRole();
 }
 
+/** 跳到「法律與閣員」的內閣卡。 */
+function openCabinet() {
+  ui.tab = "politics"; civicState(ui).section = "cabinet";
+  refresh();
+  document.getElementById("cabinetCard")?.scrollIntoView({ block: "start" });
+}
+
 function promptPendingEvent() {
+  if (S.nccuPage && !S.gameOver) { S.nccuPage = null; showNccu(S, () => { refresh(); promptPendingEvent(); }); return; } // 每年第三季的政大定期民調
   if (S.results?.length) { const r = S.results.shift(); showResult(r, () => { refresh(); promptPendingEvent(); }); return; } // 選舉結果先於結局與事件
   if (S.gameOver) {
     showEndingModal(S.gameOver, {
@@ -77,15 +107,20 @@ function promptPendingEvent() {
     return;
   }
   if (S.handover) { const b = handoverBrief(S); S.handover = null; if (b) { showHandover(b, () => { refresh(); promptPendingEvent(); }); return; } }
-  if (!S.pendingEvent) return;
+  if (!S.pendingEvent) {
+    const last = lastPageView(S); // 2040 年第 2 季：最後一頁
+    if (last) showLastPage(last, (i, text) => { writeLastPage(S, i, text); refresh(); });
+    else if (cabinetMissing(S).length) { if (cabFree(S)) openCabinet(); else toast(cabinetGate(S).message, "warn"); } // 簡報與事件都看完後：上任第一季帶去組閣，任期中的空缺先提示
+    return;
+  }
   const event = getPendingEvent(S);
   if (!event) { S.pendingEvent = null; refresh(); return; } // 存檔裡的事件已不存在於資料檔
   showEventModal(event, choiceViews(S, event), (i) => {
     const result = resolveEvent(S, i);
     handle(result);
     // 選項被拒絕時重新開啟，避免卡住；事件若立即連鎖（例如不信任案通過 → 當場決定解散與否）也要接著顯示
-    if (!result.ok || S.pendingEvent || S.gameOver) promptPendingEvent();
-  }, eventText(S, event));
+    promptPendingEvent(); // 沒有下一件事時，這裡也負責接著出現的「最後一頁」
+  }, eventText(S, event), eventPerson(event, S), recalledPages(S, recallsFor(S, event), chainPage(S, event)).map((x) => ({ title: pageTitle(S, x), choice: pageChoice(S, x) })));
 }
 
 document.addEventListener("click", (e) => {
@@ -93,6 +128,7 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const { act, id } = el.dataset;
   if (act === "tab") { ui.tab = id; refresh(); }
+  else if (act === "cabinet") openCabinet();
   else if (act === "logmore") { ui.logAll = !ui.logAll; refresh(); }
   else if (act === "doctrine") { const v = document.getElementById("doctrineSel")?.value; if (v) handle(changeDoctrine(S, v)); }
   else if (act === "unit") { ui.selectedUnit = id; ui.tab = "military"; refresh(); }
@@ -100,9 +136,10 @@ document.addEventListener("click", (e) => {
   else if (act === "warcmd") { const patch = {}; document.querySelectorAll("[data-warcmd]").forEach((s) => (patch[s.dataset.warcmd] = s.value)); handle(setCommand(S, patch)); }
   else if (act === "fapply") { const r = setForces(S, ui.forces.alloc, ui.forces.stance); if (r.ok) ui.forces.dirty = false; handle(r.ok ? { ...r, toast: "兵力調度已更新。" } : r); }
   else if (act === "action") {
-    const def = ACTIONS.find((a) => a.id === id), done = () => { handle(performAction(S, id)); if (S.gameOver || S.pendingEvent) promptPendingEvent(); };
+    const def = ACTIONS.find((a) => a.id === id), done = () => { const r = performAction(S, id); handle(r); if (r.ok) flashAct(id); if (S.gameOver || S.pendingEvent) promptPendingEvent(); };
     if (id === "coalition_talks") { document.getElementById("coalitionForm")?.scrollIntoView({ behavior: "smooth", block: "center" }); toast("請在「籌組聯合政府」選擇協商對象與條件。"); }
     else if (def?.extreme) { const st = actionStatus(S, id); if (!st.ok) handle(st); else showMemoConfirm(extremeBrief(S, id), done); }
+    else if (["war_mobilize", "cn_mobilize"].includes(id) && actionStatus(S, id).ok) showHoldConfirm({ meta: "須經核定", title: def.label, text: `${def.hint}。動員令一發布就不能收回。`, label: `按住，發布動員令（${actionCost(def, S)} 點）`, back: "退回，暫不發布" }, done);
     else done();
   }
 });
@@ -117,14 +154,14 @@ document.addEventListener("change", (e) => {
 });
 
 document.getElementById("nextTurn").addEventListener("click", () => {
-  const result = endTurn(S);
+  const result = nextQuarter(S);
   handle(result);
-  if (result.ok) promptPendingEvent();
+  if (!result.ok && cabinetMissing(S).length) openCabinet();
+  if (result.ok) { flashPages(turnedPages(S)); promptPendingEvent(); }
 });
 
 document.getElementById("reset").addEventListener("click", () => {
-  if (!confirm("確定重新開始？目前進度將重置。")) return;
-  restart();
+  showHoldConfirm({ meta: "重新開始", title: "把這一局收起來？", text: "目前的進度會清除，沒有辦法找回來。", label: "按住，重新開始並清除進度", back: "不要，回到這一局" }, restart);
 });
 
 bindCivic({ getState: () => S, getUi: () => ui, handle, prompt: promptPendingEvent }); // 憲政與民調分頁

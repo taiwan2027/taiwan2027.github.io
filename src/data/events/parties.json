@@ -1,6 +1,7 @@
 [
   {
     "id": "party_defense_budget",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -530,6 +531,7 @@
   },
   {
     "id": "party_budget_passed",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -574,6 +576,7 @@
   },
   {
     "id": "party_budget_stalled",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -634,6 +637,7 @@
   },
   {
     "id": "party_conscription_terms",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -641,7 +645,7 @@
     "weight": 7,
     "cooldown": 14,
     "title": "兵役與後備",
-    "text": "各黨都說要強化後備，但做法不同：海潮黨主張延長役期與整合後備；長安黨要求先講清楚待遇、訓練品質與招募配套。",
+    "text": "各黨都說要強化後備，但做法不同：綠色島嶼黨主張延長役期與整合後備；藍色太陽黨要求先講清楚待遇、訓練品質與招募配套。",
     "weightMods": [
       {
         "if": [
@@ -724,6 +728,7 @@
   },
   {
     "id": "party_exchange_red_lines",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -810,7 +815,7 @@
         ]
       },
       {
-        "label": "與各黨協商「交流自律公約'",
+        "label": "與各黨協商「交流自律公約」",
         "effects": {
           "legitimacy": 3,
           "stability": 2
@@ -838,6 +843,7 @@
   },
   {
     "id": "party_us_japan_policy",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -907,6 +913,7 @@
   },
   {
     "id": "party_energy_clash",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -996,6 +1003,7 @@
   },
   {
     "id": "party_trade_deal_dispute",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -1066,6 +1074,7 @@
   },
   {
     "id": "party_budget_tradeoff",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -1252,6 +1261,7 @@
   },
   {
     "id": "party_small_party_agenda",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -1316,6 +1326,7 @@
   },
   {
     "id": "party_referendum_mobilization",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -1372,6 +1383,7 @@
   },
   {
     "id": "party_crisis_unity",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"
@@ -1469,6 +1481,7 @@
   },
   {
     "id": "party_crisis_blame",
+    "roles": ["president", "president_elect"],
     "category": "party",
     "countries": [
       "taiwan"

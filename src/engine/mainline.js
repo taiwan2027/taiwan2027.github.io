@@ -4,6 +4,9 @@ import { AXES, AXIS_OF_KEY, CHAPTERS, CHAPTER_TURNS, prefAxis, SLOT_BONUS, MOOD_
 import { ADVISOR_MAP, SLOTS } from "../data/advisors.js";
 import { country, mem, addLog, applyEffects, MAX_TURN } from "./state.js";
 import { nextFloat } from "./rng.js";
+import { vacate } from "./spirits.js";
+import { storyVerdict } from "./story.js";
+import { roleOf } from "./roles.js";
 
 const RECAP_KEEP = 6;
 export const mainState = (S) => (S.main ??= { axes: { resil: 0, backing: 0, channel: 0, cohesion: 0 }, start: {}, opened: {}, closed: {}, results: {}, path: null, recap: [], focus: null, cabCd: 0, initCd: 0 });
@@ -29,6 +32,7 @@ export function axisDelta(effects = {}) {
 /** 在任閣員對一組效果的態度：support／oppose。強硬派另外反對「只降溫、不增強韌性」的選項。 */
 export function cabinetOpinions(S, effects = {}) {
   const c = country(S), dx = axisDelta(effects), out = [];
+  if (roleOf(S) === "caucus") return out; // 你在野：內閣是政府的，不會替你表態，也擋不了你的選擇
   for (const { slot, id, a } of ministers(c)) {
     const v = dx[prefAxis(a)] ?? 0;
     const view = v > 0 ? "support" : v < 0 || (a.stance === "強硬" && (dx.channel ?? 0) > 0 && !(dx.resil > 0)) ? "oppose" : null;
@@ -76,7 +80,7 @@ const queue = (S, id) => { const mm = mem(S); if (!mm.queue.some((q) => q.event 
 export function mainlineTick(S) {
   const m = mainState(S), c = country(S);
   const ch = chapterOf(S.turn);
-  if (!m.opened[ch]) {
+  if (!S.story && !m.opened[ch]) { // 台灣改走主軸 v2 的四幕（src/engine/story.js），十年局四章只留給中國玩家
     const prev = ch - 1;
     if (prev >= 1 && !m.closed[prev]) {
       const okd = chapterProgress(S, prev) >= CHAPTERS[prev - 1].need;
@@ -94,7 +98,7 @@ export function mainlineTick(S) {
   if (crisis) {
     const r = list.find((x) => x.mood < MOOD_CRISIS);
     if (r && nextFloat(S) < CRISIS_RESIGN_CHANCE) {
-      c.cabinet[r.slot] = null;
+      vacate(c, r.slot);
       applyEffects(S, { stability: -1 });
       addLog(S, `${r.a.name}在危機中公開請辭${SLOTS[r.slot]}職務，批評政府路線。`);
       pushRecap(S, `危機中${SLOTS[r.slot]}首長${r.a.name}信任度僅 ${r.mood}，公開請辭 → 穩定 −1`);
@@ -114,6 +118,7 @@ export function chapterProgress(S, n) {
 
 /** 主線結局評語（寫進結局畫面）。 */
 export function mainlineVerdict(S) {
+  if (S.story) return storyVerdict(S);
   const r = mainState(S).results, done = [1, 2, 3].filter((n) => n in r), wins = done.filter((n) => r[n]).length;
   if (!done.length) return "";
   const tone = wins === 3 ? "三章目標全數達成，這十年的布局環環相扣。" : wins === 2 ? "主線大致守住，但有一章留下缺口。" : wins === 1 ? "主線只守住一章，後續局面多由外力決定。" : "主線目標接連落空，局勢一路被動。";

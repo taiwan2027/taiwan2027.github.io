@@ -2,13 +2,13 @@ import test from "node:test";
 import { setForces } from "../src/engine/theater.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createGame, country, performAction, actionStatus, endTurn, resolveEvent, getPendingEvent, choiceViews, serialize, deserialize, continueAsNewPresident } from "../src/engine/index.js";
+import { createGame, country, performAction, actionStatus, endTurn, resolveEvent, getPendingEvent, choiceViews, serialize, deserialize, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
 import { startWar, wartimeTick, warApBonus, wartimeView, PHASES } from "../src/engine/wartime.js";
 import { extremeBrief } from "../src/engine/extreme.js";
 import WAR from "../src/data/events/wartime.json" with { type: "json" };
 
 const pick = (S, pred) => { for (let g = 0; S.pendingEvent && g < 8; g++) { const ev = getPendingEvent(S), vs = choiceViews(S, ev).filter((v) => v.available); resolveEvent(S, (vs.find((v) => pred(ev, v)) ?? vs[0]).index); } };
-const step = (S, pred = () => false) => { if (S.gameOver?.continuable) continueAsNewPresident(S); endTurn(S); pick(S, pred); };
+const step = (S, pred = () => false) => { if (S.gameOver?.continuable) continueAfterTerm(S); endTurn(S); pick(S, pred); };
 
 test("階段：緊張度 ≥75 進入危機；回落到 <55 回到承平", () => {
   const S = createGame({ seed: 80 });

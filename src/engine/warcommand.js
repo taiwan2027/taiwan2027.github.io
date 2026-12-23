@@ -5,6 +5,8 @@ import { requirePower } from "./roles.js";
 import { RIVAL } from "./world.js";
 import { ALERT, DEFENSE, RETAL, SUPPLY_PRI, CMD_START, SUPERIORITY } from "../data/war_command.js";
 
+/** 兩敗俱傷：我方民心與對方持續力同時低於此值（依玩家國）。台灣較低，要真的耗盡，否則會搶在其他結局之前結束。 */
+export const RUIN = { taiwan: 5, china: 15 };
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export function initCmd(w) {
@@ -78,14 +80,14 @@ export function warConditions(S, margin = 8) {
   const quarters = S.turn - (w.warStart ?? S.phaseSince ?? S.turn);
   const rows = [];
   if (war) {
-    rows.push({ kind: "勝利", label: "對方持續力歸零並維持兩季，對方被迫停火", now: `對方持續力約 ${e(w.enemy)}，已歸零 ${w.enemyZero ?? 0} 季`, met: (w.enemyZero ?? 0) >= 1, gap: w.enemy > 0 ? `還差約 ${w.enemy}` : "再撐一季" });
+    rows.push({ kind: "勝利", label: S.player === "taiwan" ? "對方持續力歸零並維持兩季，對方停火求和（政權仍在）；久戰、戰損與內部壓力也可能讓對方提早求和，你要先撐住民心；只有對岸內部長期惡化時，才可能演變成政局動盪" : "對方持續力歸零並維持兩季，對方被迫停火", now: `對方持續力約 ${e(w.enemy)}，已歸零 ${w.enemyZero ?? 0} 季`, met: (w.enemyZero ?? 0) >= 1, gap: w.enemy > 0 ? `還差約 ${w.enemy}` : "再撐一季" });
     rows.push({ kind: "停火談判", label: "開戰滿 2 季，且（我方民心 <60 或對方持續力 <60 或國際支持 ≥60）時，對方會提出停火談判；也可以主動提出", now: `已 ${quarters} 季；民心 ${w.will}、國際支持 ${w.intl}`, met: quarters >= 2 && (w.will < 60 || w.enemy < 60 || w.intl >= 60), gap: quarters < 2 ? `還要 ${2 - quarters} 季` : w.intl < 60 ? `國際支持還差 ${60 - w.intl}` : "" });
   } else {
     rows.push({ kind: "解除封鎖", label: "緊張度降到 70 以下，封鎖逐步解除；或接受解除封鎖談判", now: `緊張度 ${S.tension}`, met: S.tension < 70, gap: S.tension >= 70 ? `還要降 ${S.tension - 69}` : "" });
   }
   rows.push({ kind: "國際調停", label: "國際支持 ≥65，且任一方（民心或持續力）<50 時，第三方會提出斡旋方案；也可以主動請求斡旋", now: `國際支持 ${w.intl}；民心 ${w.will}`, met: w.intl >= 65 && (w.will < 50 || w.enemy < 50), gap: w.intl < 65 ? `國際支持還差 ${65 - w.intl}` : "" });
   rows.push({ kind: "失敗", label: "我方補給或民心歸零並維持兩季", now: `補給 ${w.supply} 季、民心 ${w.will}，已見底 ${w.zero ?? 0} 季`, met: false, gap: `補給離見底 ${w.supply}、民心離見底 ${w.will}`, danger: w.supply <= 2 || w.will <= 15 });
-  if (war) rows.push({ kind: "兩敗俱傷", label: "我方民心與對方持續力同時 ≤15", now: `民心 ${w.will}、對方約 ${e(w.enemy)}`, met: false, gap: "", danger: w.will <= 25 && w.enemy <= 25 });
+  if (war) rows.push({ kind: "兩敗俱傷", label: `我方民心與對方持續力同時 ≤${RUIN[S.player]}`, now: `民心 ${w.will}、對方約 ${e(w.enemy)}`, met: false, gap: "", danger: w.will <= 25 && w.enemy <= 25 });
   return rows;
 }
 

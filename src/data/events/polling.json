@@ -1,6 +1,10 @@
 [
   {
     "id": "tw_poll_support_slump",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
     "category": "polling",
     "weight": 12,
     "cooldown": 10,
@@ -42,6 +46,10 @@
   },
   {
     "id": "tw_poll_high_support",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
     "category": "polling",
     "weight": 8,
     "cooldown": 12,
@@ -49,7 +57,7 @@
       "taiwan"
     ],
     "title": "民調顯示政府支持度升高",
-    "text": "多項民調顯示政府支持度相對較高。這提供了推動政策的空間，也可能讓人傾向冒進——民調只是一個月的快照，而且附帶誤差。",
+    "text": "多項民調顯示政府支持度相對較高。這提供了推動政策的空間，也可能讓人傾向冒進。民調只是一個月的快照，而且附帶誤差。",
     "conditions": [
       {
         "poll": "govApproval",
@@ -115,10 +123,17 @@
           "legitimacy": -1
         }
       }
+    ],
+    "roles": [
+      "president"
     ]
   },
   {
     "id": "tw_status_debate",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
     "category": "polling",
     "weight": 8,
     "cooldown": 12,
@@ -188,6 +203,10 @@
   },
   {
     "id": "tw_poll_defense_support",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
     "category": "polling",
     "weight": 7,
     "cooldown": 12,
@@ -230,6 +249,10 @@
   },
   {
     "id": "tw_poll_engage_pressure",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
     "category": "polling",
     "weight": 7,
     "cooldown": 12,
@@ -237,7 +260,7 @@
       "taiwan"
     ],
     "title": "民調：期待擴大交流",
-    "text": "民調顯示支持擴大兩岸交流與對話的比例升高。這與對防衛的支持並不衝突——很多受訪者兩者都支持。如何落實，各方看法不一。",
+    "text": "民調顯示支持擴大兩岸交流與對話的比例升高。這與對防衛的支持並不衝突，很多受訪者兩者都支持。如何落實，各方看法不一。",
     "conditions": [
       {
         "poll": "chinaEngage",
@@ -271,6 +294,10 @@
   },
   {
     "id": "tw_poll_usa_doubt",
+    "roles": [
+      "president",
+      "president_elect"
+    ],
     "category": "polling",
     "weight": 6,
     "cooldown": 14,
@@ -308,6 +335,54 @@
           "readiness": 2,
           "opinion.defenseSpending": 1
         }
+      }
+    ]
+  },
+  {
+    "id": "opp_poll_dispute",
+    "category": "polling",
+    "audience": "opposition",
+    "weight": 7,
+    "cooldown": 14,
+    "countries": [
+      "taiwan"
+    ],
+    "title": "兩份民調數據落差顯著",
+    "text": "兩家機構民調數字差異明顯，主因在於問卷措辭、訪問方式、加權與樣本數不同，誤差範圍亦有差異。支持者與記者都在問，本黨信哪一份。",
+    "choices": [
+      {
+        "label": "呼籲附上抽樣方法與誤差",
+        "effects": {
+          "legitimacy": 2,
+          "approval": -1,
+          "stability": -1
+        }
+      },
+      {
+        "label": "引用對本黨有利的那一份",
+        "effects": {
+          "approval": -1,
+          "legitimacy": -2
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": 0.2
+          }
+        ]
+      },
+      {
+        "label": "不評論民調，專注議事與地方經營",
+        "effects": {
+          "stability": 1,
+          "legitimacy": -1
+        },
+        "acts": [
+          {
+            "type": "caucus",
+            "momentum": -0.1
+          }
+        ]
       }
     ]
   }

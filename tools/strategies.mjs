@@ -1,5 +1,6 @@
 // 策略對照：node tools/strategies.mjs（對話、軍備、強硬、經濟四種偏好，各跑 80 局，看結局與數值）
 import { createGame, country, performAction, endTurn, resolveEvent, getPendingEvent, choiceViews, continueAsNewPresident } from "../src/engine/index.js";
+import { cabinetMissing, autofillCabinet } from "../src/engine/statecraft.js";
 import { ACTIONS } from "../src/data/actions.js";
 const STRATS = {
   dialogue: (a) => /^(cs_hotline|cs_track_two|cs_exchange|cs_official_talks|cs_trade_talks|dip_china|deescalate|ca_cross_strait_forum|cn_incentives|cn_hotline|cn_talks_offer)$/.test(a.id),
@@ -17,6 +18,7 @@ for (const player of ["taiwan", "china"]) for (const [name, pick] of Object.entr
       if (S.gameOver?.continuable) continueAsNewPresident(S);
       if (S.gameOver) break;
       for (let i = 0; i < 6; i++) performAction(S, acts[Math.floor(rnd() * acts.length)].id);
+      if (cabinetMissing(S).length) autofillCabinet(S); // 內閣有空缺就先補滿
       endTurn(S);
       for (let k = 0; S.pendingEvent && k < 8; k++) { const v = choiceViews(S, getPendingEvent(S)).filter((x) => x.available); resolveEvent(S, v[Math.floor(rnd() * v.length)].index); }
     }

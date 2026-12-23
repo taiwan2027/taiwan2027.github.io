@@ -2,6 +2,7 @@
 // 情境：台灣三黨執政、在野黨團、中國、戰時、極端選項。偵測：卡住、同一事件連續兩季出現、無意義事件（選項影響相同或空）、
 // 每季彈窗過多（事件＋選舉結果 > 4）、事件與狀態不一致（戰時事件出現在平時、身分或政黨不符）。
 import { createGame, endTurn, resolveEvent, getPendingEvent, choiceViews, EVENT_MAP, continueAsNewPresident, continueAsCaucusLeader, performAction } from "../src/engine/index.js";
+import { cabinetMissing, autofillCabinet } from "../src/engine/statecraft.js";
 import { EVENTS } from "../src/data/events/index.js";
 import { ACTIONS } from "../src/data/actions.js";
 import { setForces, forcePool, SECTORS, STANCES } from "../src/engine/theater.js";
@@ -36,7 +37,7 @@ for (const sc of SCEN) {
     st.games++;
     let last = new Set();
     for (let t = 0; t < TURNS; t++) {
-      if (S.gameOver?.continuable) { if (sc.caucus && S.gameOver.caucusOption) continueAsCaucusLeader(S); else continueAsNewPresident(S); }
+      if (S.gameOver?.continuable) { if (S.gameOver.caucusOption) continueAsCaucusLeader(S); else continueAsNewPresident(S); }
       if (S.gameOver) { st.endings[S.gameOver.id ?? S.gameOver.title] = (st.endings[S.gameOver.id ?? S.gameOver.title] ?? 0) + 1; break; }
       if (sc.war && t > 2) S.tension = Math.max(S.tension, 93);
       if (["blockade", "war"].includes(S.phase)) {
@@ -46,6 +47,7 @@ for (const sc of SCEN) {
       }
       for (let i = 0; i < 2; i++) { const a = ACTIONS[Math.floor(rnd() * ACTIONS.length)]; if (!a.extreme || (sc.extreme && rnd() < 0.3)) performAction(S, a.id); }
       const wasWar = ["blockade", "war"].includes(S.phase);
+      if (cabinetMissing(S).length) autofillCabinet(S); // 內閣有空缺就先補滿
       const res = endTurn(S);
       if (!res.ok) { if (!S.gameOver) st.stuck++; continue; }
       if (S.gameOver) continue; // 本季結算即結束（任期屆滿、結局）：不計入彈窗與戰時決策

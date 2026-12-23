@@ -1,0 +1,480 @@
+[
+  {
+    "id": "side_mil_reserve_drill",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 24,
+    "title": "後備軍人教召演練",
+    "text": "國防部報告指出，現行後備軍人教召多流於形式，動員報到率與實戰能力大幅低於預期。若要提升戰備，必須將教召改為實地演練。然而，這將導致企業生產中斷、雇主反彈，並可能造成後備人員對強制動員的負面觀感。您將如何平衡戰備需求與民生影響？",
+    "choices": [
+      {
+        "label": "加碼經費並強制實地演練",
+        "effects": {
+          "readiness": 5,
+          "budget": -5,
+          "stability": -2
+        },
+        "setFlags": [
+          "reserve_ready"
+        ]
+      },
+      {
+        "label": "延長教召天數以補足訓練",
+        "effects": {
+          "readiness": 3,
+          "approval": -3,
+          "stability": -1
+        }
+      },
+      {
+        "label": "維持現狀並優化訓練內容",
+        "effects": {
+          "readiness": -2,
+          "approval": 2,
+          "budget": 1
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_mil_hankuang",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 8,
+    "cooldown": 12,
+    "title": "漢光演習戰略規劃",
+    "text": "一年一度的漢光演習即將展開。作為國家最高統帥，您必須決定本次演習的核心重點。是採取高度標準化的劇本演練以展現穩定，還是進行不給劇本的實兵對抗以測試真實戰力？亦或是將重心轉向民防與關鍵基礎設施的韌性測試？",
+    "schedule": {
+      "month": 7
+    },
+    "textVariants": [
+      {
+        "if": [
+          {
+            "flag": "reserve_ready"
+          }
+        ],
+        "text": "由於先前強化了後備軍人實地演練，本次漢光演習將首次納入大規模後備部隊參演。這將是檢驗動員體系的關鍵時刻，但也可能因後備人員經驗不足而導致演習過程出現混亂。"
+      },
+      {
+        "if": [
+          {
+            "seen": "defense_procurement_delay"
+          }
+        ],
+        "text": "由於部分關鍵裝備採購延宕，本次演習中多數單位仍需使用舊式裝備上陣。這可能影響演習的真實感，並讓外界質疑台灣的防衛現代化進度。"
+      }
+    ],
+    "choices": [
+      {
+        "label": "執行不給劇本的實兵對抗",
+        "effects": {
+          "readiness": 3,
+          "stability": -2,
+          "tension": 2
+        },
+        "setFlags": [
+          "hk_ready"
+        ]
+      },
+      {
+        "label": "標準劇本演練與對外展示",
+        "effects": {
+          "approval": 2,
+          "readiness": -2,
+          "tension": -1
+        }
+      },
+      {
+        "label": "聚焦民防與基礎設施韌性",
+        "effects": {
+          "stability": 2,
+          "readiness": 1,
+          "budget": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_mil_hankuang_review",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 5,
+    "cooldown": 18,
+    "title": "漢光演習檢討報告",
+    "text": "漢光演習圓滿結束，但國防部提交的內部檢討報告顯示，在指揮鏈傳輸、後勤補給與跨部會協作上仍存在嚴重漏洞。這些問題若不處理，可能在真實戰爭中導致災難。您打算如何處理這些暴露出的系統性缺陷？",
+    "conditions": [
+      {
+        "seen": "side_mil_hankuang"
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開檢討並透明溝通",
+        "effects": {
+          "approval": 2,
+          "stability": -2,
+          "story.C": 2
+        }
+      },
+      {
+        "label": "內部處理並修正流程",
+        "effects": {
+          "stability": 2,
+          "readiness": 1,
+          "approval": -1
+        }
+      },
+      {
+        "label": "撤換相關負責將領",
+        "effects": {
+          "readiness": -2,
+          "stability": -3,
+          "approval": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_mil_spy_case",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "現役軍官洩密案",
+    "text": "國安單位偵查發現一名現役軍官涉嫌將機密作戰資料出售給對岸情報人員。此案若處理不當，可能引發軍心動搖或對岸的報復行動。您需要決定如何處理此案，以及是否要擴大範圍進行全面清查。",
+    "choices": [
+      {
+        "label": "立即公開起訴並擴大清查",
+        "effects": {
+          "readiness": 3,
+          "tension": 4,
+          "story.M": 2
+        },
+        "setFlags": [
+          "spy_case_handled"
+        ]
+      },
+      {
+        "label": "低調內部處置以避免對岸報復",
+        "effects": {
+          "tension": -2,
+          "readiness": -3,
+          "story.M": 3
+        }
+      },
+      {
+        "label": "僅針對涉案人員處分",
+        "effects": {
+          "approval": 2,
+          "readiness": -1,
+          "tension": 1
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_mil_morale",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 6,
+    "cooldown": 24,
+    "title": "基層士氣調查報告",
+    "text": "國防部發布基層士氣調查，結果令人擔憂：役男反映訓練內容空洞，且志願役留營率持續下滑。若不採取行動，台灣的戰鬥力將面臨長期萎縮。您將採取何種手段來提振軍心與留住優秀人才？",
+    "conditions": [
+      {
+        "anyOf": [
+          {
+            "seen": "side_mil_spy_case"
+          },
+          {
+            "stat": "readiness",
+            "lt": 60
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "大幅調升軍人薪資與津貼",
+        "effects": {
+          "readiness": 4,
+          "budget": -6,
+          "approval": -2
+        }
+      },
+      {
+        "label": "推動訓練內容改革與現代化",
+        "effects": {
+          "readiness": 3,
+          "approval": 2,
+          "budget": -3
+        }
+      },
+      {
+        "label": "暫時維持現狀並穩定軍心",
+        "effects": {
+          "readiness": -3,
+          "approval": 1,
+          "budget": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "side_mil_mobilization_bill",
+    "category": "military",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "國防動員令草案",
+    "text": "國防部提交一份極具爭議的動員令草案，內容包含徵用民間船隻與物資、限制特定人員出境等措施。雖然這能大幅提升戰備，但可能引發社會恐慌並引起對岸的高度警覺。您打算如何處理這份草案？",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 60
+      }
+    ],
+    "choices": [
+      {
+        "label": "立即立法並備妥動員機制",
+        "effects": {
+          "readiness": 7,
+          "tension": 5,
+          "story.M": 4
+        },
+        "setFlags": [
+          "mobilization_ready"
+        ]
+      },
+      {
+        "label": "低調準備相關配套設施",
+        "effects": {
+          "readiness": 3,
+          "tension": 1,
+          "approval": -2
+        }
+      },
+      {
+        "label": "暫緩處理以避免對岸過度反應",
+        "effects": {
+          "tension": -3,
+          "readiness": -4,
+          "approval": 2
+        }
+      }
+    ],
+    "engineQueued": true,
+    "textVariants": [
+      {
+        "if": [
+          {
+            "chose": "arc_huang_3",
+            "choice": 0
+          }
+        ],
+        "text": "黃振宇主導的分散部署已經完成一半，外島各據點有了自己的補給。國防部把動員令草案送到你桌上：部署分散後，動員只要補人，不用搬家。但對岸會把立法解讀成備戰。要現在送立法院嗎？"
+      },
+      {
+        "if": [
+          {
+            "chose": "arc_huang_3",
+            "choice": 1
+          }
+        ],
+        "text": "當年你沒有照黃振宇的建議分散部署，錢留給了民生。現在國防部送來動員令草案，附註一句：外島兵力仍集中在三處，一旦動員就得大舉調動，對岸衛星看得一清二楚。要現在送立法院嗎？"
+      },
+      {
+        "if": [
+          {
+            "chose": "arc_huang_3",
+            "choice": 2
+          }
+        ],
+        "text": "盟軍觀察員進駐外島後，華府一直問：萬一出事，台灣怎麼動員？國防部送來動員令草案。觀察員的存在讓對岸收斂了一些，但也讓這份草案在北京眼中更像聯合作戰的準備。要現在送立法院嗎？"
+      }
+    ]
+  },
+  {
+    "id": "side_int_share_terms",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "盟友情資交換條款",
+    "text": "主要盟友提議建立即時預警情資共享機制，但要求台灣開放部分雷達與監聽資料，並必須遵守對方的保密規定。這將大幅提升台灣的防禦能力，但同時也可能導致對岸對台灣情報能力的質疑，甚至可能影響與對岸的關係。",
+    "choices": [
+      {
+        "label": "接受條款並建立共享機制",
+        "effects": {
+          "readiness": 5,
+          "relations.usa": 3,
+          "relations.china": -4
+        },
+        "setFlags": [
+          "intel_shared"
+        ]
+      },
+      {
+        "label": "要求更具彈性的共享條件",
+        "effects": {
+          "readiness": 2,
+          "relations.usa": 1,
+          "relations.china": -1
+        }
+      },
+      {
+        "label": "拒絕開放敏感雷達資料",
+        "effects": {
+          "readiness": -3,
+          "relations.usa": -2,
+          "relations.china": 2
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_int_false_alarm",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 24,
+    "title": "情報單位誤判事件",
+    "text": "情報單位深夜發出對岸可能突襲的緊急通報，導致全台進入高度戒備狀態，隨後證實為誤判。此事件引發社會對情報準確性的質疑。您將如何回應這場輿論風暴？",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 50
+      }
+    ],
+    "choices": [
+      {
+        "label": "公開說明並道歉",
+        "effects": {
+          "approval": 2,
+          "stability": 2,
+          "legitimacy": -2,
+          "story.M": -2
+        }
+      },
+      {
+        "label": "追究相關負責人的責任",
+        "effects": {
+          "legitimacy": 2,
+          "stability": -2,
+          "story.M": -1
+        }
+      },
+      {
+        "label": "低調調整預警標準",
+        "effects": {
+          "story.M": -2,
+          "legitimacy": -2,
+          "approval": -1
+        }
+      }
+    ],
+    "engineQueued": true
+  },
+  {
+    "id": "side_int_late_warning",
+    "category": "influence",
+    "countries": [
+      "taiwan"
+    ],
+    "weight": 0,
+    "cooldown": 36,
+    "title": "關鍵情報傳遞延宕",
+    "text": "一份關於對岸部隊異常集結的關鍵情報，因內部體系斷層，晚了三天才送到您的桌上。這導致台灣在預警上出現了關鍵空窗期。您將如何處理這個體系上的重大漏洞？",
+    "conditions": [
+      {
+        "stat": "tension",
+        "gte": 55
+      }
+    ],
+    "choices": [
+      {
+        "label": "重組情報體系與跨部會整合",
+        "effects": {
+          "readiness": 4,
+          "budget": -4,
+          "story.M": -3
+        }
+      },
+      {
+        "label": "加強現有體系的技術升級",
+        "effects": {
+          "readiness": 2,
+          "budget": -2,
+          "story.M": 1
+        }
+      },
+      {
+        "label": "先處理眼前的集結壓力",
+        "effects": {
+          "readiness": 3,
+          "tension": 2,
+          "story.M": 2
+        }
+      }
+    ],
+    "engineQueued": true,
+    "textVariants": [
+      {
+        "if": [
+          {
+            "chose": "arc_zhou_3",
+            "choice": 0
+          }
+        ],
+        "text": "對岸東南沿海出現集結，周明遠的管道比國安局早兩天傳來口信：「這次不是演習。」因為你公開承認過這條管道，媒體也在追問消息來源。情報與口信對不上的地方，要信哪一邊？"
+      },
+      {
+        "if": [
+          {
+            "chose": "arc_zhou_3",
+            "choice": 1
+          }
+        ],
+        "text": "對岸東南沿海出現集結。你曾否認密使管道存在，這次周明遠的口信只能透過第三人轉達，晚了五天才到，國安局的評估也慢了一拍。美方問：你們還有沒有別的消息來源？"
+      },
+      {
+        "if": [
+          {
+            "chose": "arc_zhou_3",
+            "choice": 2
+          }
+        ],
+        "text": "對岸東南沿海出現集結。當年你切斷了密使管道，現在只剩衛星與盟友情資。國安局的預警報告在各部會之間轉了三天才送到你手上，集結已經進入第二階段。"
+      },
+      {
+        "if": [
+          {
+            "flag": "arc_zhou_shut"
+          }
+        ],
+        "text": "對岸東南沿海出現集結。你一開始就拒絕了周明遠的口信，情資全靠盟友交換。這次美方的衛星比國安局早兩天發現，但報告在各部會之間轉了三天才送到你手上。"
+      }
+    ]
+  }
+]

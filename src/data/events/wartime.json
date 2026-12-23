@@ -337,5 +337,52 @@
         ]
       }
     ]
+  },
+  {
+    "id": "war_alert",
+    "category": "crisis",
+    "weight": 0,
+    "engineQueued": true,
+    "countries": [
+      "taiwan"
+    ],
+    "conditions": [
+      {
+        "phase": [
+          "crisis",
+          "blockade"
+        ]
+      }
+    ],
+    "title": "開戰預警",
+    "text": "情報單位把預警升到最高一級：對岸的後勤、通訊與宣傳同時轉入戰時節奏，下一季爆發武裝衝突的可能明顯升高。也可能又是一次施壓。你只有一季可以準備，而每一種準備都會被對岸看見。",
+    "choices": [
+      {
+        "label": "提高戰備，向社會說明風險",
+        "effects": {
+          "readiness": 4,
+          "tension": 2,
+          "budget": -3,
+          "approval": -1
+        }
+      },
+      {
+        "label": "透過第三方傳話，爭取緩衝時間",
+        "effects": {
+          "story.W": -3,
+          "approval": -2,
+          "stability": -1
+        }
+      },
+      {
+        "label": "請盟友公開表態",
+        "effects": {
+          "relations.usa": 2,
+          "ally.usa.commit": 2,
+          "story.W": 1,
+          "trade": -1
+        }
+      }
+    ]
   }
 ]

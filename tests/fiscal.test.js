@@ -5,6 +5,10 @@ import { createGame, country, performAction, actionStatus, fiscalFlow, endTurn }
 import { revenueRows, fiscView, fiscalTick } from "../src/engine/fiscal.js";
 import { EVENTS } from "../src/data/events/index.js";
 import { ACTIONS } from "../src/data/actions.js";
+import { easeSpend, bookBudget, EVENT_SPEND } from "../src/engine/state.js";
+import { hintOf, spendOf } from "../src/engine/actions.js";
+import { startWar } from "../src/engine/wartime.js";
+import { resolveEvent, choiceViews, getPendingEvent } from "../src/engine/index.js";
 
 test("沒有政策調整時，分項加總等於原本的收入公式", () => {
   const c = { gdp: 60, trade: 70, fisc: { soeBase: 0, landBase: 0 } };
@@ -57,4 +61,45 @@ test("財政行動都在財政組、都有冷卻或上限；財政事件 10–14
   const ev = EVENTS.filter((e) => e.id.startsWith("fin_"));
   assert.ok(ev.length >= 10 && ev.length <= 14, `${ev.length}`);
   for (const e of ev) for (const ch of e.choices) assert.ok(Object.entries(ch.effects).some(([k, d]) => (["tension", "debt", "fisc.localDebt"].includes(k) ? d > 0 : d < 0)), `${e.id}／${ch.label}`);
+});
+
+test("台灣的大筆支出打折、同一季的事件不會疊著扣穿；中國與還債不變", () => {
+  const S = createGame({ seed: 8 }), cn = createGame({ seed: 8, player: "china" });
+  assert.equal(easeSpend(S, { budget: -10 }).budget, -7); assert.equal(easeSpend(S, { budget: -4 }).budget, -4);
+  assert.equal(easeSpend(S, { budget: -10, debt: -10 }).budget, -10); assert.equal(easeSpend(cn, { budget: -10 }).budget, -10);
+  country(S).budget -= EVENT_SPEND; bookBudget(S, "事件", country(S).budget + EVENT_SPEND, true);
+  assert.equal(easeSpend(S, { budget: -8 }, true).budget, -3); assert.equal(easeSpend(S, { budget: -8 }).budget, -6);
+  const a = ACTIONS.find((x) => x.id === "buy_airdef"), b = country(S).budget;
+  assert.ok(hintOf(S, a).includes(`財政 −${spendOf(S, a)}`)); assert.ok(performAction(S, "buy_airdef").ok);
+  assert.equal(country(S).budget, b - spendOf(S, a));
+});
+
+test("財政明細：每一季記下的增減加起來等於財政實際的變化", () => {
+  const S = createGame({ seed: 9 }), c = country(S);
+  for (let i = 0; i < 30 && !S.gameOver; i++) {
+    const from = c.budget;
+    assert.ok(endTurn(S).ok);
+    for (let k = 0; S.pendingEvent && k < 9; k++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index);
+    performAction(S, "bonds"); performAction(S, "readiness");
+    assert.equal(S.fiscLog.filter((x) => x.t === S.turn).reduce((a, x) => a + x.d, 0), c.budget - from, `第 ${S.turn} 季`);
+  }
+  assert.ok(S.fiscLog.every((x) => x.t >= S.turn - 1), "只留最近兩季");
+});
+
+test("新的賺錢行動：每項都有代價，供應鏈投資案三季後回收", () => {
+  for (const id of ["fin_spectrum", "fin_subsidy_cut", "fin_supply_deal", "fin_ally_loan"]) {
+    const a = ACTIONS.find((x) => x.id === id), cost = [a.effects, a.delayed.effects].some((fx) => Object.entries(fx).some(([, d]) => d < 0));
+    assert.ok(cost, id); assert.ok(performAction(createGame({ seed: 3 }), id).ok, id);
+  }
+  const S = createGame({ seed: 3 }); performAction(S, "fin_supply_deal");
+  assert.deepEqual(S.delayed.map((d) => [d.due - S.turn, d.effects.budget]), [[3, 13]]);
+});
+
+test("開戰那一季動用一次國安準備金；停火後再打不會再給，中國玩家沒有", () => {
+  for (const player of ["taiwan", "china"]) {
+    const S = createGame({ seed: 12, player }); let n = 0;
+    S.tension = 99; S.phase = "crisis"; startWar(S, "escalation");
+    for (let i = 0; i < 4 && !S.gameOver; i++) { S.pendingEvent = null; if (i === 2) S.phase = "war"; endTurn(S); n += (S.fiscLog ?? []).filter((x) => x.t === S.turn && x.label.includes("準備金")).length; }
+    assert.equal(n, player === "taiwan" ? 1 : 0, player);
+  }
 });
