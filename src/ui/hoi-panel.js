@@ -21,7 +21,7 @@ export function modText(m) {
   const name = (k, d) => (k.startsWith("spirit.") ? `${d > 0 ? "取得" : "移除"}「${SPIRITS[k.slice(7)]?.name}」` : k.startsWith("relations.") ? `對${{ usa: "美", japan: "日", china: "中", taiwan: "台" }[k.slice(10)]}關係${sgn(d)}` : `${LBL[k] ?? STAT_LABELS[k] ?? k}${sgn(d)}`);
   const fx = (o) => Object.entries(o ?? {}).map(([k, d]) => name(k, d)).join("、");
   return [m.tick && `每季 ${fx(m.tick)}`, m.every4 && `每年 ${fx(m.every4)}`, m.income && `收入 ${sgn(m.income)}%`, m.upkeep && `固定支出 ${sgn(m.upkeep)}%`,
-    m.eventMods && `事件：${Object.entries(m.eventMods).map(([k, v]) => `${CATEGORY_LABELS[k] ?? k}${v > 1 ? "↑" : "↓"}`).join("、")}`, m.boost?.length && `強化 ${m.boost.length} 類行動`].filter(Boolean).join("｜") || "—";
+    m.eventMods && `事件：${Object.entries(m.eventMods).map(([k, v]) => `${CATEGORY_LABELS[k] ?? k}${v > 1 ? "↑" : "↓"}`).join("、")}`, m.boost?.length && `強化 ${m.boost.length} 類行動`].filter(Boolean).join("｜") || "沒有加減";
 }
 const btn = (op, id, arg, label, st) => `<button data-pol="hoi" data-op="${op}" data-id="${id}"${arg != null ? ` data-arg="${arg}"` : ""}${st.ok ? "" : ` disabled title="${esc(st.message)}"`}>${label}</button>`;
 
@@ -50,7 +50,7 @@ export function cabinetPage(S, ui) {
       ${now?.id === a.id ? `<span class="tag">在任</span> ${btn("dismiss", slot, null, dismissPrice(S) ? `免職（${dismissPrice(S)} 政治資本）` : "免職", dismissStatus(S, slot))}` : btn("appoint", a.id, null, `任命（${appointPrice(S, a) ? `${appointPrice(S, a)} 政治資本` : cabFree(S) ? "組閣期免費" : "補缺免費"}）`, appointStatus(S, a.id))}</span></p>`).join("");
     return `<details${(forming ? !now : ui.open?.["cab_" + slot]) ? " open" : ""} data-grp="${forming ? "form" : "cab"}_${slot}"><summary>${now ? portraitSvg(advisorLook(now.id), 22, now.name) : ""} ${name}：${now ? now.name : "出缺"}</summary>${cands}</details>`;
   }).join("");
-  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，同一部法律調整後冷卻 4 季；台灣部分級別需立法院過半支持。</p><table class="fisc">${laws}</table></div>`;
+  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，同一部法律調整後冷卻 4 季；台灣部分級別需立法院過半支持。</p><table class="fisc laws">${laws}</table></div>`;
   const cabCard = `<div class="card" id="cabinetCard"><strong>內閣與顧問${forming ? `（已選 ${total - miss.length}／${total}）` : ""}</strong>${forming ? `<p><span class="tag">${!miss.length ? "已完成" : cabFree(S) ? "組閣中" : "出缺"}</span> ${miss.length ? cabinetGate(S).message : "內閣已經選完，可以結束本季。"}</p>` : ""}<p class="small">${S.player === "taiwan" ? (cabFree(S) ? "這一季任命不花政治資本，也不用行動點。之後撤換與免職要花政治資本；" : "撤換與免職要花政治資本；") + "有人離任時，補缺免費，而且要補上才能結束本季。" : cabFree(S) ? "<strong>組閣期：這一季任命不花政治資本，季末仍出缺的職位由黨部推薦補上。</strong>" : "撤換或補缺要花政治資本。"}人物皆為虛構。立場與國家路線衝突的閣員，忠誠度越低越可能請辭或讓內部討論外流。</p>${slots}</div>`;
   return forming ? cabCard + lawCard : lawCard + cabCard; // 組閣期先看到內閣
 }

@@ -29,7 +29,7 @@ const TW_TERM_END = {
 export function endGame(S, id, title, text, extra = {}) {
   if (S.gameOver) return S.gameOver;
   const party = partyVerdict(S, id); // 台灣：共同底線 → 該黨目標（goals.js）
-  S.gameOver = { id, title, text: [text, extra.continuable ? "" : kmEnding(S, id), party?.text, mainlineVerdict(S)].filter(Boolean).join("\n\n"), turn: S.turn, recapList: (S.keyChoices ?? []).slice(-12), ...extra };
+  S.gameOver = { id, title, text: [text, extra.continuable ? "" : kmEnding(S, id), party?.text, mainlineVerdict(S)].filter(Boolean).join("\n\n"), turn: S.turn, recapList: (S.keyChoices ?? []).slice(-12).map((k) => ({ ...k, year: k.year ?? 2027 + Math.floor((k.turn - 1) / 4), quarter: k.quarter ?? ((k.turn - 1) % 4) + 1 })), ...extra };
   if (!extra.continuable) { const reg = registerEnding(S, id, title); if (reg) S.gameOver.register = reg; } // 誰在讀這本登記簿
   if (party) { S.gameOver.goals = goalsView(S, !extra.continuable); if (party.grade) S.gameOver.grade = party.grade; }
   S.pendingEvent = null;

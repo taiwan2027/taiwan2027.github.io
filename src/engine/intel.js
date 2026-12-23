@@ -1,7 +1,7 @@
 // v0.5 情報與反情報（國家層級抽象）：四項能力量表、每季預算分配、情報迷霧、事件鏈、影響力布局。
 // 內容界線：只模擬「能力高低 → 誤差、曝光機率、政治後果」，不描述任何蒐集手法或技術操作；案件一律虛構。
 // 亂數使用 S.sim 串流（與背景國家模擬共用），不影響事件主亂數。
-import { country, addLog, applyEffects, ok, fail } from "./state.js";
+import { country, addLog, applyEffects, recordChoice, ok, fail } from "./state.js";
 import { nextFloatOf } from "./rng.js";
 import { RIVAL } from "./world.js";
 import { requirePower } from "./roles.js";
@@ -114,7 +114,7 @@ export function intelTick(S) {
       applyEffects(S, { "relations.taiwan": -8, world: -2 });
       queue(S, "infil_exposed");
       addLog(S, "影響力布局遭對岸揭露，相關往來被迫中止。");
-      (S.keyChoices ??= []).push({ turn: S.turn, text: "影響力布局遭揭露" });
+      recordChoice(S, "影響力布局遭揭露");
     }
   }
 }

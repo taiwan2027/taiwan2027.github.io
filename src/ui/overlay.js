@@ -207,7 +207,7 @@ function turnoutChart(t) {
 
 /** 選舉結果簽呈：結果、得票或席次、與民調落差、對你的影響、下一步。 */
 export function showResult(r, onClose) {
-  $("modalMeta").textContent = /前情提要/.test(r.title) ? "簽呈｜年度摘要" : "簽呈｜選舉結果";
+  $("modalMeta").textContent = /前情提要/.test(r.title) ? "簽呈｜年度摘要" : /^公投/.test(r.title) ? "簽呈｜公投結果" : /^黨內人事/.test(r.title) ? "簽呈｜黨內人事" : "簽呈｜選舉結果";
   $("modalTitle").textContent = r.title + (r.lead ? `：${r.lead}` : "");
   $("modalPerson").hidden = true;
   $("modalText").textContent = r.gap ? `與民調比較：${r.gap}。` : "";
