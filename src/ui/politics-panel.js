@@ -61,7 +61,7 @@ function govSection(S, ui) {
     </div>
     <div class="card"><strong>行政院長</strong>
       <p>第 ${pm.no} 任（${esc(pm.stanceLabel)}）${pm.vacant ? "｜<b>出缺，副院長暫代</b>" : `｜任職 ${pm.months} 個月`}</p>
-      <p class="small">${pm.ncBarred ? `不信任案未通過，${esc(pm.ncBarUntil)}前不得對同一院長再提。` : "由總統任命，不須立法院同意；立委 1/3 連署可提不信任案，全體過半贊成才通過。"}</p>
+      <p class="small">${pm.ncBarred ? `不信任案未通過，${esc(pm.ncBarUntil)}前不得對同一院長再提。` : "由總統任命，不須立法院同意。立法院過半可以倒閣。"}</p>
       <div class="actions">${Object.entries(PREMIER_STANCES).map(([k, s]) => `<button data-pol="appoint" data-id="${k}">任命：${esc(s.label)}<br><span class="small">${esc(s.hint)}</span></button>`).join("")}</div>
     </div>
   </div>
@@ -72,11 +72,11 @@ function govSection(S, ui) {
         ? `<button data-pol="liftEmergency">解除緊急命令<br><span class="small">恢復一般法律秩序</span></button>`
         : Object.entries(EMERGENCY_KINDS).map(([k, e]) => `<button data-pol="emergency" data-id="${k}">發布緊急命令：${esc(e.label)}<br><span class="small">10 日內提交立法院追認；期間不得解散立法院</span></button>`).join("")}
     </div>
-    <p class="small">「72 小時內表決」「10 日內辭職」等短期程序在同一回合內處理；解散後以 1 回合近似「60 日內改選」。</p>
+    <p class="small">短期程序在同一季內處理；解散後下一季改選。</p>
   </div>`)}
   ${lv ? `<div class="card"><strong>最近一次表決</strong><p>第 ${lv.turn} 回合｜${esc(lv.label)}：同意 ${lv.yes}／不同意 ${lv.no}（門檻 ${lv.need ?? "—"}）→ ${lv.passed ? "通過" : "未通過"}</p></div>` : ""}
   ${secHtml(ui, "sec_chron", "憲政大事記", `<div class="card">${v.chronicle.length ? v.chronicle.map((c) => `<p class="small">${c.year}/${c.month}　${esc(c.text)}</p>`).join("") : `<p class="small">尚無憲政大事。</p>`}</div>`)}
-  <div class="notice">政黨皆為虛構，立場與席次僅為示意，不預測任何真實選舉。條文依據與查證日期見 docs/EVENTS.md。</div>`;
+  <div class="notice">政黨皆為虛構，不預測真實選舉。</div>`;
 }
 
 // ───────── 民調 ─────────
@@ -117,9 +117,9 @@ function pollSection(S, st) {
     return `<div class="groupcard"><div class="grouphead">${title}<button data-pol="poll" data-id="${r.group}" title="一次調查整組，只花一次費用">委託政黨支持度民調</button></div>
       <div class="segbar">${bar}</div>${members.map((m) => row(m, "")).join("")}</div>`;
   }).join("");
-  const yearly = S.player === "taiwan" ? `<div class="card small"><strong>年度民意調查</strong><p>每年第三季自動出現，不用行動點，也不用委託。它影響答應談統一時要付的民意代價、選舉時的政黨支持，以及國會願不願意讓統一文件排審。</p>${yearlyCharts(S)}</div>` : "";
+  const yearly = S.player === "taiwan" ? `<div class="card small"><strong>年度民意調查</strong><p>每年第三季自動公布。它影響選舉、談統一的民意代價，以及國會的態度。</p>${yearlyCharts(S)}</div>` : "";
   return `${yearly}<div class="card"><strong>民調偵測系統</strong>
-    <p class="small">畫面上看到的是「民調顯示值」，已含抽樣誤差與非抽樣誤差；真實民意是隱藏的。例行民調每回合免費但樣本小（n=500）；委託民調花財政換取較小的誤差。折線陰影＝95% 誤差範圍，圓點＝委託調查。事件與選舉都依真實民意運作，所以單一民調可能誤導。</p>
+    <p class="small">民調有誤差，不等於真實民意。例行民調免費但較不準；委託民調要花錢，比較準。圖上陰影是誤差範圍，圓點是委託調查。</p>
     <div class="tiers">${tiers}</div></div>
     <div class="card pollcard">${body}</div>`;
 }
@@ -157,13 +157,13 @@ function refSection(S, st) {
   const srcOpts = tpl.sources.map((s) => `<option value="${s}" ${s === st.refSource ? "selected" : ""}>${SOURCE[s]}</option>`).join("");
   return `<div class="card"><strong>公民投票</strong>
     <p class="small">${rule}</p>
-    <p class="small">通過門檻：同意多於不同意，且同意票達投票權人總額 1/4（第 29 條）；修憲／領土變更複決須同意票過選舉人總額 1/2（憲法增修條文）。預算、租稅、薪俸、人事不得提案；同一事項公告結果後 2 年內不得重提。</p>
+    <p class="small">同意票要多於不同意票，且達投票權人的 1/4 才通過（修憲與領土變更要過 1/2）。預算、租稅、薪俸、人事不能公投；同一案 2 年內不能重提。</p>
     <label class="small"><input type="checkbox" data-pol="dayRule" ${v.dayRule === "legacy_august" ? "checked" : ""}> 改用舊制投票日（每二年 8 月）</label></div>
   <div class="card"><strong>提出公投案</strong>
     <div class="formrow"><select data-pol="refTemplate">${opts}</select><select data-pol="refSource">${srcOpts}</select><button class="primary" data-pol="refPropose">提出</button></div>
     <p class="small">${esc(tpl.text)}</p>
     <p class="small">類型：${esc(tpl.kindLabel)}｜依據：${esc(tpl.basis)}${tpl.forbidden ? `｜<b>不得提案：${esc(tpl.forbidden.reason)}</b>` : ""}${tpl.locked ? "｜<b>二年內不得重提</b>" : ""}</p>
-    <p class="small">本遊戲對國家定位類議題不預設任何標準答案：各案的後果以緊張度、雙邊關係、貿易與市場的不確定反應呈現。</p></div>
+    <p class="small">國家定位類議題沒有標準答案，後果會反映在緊張度、外交和經濟上。</p></div>
   ${active.length ? active.map(card).join("") : `<div class="card"><p class="small">目前沒有進行中的公投案。公民團體有時會自行發起連署（見事件）。</p></div>`}
   ${done.length ? `<h3>已結案</h3>${done.slice().reverse().map(result).join("")}` : ""}`;
 }

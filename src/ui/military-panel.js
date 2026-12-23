@@ -1,6 +1,7 @@
 // 軍事分頁的資訊區塊：①戰力總覽 ②兵力調度 ③軍購交貨表 與基礎軍力表；行動按鈕由 groups-view.js 依群組產生。
 import { country, forcesOf, forcePool, SECTORS, STANCES, STANCE_HINT, can, roleLabel, wartimeView, intelView } from "../engine/index.js";
 import { militaryBrief } from "../engine/military_brief.js";
+import { more } from "./groups-view.js";
 import { CAP_LABELS, FORCES, FORCES_META } from "../data/forces.js";
 
 const bar = (v) => `<div class="bar"><span style="width:${v}%"></span></div>`;
@@ -22,7 +23,7 @@ export function militaryPanel(S, ui) {
     <p>兵力池 ${usedPts}／${pool}${wv.active && wv.report ? `｜上季戰況：${wv.report}` : ""}</p>
     <table class="fisc"><tr><th>部門</th><th>兵力點數</th><th>態勢</th></tr>${rows}</table>
     ${cmd ? `<button class="primary" data-act="fapply"${usedPts > pool ? " disabled" : ""}>確定調度（不花行動點）</button>` : `<p class="small">${roleLabel(S)}沒有軍隊指揮權。</p>`}
-    <p class="small">${Object.entries(STANCE_HINT).map(([k, h]) => `${STANCES[k]}：${h}`).join("。")}</p></div>`;
+    ${more(ui, "stances", Object.entries(STANCE_HINT).map(([k, h]) => `<p>${STANCES[k]}：${h}</p>`).join(""), "五種態勢差在哪")}</div>`;
 
   const procure = `<table class="fisc">${militaryBrief(S).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table>`;
   const F = FORCES[S.player], list = (l) => l.map(([k, n]) => `${k} ${n}`).join("、");

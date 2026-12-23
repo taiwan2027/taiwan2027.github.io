@@ -14,6 +14,7 @@
 <header class="mast">
  <div class="seal" aria-hidden="true"><span>台海</span><span>二〇</span><span>二七</span></div>
  <div class="mast-title">
+  <button type="button" id="coachStart">教學</button>
   <h1>台海2027</h1>
   <div class="sub">國家安全會議・季度決策卷宗　<span class="fileno">原型 0.12</span></div>
  </div>
@@ -42,16 +43,16 @@
   </div>
   <div id="tab-overview">
    <div id="ovTodo"></div>
-   <h2 class="maptitle">東亞戰略態勢圖 <span class="small">比例尺依縮放而定・行政區界為示意</span></h2>
+   <h2 class="maptitle">東亞戰略態勢圖</h2>
    <div class="map" id="map">
     <div id="units"></div>
    </div>
-   <div class="legend"><span>點選行政區查看資訊，點選單位可查看狀態</span><span>滾輪或＋／－ 縮放、拖曳平移、手機雙指縮放；「台海」回預設視野、「全圖」看整個範圍</span><span>地圖資料：台灣縣市界來自內政部國土測繪中心（政府資料開放授權條款－第1版）；其他地區來自 Natural Earth（公有領域）</span></div>
+   <div class="legend"><span>點縣市或單位看資訊；可以縮放、拖曳。</span><span>地圖資料：內政部國土測繪中心（政府資料開放授權條款－第1版）、Natural Earth（公有領域）</span></div>
    <div class="grid2"><div id="briefBox" class="card brief"></div><div><div id="ovWar"></div><div id="regionInfo" class="card"></div><div id="ovDoctrine"></div></div></div>
   </div>
   <div id="tab-domestic" hidden><h2>內政</h2><div id="domesticRoot"></div></div>
   <div id="tab-foreign" hidden><h2>外交與兩岸</h2><div id="foreignRoot"></div></div>
-  <div id="tab-military" hidden><h2>軍事指揮</h2><div class="notice">國家層級抽象模擬，不涉及實際部署或攻擊規劃。</div><div id="militaryRoot"></div></div>
+  <div id="tab-military" hidden><h2>軍事指揮</h2><div id="militaryRoot"></div></div>
   <div id="tab-intel" hidden><h2>情報</h2><div id="intelRoot"></div></div>
   <div id="tab-politics" hidden><h2>政治</h2><div id="civicRoot"></div></div>
  </section>
@@ -61,7 +62,7 @@
  </aside>
 </main>
 <footer>單機原型／虛構情境與抽象化數值，非預測工具、軍事專業建議或真實作戰模擬。進度會自動存在本機瀏覽器（localStorage）；按「重新開始」會清除。</footer>
-<div class="modal" id="startScreen"><div class="modalbox startbox"><div class="startseal" aria-hidden="true">台海<br>2027</div><h2>選擇你坐的位子</h2><p class="small">時間從 2027 年 1 月開始，一回合代表一季。角色一經選定就<strong>不能更換</strong>，想換只能重新開始。美國與日本不能操作，但仍會在局勢中出現。</p><p class="small warnnote" id="startNotice"></p><div class="startcards" id="startCards"></div></div></div>
+<div class="modal" id="startScreen"><div class="modalbox startbox"><div class="startseal" aria-hidden="true">台海<br>2027</div><h2>選擇你坐的位子</h2><p class="small">從 2027 年 1 月玩到 2040 年，一回合是一季。選定後<strong>不能換角色</strong>。</p><p class="small warnnote" id="startNotice"></p><div class="startcards" id="startCards"></div></div></div>
 <div class="modal" id="modal"><div class="modalbox memo"><div class="memohead"><span class="redstamp" id="modalStamp">急件</span><span class="tag" id="modalMeta"></span></div><h2 id="modalTitle"></h2><div class="person" id="modalPerson" hidden></div><p id="modalText"></p><div id="modalChoices"></div></div></div>
 <div id="toasts"></div>
 <script type="module" src="/src/main.js"></script>

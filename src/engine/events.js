@@ -558,8 +558,11 @@ const sign = (d) => (d > 0 ? `↑${d}` : `↓${Math.abs(d)}`);
 const INTEL_KEYS_FX = (k) => k === "tension" || k === "world" || k.startsWith("relations.") || k === "story.W" || k === "story.M";
 const STORY_LABELS = { "story.P": "統一壓力", "story.W": "對岸急迫感", "story.M": "誤判風險", "story.C": "兩岸溝通", "story.push": "催談壓力", "us.deal": "美中交易意願", "us.room": "美國國內政治空間" };
 const fuzzy = (d, conf) => conf === "高" ? sign(d) : conf === "中" ? `${d > 0 ? "↑" : "↓"}${Math.max(1, Math.abs(d) - 2)}–${Math.abs(d) + 2}` : "（不明）";
-export function describeEffects(S, effects = {}, conf = "高") {
-  return Object.entries(effects).filter(([, d]) => d !== 0).map(([k, d]) => {
+/** 選項預覽要先給玩家看的：所有壞處、不可逆的變化和方向不明的，再用變化最大的補到 3 項。 */
+const UP_IS_BAD = /^(tension|debt|fisc\.localDebt|story\.(P|W|M|push)|us\.deal|ally\..+\.(sanction|pressure))$/;
+const mustShow = (k, d) => /^(cabinet|spirit|opinion|fisc|main\.path)\b/.test(k) || (UP_IS_BAD.test(k) ? d > 0 : d < 0);
+function effectItems(S, effects = {}, conf = "高") {
+  return Object.entries(effects).filter(([, d]) => d !== 0).map(([k, d]) => ({ must: mustShow(k, d), size: Math.abs(d), text: (() => {
     const sg = INTEL_KEYS_FX(k) ? fuzzy(d, conf) : sign(d);
     if (k.startsWith("relations.")) {
       const t = k.slice("relations.".length);
@@ -578,7 +581,13 @@ export function describeEffects(S, effects = {}, conf = "高") {
     if (STORY_LABELS[k]) return `${STORY_LABELS[k]}${sg}`;
     if (k.startsWith("vote.")) return `${GROUPS[k.slice(5)] ?? k}支持${sg}`;
     return `${STAT_LABELS[k] ?? k}${sg}`;
-  }).join("｜");
+  })() }));
+}
+export const describeEffects = (S, effects, conf) => effectItems(S, effects, conf).map((x) => x.text).join("｜");
+export function splitPreview(items, max = 3) {
+  const keep = new Set(items.filter((x) => x.must));
+  for (const x of [...items].sort((a, b) => b.size - a.size)) if (keep.size < max) keep.add(x);
+  return { main: items.filter((x) => keep.has(x)).map((x) => x.text), rest: items.filter((x) => !keep.has(x)).map((x) => x.text) };
 }
 
 /** 事件選項在畫面上的呈現：是否可選、不可選的原因、效果預覽。 */
@@ -592,6 +601,7 @@ export function choiceViews(S, event) {
     cabinet: cabinetNote(S, ch.effects),
     blockCost: blockOf(S, event, ch)?.cost ?? 0,
     preview: describeEffects(S, easeSpend(S, ch.effects, true), conf),
+    previewSplit: splitPreview(effectItems(S, easeSpend(S, ch.effects, true), conf)),
     intelNote: hit && conf !== "高" ? `受情報影響：對外影響精度${conf}` : "",
     uncertain: !!ch.random?.length || (ch.trigger ?? []).length > 0 || (ch.acts ?? []).some((a) => ["ncVote", "reconsider", "dissolve"].includes(a.type)),
   })).filter((v) => checkAll(S, event.choices[v.index].showIf));

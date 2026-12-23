@@ -38,12 +38,19 @@ export function showEventModal(event, views, onChoose, text = event.text, person
     b.children[1].textContent = v.label;
     const hint = document.createElement("small");
     hint.textContent = v.available
-      ? [v.preview, v.uncertain ? "含不確定結果或後續發展" : "", v.cabinet ? `內閣：${v.cabinet}` : "", v.blockCost ? `閣員反對，需多花 ${v.blockCost} 政治資本說服` : ""].filter(Boolean).join("　｜　") || "無直接數值變化"
+      ? [v.previewSplit.main.join("｜"), v.uncertain ? "含不確定結果或後續發展" : "", v.cabinet ? `內閣：${v.cabinet}` : "", v.blockCost ? `閣員反對，需多花 ${v.blockCost} 政治資本說服` : ""].filter(Boolean).join("　｜　") || "無直接數值變化"
       : `未具備條件：${v.requiresText}`;
     b.append(hint);
     b.insertAdjacentHTML("beforeend", `<span class="mark" aria-hidden="true">核定</span>`);
     b.onclick = () => { if (performance.now() - shown > 250) stampChoice(box, b, () => { hideEventModal(); onChoose(v.index); }); }; // 剛換一件事的瞬間不收，免得連點選到下一件
     box.appendChild(b);
+    const rest = v.available ? v.previewSplit.rest : [];
+    if (rest.length) { // 其餘變化都是好處，按了才列出來；不放在選項按鈕裡，免得誤選
+      const m = document.createElement("button"); m.type = "button"; m.className = "morefx"; m.textContent = `還有 ${rest.length} 項`;
+      m.setAttribute("aria-label", `${v.label}：還有 ${rest.length} 項變化`);
+      m.onclick = () => { hint.textContent = hint.textContent.replace(v.previewSplit.main.join("｜"), v.preview); m.remove(); b.focus(); };
+      box.appendChild(m);
+    }
   }
   $("modal").classList.add("open");
   stampBox($("modalStamp"), { seed: event.title.length, pad: 3 }); // 急件章
@@ -182,8 +189,8 @@ export function showHandover(b, onClose) {
   box.innerHTML = "";
   const card = document.createElement("div");
   card.className = "card small";
-  const lines = [`施政優先：${b.priorities.join("、")}`, `黨內壓力：${b.factionNote}`,
-    b.blocked.length ? `無法推動：${b.blocked.join("、")}` : "", "本黨專屬行動已加入各分頁（標「本黨」）。"].filter(Boolean);
+  const lines = [`黨內壓力：${b.factionNote}`,
+    b.blocked.length ? `無法推動：${b.blocked.join("、")}` : "", "標「本黨」的行動只有你的黨能做。"].filter(Boolean);
   for (const x of lines) { const p = document.createElement("p"); p.textContent = "・" + x; card.append(p); }
   const ok = document.createElement("button");
   ok.className = "full"; ok.append("收到，開始執政");

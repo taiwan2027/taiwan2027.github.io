@@ -29,16 +29,21 @@ export function tabNote(S, tab) {
 }
 
 const TAG = (a) => (a.decree || a.id.startsWith("war_martial") ? `<span class="tag">憲政</span>` : "") + (a.party || a.own ? "【本黨】" : "");
-const btn = (S, a) => `<button class="act" data-act="action" data-id="${a.id}"><span>${TAG(a)}${a.label}</span><small>${hintOf(S, a)}${isDiminished(S, a.id) ? "｜近期用過，效果減半" : ""}${isBoosted(S, a.id) ? "｜路線加成" : isCostly(S, a.id) ? "｜與路線不合" : ""}</small><span class="cost">${actionCost(a, S)} 點</span></button>`;
+// 說明只留一行：花費與後果照寫，已達成的門檻和冷卻時間移到滑鼠提示
+const brief = (h) => h.split("｜").filter((x, i) => !i || !/^(需|冷卻)/.test(x)).join("｜");
+const roleReason = (r) => /沒有「.+」的權限/.test(r ?? "");
+const btn = (S, a) => `<button class="act" data-act="action" data-id="${a.id}" title="${hintOf(S, a)}"><span>${TAG(a)}${a.label}</span><small>${brief(hintOf(S, a))}${isDiminished(S, a.id) ? "｜近期用過，效果減半" : ""}${isBoosted(S, a.id) ? "｜路線加成" : isCostly(S, a.id) ? "｜與路線不合" : ""}</small><span class="cost">${actionCost(a, S)} 點</span></button>`;
 const off = (S, { def: a, reason }) => `<button class="act" data-id="${a.id}" disabled><span>${TAG(a)}${a.label}</span><small>${reason}</small><span class="cost"></span></button>`;
 
 /** 一個可折疊群組。open 未指定時：第一個群組或本季有新可用行動時展開。extra 放在群組內、行動之前。 */
 export function groupHtml(S, gid, { open = false, extra = "" } = {}) {
   const v = groupView(S, gid);
   if (!v.visible) return "";
+  const gov = v.blocked.filter((x) => roleReason(x.reason)), rest = v.blocked.filter((x) => !roleReason(x.reason)); // 因身分不能做的，整組只說一次
   return `<details class="grp" data-grp="${gid}"${open ? " open" : ""}><summary>${v.group.label}<span class="cnt">${v.avail.length}/${v.total}</span></summary>${extra}
     ${v.avail.length ? `<div class="actions">${v.avail.map((x) => btn(S, x.def)).join("")}</div>` : ""}
-    ${v.blocked.length ? `<div class="blocked"><div class="small">暫不可用</div><div class="actions">${v.blocked.map((x) => off(S, x)).join("")}</div></div>` : ""}</details>`;
+    ${gov.length ? `<p class="small">在野時不能做，由政府決定${gov.length > 4 ? `（${gov.length} 項）` : `：${gov.map((x) => x.def.label).join("、")}`}。</p>` : ""}
+    ${rest.length ? `<div class="blocked"><div class="small">暫不可用</div><div class="actions">${rest.map((x) => off(S, x)).join("")}</div></div>` : ""}</details>`;
 }
 
 /** 依 ui.open（玩家手動開合）與本季新出現的可用行動決定展開狀態，回傳整個分頁（或政治子頁）的群組 HTML。 */
@@ -58,6 +63,9 @@ export function groupsHtml(S, ui, gids, extras = {}, openFirst = true) {
 }
 
 export const groupIds = (tab, page) => GROUPS.filter((g) => g.tab === tab && (!page || g.page === page)).map((g) => g.id);
+
+/** 次要說明收進「看細節」，預設收合（開合狀態也記在 ui.open）。 */
+export const more = (ui, key, html, label = "看細節") => `<details class="more small" data-grp="${key}"${ui.open?.[key] ? " open" : ""}><summary>${label}</summary>${html}</details>`;
 
 /** 非行動的資訊區塊也做成可折疊（開合狀態記在 ui.open，與群組同一套）。 */
 export const secHtml = (ui, key, title, html, open = false) =>

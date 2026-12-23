@@ -35,16 +35,23 @@ export function showStartScreen(onPick, { notice = "", onContinue = null } = {})
     h.textContent = p.title;
     const t = document.createElement("p");
     t.textContent = p.tagline;
-    const ul = document.createElement("ul");
-    for (const line of p.challenges) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
     const stats = document.createElement("div");
     stats.className = "small startstats";
     stats.textContent = "起始：" + STAT_SHOW.map(([k, label]) => `${label} ${c[k]}`).join("　");
-    card.append(h, t, ul, stats);
+    card.append(h, t, stats);
     card.onclick = () => (p.id === "taiwan" ? showPartyStep(p, onPick) : showDoctrineStep(p, onPick));
-    box.append(card);
+    box.append(withDetails(card, p.challenges));
   }
   $("startScreen").classList.add("open");
+}
+
+/** 卡片本身是按鈕，「詳細」放在卡片外面。 */
+function withDetails(card, lines) {
+  const w = document.createElement("div"), d = document.createElement("details"), s = document.createElement("summary"), ul = document.createElement("ul");
+  w.className = "startwrap"; s.textContent = "詳細";
+  for (const line of lines) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
+  d.append(s, ul); w.append(card, d);
+  return w;
 }
 
 const fxText = (fx) => Object.entries(fx).map(([k, v]) => `${k.startsWith("relations.") ? "對" + COUNTRIES[k.slice(10)].name + "關係" : k === "tension" ? "緊張度" : STAT_LABELS[k] ?? k} ${v > 0 ? "+" : ""}${v}`).join("、");
@@ -53,7 +60,7 @@ const fxText = (fx) => Object.entries(fx).map(([k, v]) => `${k.startsWith("relat
 function showPartyStep(p, onPick) {
   const box = $("startCards");
   box.innerHTML = "";
-  $("startNotice").textContent = "選擇你帶領的政黨。難度來自開局的位置與國會席次，不代表哪條路線比較對。";
+  $("startNotice").textContent = "選擇你帶領的政黨。第一次玩，建議選標準難度。";
   for (const st of Object.values(PARTY_STYLES)) {
     const card = document.createElement("button");
     card.type = "button"; card.className = "startcard"; card.dataset.party = st.party;
@@ -61,10 +68,10 @@ function showPartyStep(p, onPick) {
     const h = document.createElement("h3"); h.textContent = `${PARTIES[st.party].name}｜難度：${goal.level}`;
     const t = document.createElement("p"); t.textContent = `目標「${goal.name}」：${goal.pitch}`;
     const ul = document.createElement("ul");
-    for (const line of [`開局身分：${goal.start}`, `對岸怎麼對你：${PARTY_FACE[st.party]}`, `專屬失敗「${goal.fail.name}」：${goal.fail.text}`, `優先：${st.priorities.join("、")}`, `${opp ? "執政後：" : ""}${st.factionNote}`, `國會席次：${START.seats[st.party]} / 113`]) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
+    for (const line of [`開局：${goal.start}`, `對岸：${PARTY_FACE[st.party]}`, `小心「${goal.fail.name}」：${goal.fail.text}`]) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
     card.append(h, t, ul);
     card.onclick = () => { if (!opp) return showDoctrineStep(p, onPick, st.party); hideStartScreen(); onPick(p.id, null, st.party); };
-    box.append(card);
+    box.append(withDetails(card, [`優先：${st.priorities.join("、")}`, `${opp ? "執政後：" : ""}${st.factionNote}`, `國會席次：${START.seats[st.party]} / 113`]));
   }
   const back = document.createElement("button");
   back.type = "button"; back.textContent = "← 回到選角";
@@ -76,7 +83,7 @@ function showPartyStep(p, onPick) {
 function showDoctrineStep(p, onPick, party = null) {
   const box = $("startCards");
   box.innerHTML = "";
-  $("startNotice").textContent = `${p.title}：選擇開局國家路線。路線之後可以調整，但每次調整要付出合法性代價，且至少間隔 2 季。`;
+  $("startNotice").textContent = `${p.title}：選擇國家路線。之後可以改，但要付代價。`;
   for (const d of doctrinesFor(p.id)) {
     const card = document.createElement("button");
     card.type = "button";
@@ -86,14 +93,12 @@ function showDoctrineStep(p, onPick, party = null) {
     h.textContent = d.title + (party && PARTY_STYLES[party].startDoctrine === d.id ? "（本黨建議）" : "");
     const t = document.createElement("p");
     t.textContent = d.desc;
-    const ul = document.createElement("ul");
-    for (const [k, label] of Object.entries(DOCTRINE_DOMAINS)) { const li = document.createElement("li"); li.textContent = `${label}：${d.tags[k]}`; ul.append(li); }
     const s = document.createElement("div");
     s.className = "small startstats";
-    s.textContent = `起始調整：${fxText(d.start)}｜加成：${d.boost.length} 類行動｜較難推動：${d.costly.length} 類行動`;
-    card.append(h, t, ul, s);
+    s.textContent = `起始調整：${fxText(d.start)}`;
+    card.append(h, t, s);
     card.onclick = () => { hideStartScreen(); onPick(p.id, d.id, party); };
-    box.append(card);
+    box.append(withDetails(card, Object.entries(DOCTRINE_DOMAINS).map(([k, label]) => `${label}：${d.tags[k]}`)));
   }
   const back = document.createElement("button");
   back.type = "button";

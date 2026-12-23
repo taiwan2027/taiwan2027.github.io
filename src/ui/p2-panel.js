@@ -78,10 +78,10 @@ function caucusBillHtml(S, v, st) {
 export function intelSection(S, st) {
   const v = intelView(S), a = st.alloc ?? Object.fromEntries(v.gauges.map((g) => [g.key, g.alloc]));
   const total = INTEL_KEYS.reduce((x, k) => x + a[k], 0);
-  return `<div class="card"><strong>情報評估｜信心等級：${v.confidence}</strong><p>對手國情數字的估計誤差約 ±${v.margin}。情報蒐集越高，簡報越準；誤判可能導致不必要的升高。</p>
+  return `<div class="card"><strong>情報評估｜信心等級：${v.confidence}</strong><p>對手的數字可能差 ±${v.margin}。情報蒐集越高，看得越準。</p>
     ${v.infil ? `<p>影響力布局等級 ${v.infil.level}｜曝光風險 ${Math.round(v.infil.exposure)}</p>` : ""}${v.rivalInfil != null ? `<p>對岸影響力滲透（估計）${Math.round(v.rivalInfil)}</p>` : ""}</div>
     <div class="card"><strong>能力量表與每季預算</strong><table class="fisc">${v.gauges.map((g) => `<tr><td>${g.label}</td><td>${g.value}</td><td><select data-pol="alloc" data-id="${g.key}">${Array.from({ length: ALLOC_MAX + 1 }, (_, n) => `<option${n === a[g.key] ? " selected" : ""}>${n}</option>`).join("")}</select> 點／季</td></tr>`).join("")}</table>
-    <p class="small">合計 ${total}／${ALLOC_TOTAL_MAX} 點，每季從財政扣除 ${intelCost(a)}（前 2 點已含在固定支出）。審查投入 ≥2 或反情報 3 有公民自由與合法性代價；蒐集 ≥2 會損及對手關係。</p>
+    <p class="small">合計 ${total}／${ALLOC_TOTAL_MAX} 點，每季從財政扣除 ${intelCost(a)}。審查 2 點以上或反情報 3 點會傷到自由與合法性；蒐集 2 點以上會傷到與對手的關係。</p>
     <button data-pol="allocSave">套用分配</button></div>
-    <p class="small">本遊戲只模擬能力高低與政治後果；案件皆為虛構，不描述任何蒐集手法。</p>`;
+    <p class="small">案件皆為虛構。</p>`;
 }

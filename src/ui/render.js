@@ -8,7 +8,7 @@ import { country, pollValue, AP_PER_TURN, fiscalFlow, quarterOf, referendumView 
 import { renderCivic } from "./politics-panel.js";
 import { militaryPanel } from "./military-panel.js";
 import { intelSection } from "./p2-panel.js";
-import { groupsHtml, groupIds, tabNote } from "./groups-view.js";
+import { groupsHtml, groupIds, tabNote, more } from "./groups-view.js";
 import { mountMap, updateUnits } from "./map.js";
 import { PLAYABLE } from "../data/playable.js";
 import { UI_TABS } from "../data/ui-groups.js";
@@ -16,7 +16,7 @@ import { stampBox } from "./ink.js";
 import { mainlineView } from "../engine/mainline.js";
 import { keepersView, EVENT_MAP } from "../engine/index.js";
 import { CAST, GUESTS, guestOf, portraitSvg } from "./portrait.js";
-import { cabinetGate } from "../engine/statecraft.js";
+import { cabinetGate, cabinetMissing, cabFree } from "../engine/statecraft.js";
 import { reefGuests } from "../engine/reef.js";
 import { storyView } from "../engine/story.js";
 import { spiritsCard, focusLine, supplyCard, allianceCard } from "./hoi-panel.js";
@@ -110,7 +110,7 @@ export function render(S, ui) {
 
   $("turnLabel").innerHTML = `<b>${S.year} 年第 ${quarterOf(S.month)} 季</b><small>第 ${S.turn} 回合｜行動點數 ${S.ap}/${apMax}</small>`;
   const cab = cabinetGate(S);
-  $("apHint").innerHTML = !cab.ok ? `${cab.message} <button data-act="cabinet">去選內閣</button>` : S.ap === 0 && !S.gameOver ? "行動點已用完，請結束本季" : "";
+  $("apHint").innerHTML = !cab.ok ? `${cabFree(S) ? `還差 ${cabinetMissing(S).length} 位閣員，選完才能結束本季。` : cab.message} <button data-act="cabinet">去選內閣</button>` : S.ap === 0 && !S.gameOver ? "行動點已用完，請結束本季" : "";
   const sty = styleOf(S);
   $("roleBadge").textContent = (S.player === "taiwan" && roleOf(S) !== "president" ? `台灣・${roleLabel(S)}` : PLAYABLE.find((p) => p.id === S.player)?.title ?? c.name) + (sty && roleOf(S) === "president" ? `｜${sty.title}` : ""); // 角色選定後不能更換
   const sub = document.querySelector(".mast .sub");
@@ -144,7 +144,7 @@ export function render(S, ui) {
   $("ovTodo").innerHTML = `<div class="card todo"><strong>本季待辦與風險</strong>${todo.length ? todo.map(([k, t]) => `<p><span class="tag">${k}</span>${t}</p>`).join("") : `<p class="small">目前沒有急迫事項。</p>`}</div>`;
   $("ovWar").innerHTML = warSummaryCard(S);
   const b = briefView(S), heads = S.sim?.headlines ?? [];
-  $("briefBox").innerHTML = goalCard(S) + peopleCard(S) + mainlineCard(S) + (heads.length ? `<strong>本季頭條</strong>${heads.map((h) => `<p class="head">${h}</p>`).join("")}` : "") +
+  $("briefBox").innerHTML = goalCard(S, ui) + peopleCard(S) + mainlineCard(S, ui) + (heads.length ? `<strong>本季頭條</strong>${heads.map((h) => `<p class="head">${h}</p>`).join("")}` : "") +
     (b ? `<strong>${b.name}國情簡報｜${b.year} 年第 ${b.quarter} 季</strong><table class="fisc">${b.margin ? `<tr><td colspan="3" class="small"><span class="tag">受情報影響</span>信心${b.confidence}，數字誤差約 ±${b.margin}</td></tr>` : ""}${b.stats.map((s) => `<tr><td>${s.label}</td><td>${s.value}</td><td class="${s.delta > 0 ? "up" : s.delta < 0 ? "down" : ""}">${s.delta > 0 ? "▲" : s.delta < 0 ? "▼" : "▬"}${s.delta ? Math.abs(s.delta) : ""}</td></tr>`).join("")}</table>
       <p><span class="tag">受情報影響</span>研判意圖：${rivalIntent(S)}</p>
       ${csLine(S)}
@@ -153,9 +153,9 @@ export function render(S, ui) {
       ${b.items.map((x) => `<p><span class="tag">${x.kind === "policy" ? "政策" : "發言"}</span>${x.text}</p>`).join("")}
       ${b.others.map((o) => `<p class="small">${o.name}：${o.text}</p>`).join("")}<p class="small">措辭為虛構，不代表真實機關立場。</p></details>` : `<p class="small">第一季結束後送達國情簡報。</p>`);
   const dd = S.doctrine && DOCTRINE_MAP[S.doctrine.id];
-  $("ovDoctrine").innerHTML = S.role === "caucus" ? `<div class="card"><strong>國家路線</strong><p class="small">由執政的政府決定。贏得大選就職後，由你選定。</p></div>` + spiritsCard(S) : `<div class="card"><strong>國家路線：${dd ? dd.title : "未選定"}</strong>${dd ? `<p>${Object.entries(DOCTRINE_DOMAINS).map(([k, l]) => `<span class="tag">${l}</span>${dd.tags[k]}`).join("　")}</p>` : ""}
-    <p><select id="doctrineSel">${doctrinesFor(S.player).filter((d) => d.id !== dd?.id).map((d) => `<option value="${d.id}">${d.title}</option>`).join("")}</select>
-    <button data-act="doctrine">調整路線（${DOCTRINE_CHANGE_AP} 點）</button></p><p class="small">調整代價：合法性 −3、穩定 −1，新路線起始效果只生效一半；兩次調整至少間隔 ${DOCTRINE_COOLDOWN} 季。</p></div>` + spiritsCard(S);
+  $("ovDoctrine").innerHTML = S.role === "caucus" ? `<div class="card"><strong>國家路線</strong><p class="small">由執政的政府決定。贏得大選就職後，由你選定。</p></div>` + spiritsCard(S, ui) : `<div class="card"><strong>國家路線：${dd ? dd.title : "未選定"}</strong>${dd ? `<p>${Object.entries(DOCTRINE_DOMAINS).map(([k, l]) => `<span class="tag">${l}</span>${dd.tags[k]}`).join("　")}</p>` : ""}
+    ${more(ui, "doctrine", `<p><select id="doctrineSel">${doctrinesFor(S.player).filter((d) => d.id !== dd?.id).map((d) => `<option value="${d.id}">${d.title}</option>`).join("")}</select>
+    <button data-act="doctrine">調整路線（${DOCTRINE_CHANGE_AP} 點）</button></p><p>代價：合法性 −3、穩定 −1，新路線的起始效果減半；每次至少隔 ${DOCTRINE_COOLDOWN} 季。</p>`, "調整路線")}</div>` + spiritsCard(S, ui);
 
   // 其他分頁只在開啟時重畫
   if (ui.tab === "domestic") $("domesticRoot").innerHTML = note("domestic") + domesticHtml(S, ui, c);
@@ -187,13 +187,13 @@ function trendCard(S) {
 }
 
 /** 本黨目標卡：三項目標的進度、難度與專屬失敗警告（台灣）。 */
-function goalCard(S) {
+function goalCard(S, ui) {
   const v = goalsView(S), o = v && !S.politics.president.pending ? raceOutlook(S) : null;
   return v ? `<div class="card" id="goalCard"><strong>${v.title}｜難度 ${v.level}｜${v.rows.filter((r) => r.done).length}／3 項</strong>
-    ${v.rows.map((r) => `<p>${r.prov ? "◐" : r.done ? "✓" : "○"} ${r.label}${r.prov ? "（暫計，結局時定案）" : ""}<br><span class="small">${r.now}${r.done ? "" : `｜${r.how}`}</span></p>`).join("")}
+    ${v.rows.map((r) => `<p>${r.prov ? "◐" : r.done ? "✓" : "○"} ${r.label}${r.prov ? "（暫計）" : ""}<br><span class="small">${r.now}</span></p>`).join("")}
     ${v.ach.length ? `<p><span class="tag">成就</span>${v.ach.join("、")}</p>` : ""}${v.warn ? `<p class="small warnnote">${v.warn}</p>` : ""}
     ${o ? `<p class="small" id="raceOutlook">黨內推估：現在投票，贏得總統大選的機率${o.chance < 0.05 ? "不到 5%" : `約 ${Math.round(o.chance * 20) * 5}%`}。${o.rally >= 1 ? `你領先，${o.rivalName}會動員追回約 ${Math.round(o.rally)} 個百分點。` : "你還落後，先追上支持度。"}</p>` : ""}
-    <p class="small">每次選舉後結算，達成的項目永久保留。共同底線：被迫統一、封鎖屈服、政府崩解、戰火慘敗或無限期停止選舉，任何一項發生都不算贏。</p></div>` : "";
+    ${more(ui, "goalhow", `${v.rows.filter((r) => !r.done).map((r) => `<p>${r.label}：${r.how}。</p>`).join("")}<p>選舉後結算，達成就永久保留；標「暫計」的到結局才定案。被迫統一、封鎖屈服、政府崩解、戰敗或停止選舉，都不算贏。</p>`, "怎麼達成")}</div>` : "";
 }
 
 /** 固定六位主角各一句話；客人只在有戲的那一季多一張訪客卡。 */
@@ -208,11 +208,11 @@ function peopleCard(S) {
 }
 
 /** 主線卡：章節、目標進度、四條主線軸、前情提要、閣員信任度。 */
-function mainlineCard(S) {
-  if (S.story) return storyCard(S) + trendCard(S);
+function mainlineCard(S, ui) {
+  if (S.story) return storyCard(S, ui) + trendCard(S);
   const v = mainlineView(S), pct = v.progress == null ? 0 : Math.max(0, Math.min(100, Math.round((v.progress / v.target) * 100)));
   const done = Object.entries(v.results).map(([n, ok]) => `第${n}章${ok ? "✓" : "✗"}`).join("　");
-  return `<div class="card"><strong>主線「十年局」第 ${v.chapter} 章：${v.title}</strong>
+  return `<div class="card" id="mainCard"><strong>主線「十年局」第 ${v.chapter} 章：${v.title}</strong>
     <p class="small">${v.goal}${v.path ? `（主路：${v.path}）` : ""}${done ? `｜${done}` : ""}</p>
     ${v.axisLabel ? `<div class="metric"><span>本章目標：${v.axisLabel}累積</span><strong>${v.progress}／${v.target}｜剩 ${v.turnsLeft} 季</strong></div><div class="bar"><span style="width:${pct}%"></span></div>` : ""}
     <p class="small">${v.axes.map((a) => `${a.label} ${a.value}`).join("｜")}</p>
@@ -223,20 +223,20 @@ function mainlineCard(S) {
 /** 對岸怎麼看你：願不願意等、催談壓力、你的姿態，和盟友為什麼在退。 */
 function stanceLines(S) {
   const t = stanceView(S); if (!t) return "";
-  return `<p class="small"><strong>對岸怎麼看你</strong>：${t.waitText}（你的姿態${t.toneText}）｜催談壓力 ${t.push}／100</p><p class="small">${t.ruling}</p>${t.warn ? `<p class="small"><strong>${t.warn}</strong></p>` : ""}`;
+  return `<p class="small"><strong>對岸怎麼看你</strong>：${t.waitText}（你的姿態${t.toneText}）｜催談壓力 ${t.push}／100</p><p class="small">${t.ruling}</p>`;
 }
 
 /** 台灣：主軸 v2 狀態卡（四幕、統一壓力、戰爭窗口、美國、選民）。 */
-function storyCard(S) {
+function storyCard(S, ui) {
   const v = storyView(S), lv = v.levels, cab = mainlineView(S).cabinet;
-  const win = v.warWin ? `<p class="small"><strong>戰爭窗口 ${v.warWin.label}</strong>：${v.warWin.state === "closed" ? "已事前關窗" : `開啟中，開戰機率約 ${Math.round(v.warWin.chance * 100)}%／季`}</p>`
-    : v.nextWindow ? `<p class="small">下一個戰爭窗口：${v.nextWindow.label}（${v.nextWindow.in} 季後）</p>` : "";
-  return `<div class="card"><strong>主軸・${v.actTitle}${v.resolved ? "（化解路線）" : ""}</strong>
+  const win = v.warWin ? `<p class="small" id="warWindow"><strong>戰爭窗口 ${v.warWin.label}</strong>：${v.warWin.state === "closed" ? "已事前關窗" : `開啟中，開戰機率約 ${Math.round(v.warWin.chance * 100)}%／季`}</p>`
+    : v.nextWindow ? `<p class="small" id="warWindow">下一個戰爭窗口：${v.nextWindow.label}（${v.nextWindow.in} 季後）</p>` : "";
+  return `<div class="card" id="storyCard"><strong>主軸・${v.actTitle}${v.resolved ? "（化解路線）" : ""}</strong>
     <div class="metric"><span>統一壓力</span><strong>${v.P}／100</strong></div><div class="bar"><span style="width:${v.P}%"></span></div>
-    <p class="small">對岸急迫感 ${v.W}｜誤判風險 ${v.M}</p>${win}${stanceLines(S)}
+    <p class="small">越高越容易升級成軍演、封鎖或開戰。</p>${win}${stanceView(S)?.warn ? `<p class="small"><strong>${stanceView(S).warn}</strong></p>` : ""}
     <p class="small">韌性 ${lv.R}｜外部支持 ${lv.S}｜兩岸溝通 ${lv.C}｜內部團結 ${lv.U}</p>
-    <p class="small">美國：${v.us.type}${v.us.next ? `（${v.us.next}）` : ""}｜承諾 ${v.us.cred}｜交易要求 ${v.us.deal}｜國內空間 ${v.us.room}</p>
-    <p class="small">選民：${v.voters.map((g) => `${g.label} ${g.value}`).join("、")}${v.base.length ? `（基本盤：${v.base.join("、")}）` : ""}</p>
-    ${v.log.length ? v.log.map((t) => `<p class="small">${t.text}</p>`).join("") : ""}
-    ${cab.length ? `<p class="small">內閣信任度：${cab.map((m) => `${m.slot}${m.name} ${m.mood}`).join("、")}</p>` : ""}</div>`;
+    ${more(ui, "story", `<p>對岸急迫感 ${v.W}｜誤判風險 ${v.M}</p>${stanceLines(S)}<p>美國：${v.us.type}${v.us.next ? `（${v.us.next}）` : ""}｜承諾 ${v.us.cred}｜交易要求 ${v.us.deal}｜國內空間 ${v.us.room}</p>
+    <p>選民：${v.voters.map((g) => `${g.label} ${g.value}`).join("、")}${v.base.length ? `（基本盤：${v.base.join("、")}）` : ""}</p>
+    ${cab.length ? `<p>內閣信任度：${cab.map((m) => `${m.slot}${m.name} ${m.mood}`).join("、")}</p>` : ""}`)}
+    ${v.log.length ? v.log.map((t) => `<p class="small">${t.text}</p>`).join("") : ""}</div>`;
 }

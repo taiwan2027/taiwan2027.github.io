@@ -14,6 +14,7 @@ import { showEventModal, showEndingModal, showMemoConfirm, toast, showHandover, 
 import { ACTIONS } from "./data/actions.js";
 import { bindCivic, civicState } from "./ui/politics-panel.js";
 import { showStartScreen } from "./ui/start-screen.js";
+import { coachSeen, openCoach } from "./ui/coach.js";
 import { showYearly } from "./ui/yearlyPoll.js";
 import { slideTabs, SPIN, TICK } from "./ui/kit.js";
 import { PLAYABLE_IDS } from "./data/playable.js";
@@ -60,7 +61,7 @@ function chooseRole(notice = "") {
     ui.selectedUnit = null; ui.forces = null;
     ui.tab = "overview";
     refresh();
-    promptPendingEvent();
+    if (coachSeen()) promptPendingEvent(); else coach(true); // 先問要不要看教學，結束後才跳交接簡報與事件
   }, { notice, onContinue: last && PLAYABLE_IDS.includes(last.player) && !last.gameOver ? () => continueSaved(last) : null });
 }
 
@@ -85,6 +86,11 @@ function restart() {
   ui.selectedUnit = null;
   refresh();
   chooseRole();
+}
+
+/** 新手教學：只切分頁，不動遊戲狀態。 */
+function coach(ask) {
+  openCoach(S, { ask, goto: (tab, section) => { ui.tab = tab; if (section) civicState(ui).section = section; refresh(); }, done: promptPendingEvent });
 }
 
 /** 跳到「法律與閣員」的內閣卡。 */
@@ -159,6 +165,8 @@ document.getElementById("nextTurn").addEventListener("click", () => {
   if (!result.ok && cabinetMissing(S).length) openCabinet();
   if (result.ok) { flashPages(turnedPages(S)); promptPendingEvent(); }
 });
+
+document.getElementById("coachStart").addEventListener("click", () => { if (!awaitingPick && !S.gameOver && !document.querySelector(".modal.open")) coach(false); });
 
 document.getElementById("reset").addEventListener("click", () => {
   showHoldConfirm({ meta: "重新開始", title: "把這一局收起來？", text: "目前的進度會清除，沒有辦法找回來。", label: "按住，重新開始並清除進度", back: "不要，回到這一局" }, restart);

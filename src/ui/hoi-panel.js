@@ -12,6 +12,7 @@ import { focusStatus, rushStatus, focusTurns, treesFor } from "../engine/focus_t
 import { FOCUS_MAP, FOCUS_RUSH_PC } from "../data/focus_trees.js";
 import { supplyView } from "../engine/supply.js";
 import { allianceView } from "../engine/alliance.js";
+import { more } from "./groups-view.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 const sgn = (d) => (d > 0 ? `+${d}` : `${d}`);
@@ -26,10 +27,10 @@ export function modText(m) {
 const btn = (op, id, arg, label, st) => `<button data-pol="hoi" data-op="${op}" data-id="${id}"${arg != null ? ` data-arg="${arg}"` : ""}${st.ok ? "" : ` disabled title="${esc(st.message)}"`}>${label}</button>`;
 
 /** 總覽：政治資本與國家精神。 */
-export function spiritsCard(S) {
+export function spiritsCard(S, ui) {
   const c = country(S); if (!c.spirits) return "";
   const rows = c.spirits.map((s) => { const d = SPIRITS[s.id]; return `<tr><td>${d.name}</td><td class="small">${s.until ? `剩 ${s.until - S.turn} 季` : "長期"}</td><td class="small">${esc(d.desc)}<br>${modText(d)}</td></tr>`; }).join("");
-  return `<div class="card"><strong>國家精神（${c.spirits.length}／8）</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}（每季 +${pcGain(S, c)}）：用於改法律、任命閣員、加速國策。</p><table class="fisc">${rows}</table></div>`;
+  return `<div class="card"><strong>政治資本 ${c.pc}／${PC_MAX}（每季 +${pcGain(S, c)}）</strong><p class="small">用來換閣員、改法律、加速國策。</p>${more(ui, "spirits", `<table class="fisc">${rows}</table>`, `國家的長期特性（${c.spirits.length}）`)}</div>`;
 }
 
 /** 政治分頁「法律與閣員」。 */
@@ -46,12 +47,12 @@ export function cabinetPage(S, ui) {
   const pool = advisorsFor(S), miss = cabinetMissing(S), total = Object.keys(SLOTS).length, forming = S.player === "taiwan" && S.role !== "caucus" && (cabFree(S) || miss.length > 0);
   const slots = Object.entries(SLOTS).map(([slot, name]) => {
     const now = ADVISOR_MAP[c.cabinet[slot]];
-    const cands = pool.filter((a) => a.slot === slot).map((a) => `<p class="small advrow">${portraitSvg(advisorLook(a.id), 44, a.name)}<span><strong>${a.name}</strong>（${a.stance}｜能力 ${"★".repeat(a.ability)}｜忠誠 ${"★".repeat(a.loyalty)}）${esc(a.bio)}<br>${modText(a)}${a.unlock ? "｜解鎖專屬行動" : ""}${a.clash.length ? "｜與部分路線衝突" : ""}
-      ${now?.id === a.id ? `<span class="tag">在任</span> ${btn("dismiss", slot, null, dismissPrice(S) ? `免職（${dismissPrice(S)} 政治資本）` : "免職", dismissStatus(S, slot))}` : btn("appoint", a.id, null, `任命（${appointPrice(S, a) ? `${appointPrice(S, a)} 政治資本` : cabFree(S) ? "組閣期免費" : "補缺免費"}）`, appointStatus(S, a.id))}</span></p>`).join("");
-    return `<details${(forming ? !now : ui.open?.["cab_" + slot]) ? " open" : ""} data-grp="${forming ? "form" : "cab"}_${slot}"><summary>${now ? portraitSvg(advisorLook(now.id), 22, now.name) : ""} ${name}：${now ? now.name : "出缺"}</summary>${cands}</details>`;
+    const cands = pool.filter((a) => a.slot === slot).map((a) => `<p class="small advrow">${portraitSvg(advisorLook(a.id), 44, a.name)}<span><strong>${a.name}</strong>（${a.stance}｜能力 ${"★".repeat(a.ability)}｜忠誠 ${"★".repeat(a.loyalty)}）<br>${modText(a)}${a.unlock ? "｜解鎖專屬行動" : ""}${a.clash.length ? "｜與部分路線衝突" : ""}
+      ${now?.id === a.id ? `<span class="tag">在任</span> ${btn("dismiss", slot, null, dismissPrice(S) ? `免職（${dismissPrice(S)} 政治資本）` : "免職", dismissStatus(S, slot))}` : btn("appoint", a.id, null, `任命（${appointPrice(S, a) ? `${appointPrice(S, a)} 政治資本` : "免費"}）`, appointStatus(S, a.id))}</span></p>`).join("");
+    return `<details${(forming ? !now : ui.open?.["cab_" + slot]) ? " open" : ""} data-grp="${forming ? "form" : "cab"}_${slot}"><summary>${now ? portraitSvg(advisorLook(now.id), 22, now.name) : ""} ${name}：${now ? now.name : "出缺"}</summary>${cands}${more(ui, `bio_${slot}`, pool.filter((a) => a.slot === slot).map((a) => `<p class="small">${a.name}：${esc(a.bio)}</p>`).join(""), "人物背景")}</details>`;
   }).join("");
-  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，同一部法律調整後冷卻 4 季；台灣部分級別需立法院過半支持。</p><table class="fisc laws">${laws}</table></div>`;
-  const cabCard = `<div class="card" id="cabinetCard"><strong>內閣與顧問${forming ? `（已選 ${total - miss.length}／${total}）` : ""}</strong>${forming ? `<p><span class="tag">${!miss.length ? "已完成" : cabFree(S) ? "組閣中" : "出缺"}</span> ${miss.length ? cabinetGate(S).message : "內閣已經選完，可以結束本季。"}</p>` : ""}<p class="small">${S.player === "taiwan" ? (cabFree(S) ? "這一季任命不花政治資本，也不用行動點。之後撤換與免職要花政治資本；" : "撤換與免職要花政治資本；") + "有人離任時，補缺免費，而且要補上才能結束本季。" : cabFree(S) ? "<strong>組閣期：這一季任命不花政治資本，季末仍出缺的職位由黨部推薦補上。</strong>" : "撤換或補缺要花政治資本。"}人物皆為虛構。立場與國家路線衝突的閣員，忠誠度越低越可能請辭或讓內部討論外流。</p>${slots}</div>`;
+  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，之後要等 4 季才能再調；有些級別要立法院過半。</p><table class="fisc laws">${laws}</table></div>`;
+  const cabCard = `<div class="card" id="cabinetCard"><strong>內閣與顧問${forming ? `（已選 ${total - miss.length}／${total}）` : ""}</strong>${forming ? `<p><span class="tag">${!miss.length ? "已完成" : cabFree(S) ? "組閣中" : "出缺"}</span> ${miss.length ? cabinetGate(S).message : "內閣已經選完，可以結束本季。"}</p>` : ""}<p class="small">${S.player === "taiwan" ? (cabFree(S) ? "這一季任命免費，之後撤換要花政治資本。" : "撤換要花政治資本，補缺免費。") : cabFree(S) ? "<strong>組閣期：這一季任命不花政治資本，季末仍出缺的職位由黨部推薦補上。</strong>" : "撤換或補缺要花政治資本。"}立場和國家路線衝突、忠誠又低的閣員，可能請辭或洩密。人物皆為虛構。</p>${slots}</div>`;
   return forming ? cabCard + lawCard : lawCard + cabCard; // 組閣期先看到內閣
 }
 
