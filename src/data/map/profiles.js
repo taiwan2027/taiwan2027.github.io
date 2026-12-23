@@ -59,27 +59,27 @@ const p = (id, traits, tags, extra = {}) => { R[id] = { traits, tags, ...extra }
 const m = (army, navy, air, extra = {}) => ({ army, navy, air, us: 0, ...extra });
 
 // ───────────── 台灣（22 縣市） ─────────────
-p("TW-TPE", ["首都，政治、金融與總部經濟中心；老年人口占比為全台最高", "2024 總統選舉中民眾黨候選人在此得票 23.8%，是三黨角力的城市"], ["capital", "finance", "services", "aging", "culture"], { lean: "藍綠白三方競爭", mil: m(1, 1, 1, { note: "國防指揮機構所在" }), src: ["tw_pop", "tw_elect"] });
-p("TW-TPQ", ["人口與戶數最多的直轄市，衛星城市與製造、港口並存", "2024 總統選舉中民進黨候選人在此得票數全台最多（約 94.9 萬票）"], ["populous", "manufacturing", "port"], { lean: "藍綠拉鋸", mil: m(1, 0, 0), src: ["tw_elect"] });
+p("TW-TPE", ["首都，政治、金融與總部經濟中心；老年人口占比為全台最高", "過去選舉三方競爭激烈"], ["capital", "finance", "services", "aging", "culture"], { lean: "藍綠白三方競爭", mil: m(1, 1, 1, { note: "國防指揮機構所在" }), src: ["tw_pop", "tw_elect"] });
+p("TW-TPQ", ["人口與戶數最多的直轄市，衛星城市與製造、港口並存", "過去選舉藍綠拉鋸"], ["populous", "manufacturing", "port"], { lean: "藍綠拉鋸", mil: m(1, 0, 0), src: ["tw_elect"] });
 p("TW-TAO", ["國際機場所在的航空門戶，工業區密集、外籍移工聚集", "人口持續正成長，客家與原住民人口比例高"], ["airport", "manufacturing", "migrant_workers", "growth"], { mil: m(2, 0, 2, { note: "陸軍與空軍設施較集中" }), src: ["tw_pop"] });
 p("TW-HSZ", ["竹科所在，台灣半導體與電子產業最密集的核心之一"], ["semiconductor", "electronics", "tech_hub", "culture"], { mil: m(0, 0, 2, { note: "空軍設施所在" }), src: ["tw_parks"] });
 p("TW-HSQ", ["竹科周邊，年輕家庭多，老年人口占比為全台最低", "人口正成長，客家文化濃厚"], ["semiconductor", "electronics", "tech_hub", "growth"], { mil: m(1, 0, 1), src: ["tw_pop", "tw_parks"] });
-p("TW-MIA", ["山地丘陵占全縣 80% 以上，草莓與杭菊重要產區，休閒農業與客家文化", "銅鑼園區規劃台積電先進封裝廠；2024 總統選舉屬國民黨穩定票倉"], ["agriculture", "tourism", "mountain", "semiconductor"], { lean: "偏藍", mil: m(1, 0, 0), src: ["tw_taichung", "tw_tongluo", "tw_elect"] });
+p("TW-MIA", ["山地丘陵占全縣 80% 以上，草莓與杭菊重要產區，休閒農業與客家文化", "銅鑼園區規劃台積電先進封裝廠；過去選舉偏藍"], ["agriculture", "tourism", "mountain", "semiconductor"], { lean: "偏藍", mil: m(1, 0, 0), src: ["tw_taichung", "tw_tongluo", "tw_elect"] });
 p("TW-TXG", ["中部經濟核心，精密機械聚落（工具機、零組件、自行車、航太）", "中部科學園區，台積電 Fab 25 等先進製程與封裝；人口正成長", "港口與火力電廠為中部電力與物流樞紐"], ["machinery", "semiconductor", "port", "energy_hub", "growth", "tech_hub"], { mil: m(2, 0, 2, { note: "陸軍與空軍設施較集中" }), src: ["tw_taichung", "tw_parks", "tw_pop"] });
 p("TW-CHA", ["農業與金屬加工並重，外海為台灣離岸風電主要開發海域", "人口密度高、工廠散布於農村，為台灣的「製造農業縣」"], ["agriculture", "manufacturing", "offshore_wind", "steel"], { mil: m(1, 0, 0), src: ["tw_lng"] });
 p("TW-NAN", ["台灣唯一不靠海的縣，山區與水庫、觀光（日月潭）與原住民文化", "921 地震的重災區，地質與災防是長年議題"], ["mountain", "tourism", "indigenous", "quake_risk", "agriculture"], { mil: m(1, 0, 0) });
 p("TW-YUN", ["農業大縣（稻米、蔬果、畜牧），人口外流與高齡化明顯", "麥寮工業區為台塑石化與電廠所在，是石化與電力重要節點"], ["agriculture", "petrochemical", "energy_hub", "depopulating", "aging"], { mil: m(1, 0, 0), src: ["tw_lng"] });
 p("TW-CYI", ["中南部小型都會，教育與服務業為主，政治傾向受地方經營影響大"], ["services", "culture"], { mil: m(1, 0, 1) });
 p("TW-CYQ", ["農漁業縣，山區與阿里山觀光；台積電嘉義先進封裝廠推進中"], ["agriculture", "fishery", "tourism", "mountain", "semiconductor"], { mil: m(1, 0, 2, { note: "空軍設施所在" }), src: ["tw_parks"] });
-p("TW-TNN", ["南科所在，台積電晶圓十八廠等先進製程，南部半導體核心", "古都、文化觀光與農漁業；2024 總統選舉為民進黨得票率最高的縣市（50.95%）"], ["semiconductor", "tech_hub", "tourism", "agriculture", "fishery"], { lean: "偏綠", mil: m(1, 1, 2, { note: "空軍設施所在" }), src: ["tw_tsmc_tainan", "tw_parks", "tw_elect"] });
+p("TW-TNN", ["南科所在，台積電晶圓十八廠等先進製程，南部半導體核心", "古都、文化觀光與農漁業；過去選舉偏綠"], ["semiconductor", "tech_hub", "tourism", "agriculture", "fishery"], { lean: "偏綠", mil: m(1, 1, 2, { note: "空軍設施所在" }), src: ["tw_tsmc_tainan", "tw_parks", "tw_elect"] });
 p("TW-KHH", ["台灣最大港口與重工業城市：鋼鐵、石化、造船、煉油", "台積電 Fab 22 等晶圓廠落腳，半導體與傳統重工並存", "海軍主要軍港所在；南部傳統綠營地區"], ["port", "heavy_industry", "steel", "petrochemical", "shipbuilding", "semiconductor", "fleet_hq", "energy_hub"], { mil: m(2, 3, 1, { note: "海軍主要軍港與教育機構所在" }), src: ["tw_parks", "tw_forces"] });
 p("TW-PIF", ["農漁業縣（漁港、熱帶水果），南端恆春半島為國家公園與觀光區", "核能電廠所在縣（已停機、待除役）；颱風路徑常經過"], ["agriculture", "fishery", "tourism", "nuclear", "typhoon_path", "indigenous"], { mil: m(2, 0, 2, { note: "陸軍與空軍設施較集中" }), src: ["tw_forces"] });
-p("TW-ILA", ["東北角農業與觀光縣，雪山隧道縮短與臺北的距離", "蘇澳港與漁港，海軍設施所在；民進黨傳統強區"], ["agriculture", "tourism", "fishery", "port"], { mil: m(1, 2, 0, { note: "海軍設施所在" }), src: ["tw_forces"] });
-p("TW-HUA", ["觀光與水泥、非金屬礦產業為主，原住民人口全台最多（約 9.5 萬）", "2024-04-03 規模 7.2 強震造成 18 死、蘇花公路中斷，觀光人次大跌；之後颱風再度重創山區道路", "國民黨穩定票倉；東部對外交通脆弱，是災防與韌性議題的代表"], ["tourism", "indigenous", "quake_risk", "disaster_prone", "remote", "mountain"], { lean: "偏藍", mil: m(1, 0, 3, { note: "空軍主要設施所在" }), src: ["tw_hualien", "tw_ncdr", "tw_pop", "tw_elect", "tw_forces"] });
-p("TW-TTT", ["原住民人口全台第三（約 7.9 萬），農業（釋迦、茶）與觀光為主", "蘭嶼屬臺東縣，距菲律賓巴丹群島不到 150 公里；東部對外交通脆弱", "國民黨穩定票倉"], ["indigenous", "agriculture", "tourism", "remote", "outlying_island", "disaster_prone"], { lean: "偏藍", mil: m(1, 0, 2, { note: "空軍設施所在" }), src: ["tw_pop", "tw_elect", "tw_forces"] });
+p("TW-ILA", ["東北角農業與觀光縣，雪山隧道縮短與臺北的距離", "蘇澳港與漁港，海軍設施所在；過去選舉偏綠"], ["agriculture", "tourism", "fishery", "port"], { mil: m(1, 2, 0, { note: "海軍設施所在" }), src: ["tw_forces"] });
+p("TW-HUA", ["觀光與水泥、非金屬礦產業為主，原住民人口全台最多（約 9.5 萬）", "2024-04-03 規模 7.2 強震造成 18 死、蘇花公路中斷，觀光人次大跌；之後颱風再度重創山區道路", "過去選舉偏藍；東部對外交通脆弱，是災防與韌性議題的代表"], ["tourism", "indigenous", "quake_risk", "disaster_prone", "remote", "mountain"], { lean: "偏藍", mil: m(1, 0, 3, { note: "空軍主要設施所在" }), src: ["tw_hualien", "tw_ncdr", "tw_pop", "tw_elect", "tw_forces"] });
+p("TW-TTT", ["原住民人口全台第三（約 7.9 萬），農業（釋迦、茶）與觀光為主", "蘭嶼屬臺東縣，距菲律賓巴丹群島不到 150 公里；東部對外交通脆弱", "過去選舉偏藍"], ["indigenous", "agriculture", "tourism", "remote", "outlying_island", "disaster_prone"], { lean: "偏藍", mil: m(1, 0, 2, { note: "空軍設施所在" }), src: ["tw_pop", "tw_elect", "tw_forces"] });
 p("TW-PEN", ["台灣海峽中的離島縣，觀光、漁業為主，風大、海上交通是生活命脈", "戰略位置在海峽中間，但居民人口少、基礎建設有限"], ["outlying_island", "tourism", "fishery", "remote"], { mil: m(3, 2, 1, { note: "離島防衛重點之一" }), src: ["tw_forces"] });
-p("TW-KIN", ["最靠近中國大陸的離島縣，與廈門隔海相望；小三通、觀光、高粱酒", "戰地歷史濃厚；國民黨穩定票倉；2025 年人口減少幅度為全台最大（約 2.9%）"], ["frontline_island", "outlying_island", "tourism", "depopulating", "integration_zone"], { lean: "偏藍", mil: m(3, 1, 0, { note: "前線離島防衛重點" }), src: ["tw_pop", "tw_elect", "cn_fujian"] });
-p("TW-LIE", ["馬祖列島（南竿、北竿、莒光、東引），全台人口最少，戶量最高", "與福州相望；國民黨穩定票倉；2025 年人口減少約 2.6%"], ["frontline_island", "outlying_island", "tourism", "depopulating", "remote", "integration_zone"], { lean: "偏藍", mil: m(3, 1, 0, { note: "前線離島防衛重點" }), src: ["tw_pop", "tw_elect", "cn_fujian"] });
+p("TW-KIN", ["最靠近中國大陸的離島縣，與廈門隔海相望；小三通、觀光、高粱酒", "戰地歷史濃厚；過去選舉偏藍；2025 年人口減少幅度為全台最大（約 2.9%）"], ["frontline_island", "outlying_island", "tourism", "depopulating", "integration_zone"], { lean: "偏藍", mil: m(3, 1, 0, { note: "前線離島防衛重點" }), src: ["tw_pop", "tw_elect", "cn_fujian"] });
+p("TW-LIE", ["馬祖列島（南竿、北竿、莒光、東引），全台人口最少，戶量最高", "與福州相望；過去選舉偏藍；2025 年人口減少約 2.6%"], ["frontline_island", "outlying_island", "tourism", "depopulating", "remote", "integration_zone"], { lean: "偏藍", mil: m(3, 1, 0, { note: "前線離島防衛重點" }), src: ["tw_pop", "tw_elect", "cn_fujian"] });
 p("TW-KEE", ["北部主要港口，基隆港旁的天然氣接收站（協和電廠）是北部電力與進口能源節點", "港務、軍港與雨都，傾向偏藍"], ["port", "energy_hub", "lng", "services"], { mil: m(1, 2, 0, { note: "海軍設施所在" }), src: ["tw_keelung", "tw_forces"] });
 
 // ───────────── 中國 ─────────────

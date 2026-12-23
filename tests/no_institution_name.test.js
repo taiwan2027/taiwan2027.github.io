@@ -21,3 +21,14 @@ test("打包進遊戲的檔案、測試與工具都沒有真實民調機構名�
   }
   assert.deepEqual(bad, []);
 });
+
+test("打包進遊戲的檔案沒有真實政黨名稱；真實政黨的參考資料（src/data/parties.js）不被遊戲引用", () => {
+  const REF = "src/data/parties.js", REAL = /民進黨|國民黨|民眾黨|民主進步黨/, bad = [];
+  for (const p of walk(join(root, "src")).concat(join(root, "index.html"))) {
+    const rel = relative(root, p).replaceAll("\\", "/"), text = readFileSync(p, "utf8");
+    if (rel === REF) continue;
+    if (REAL.test(text)) bad.push(rel);
+    assert.ok(!/["'][^"']*\/parties\.js["']/.test(text), `${rel} 引用了 ${REF}`);
+  }
+  assert.deepEqual(bad, []);
+});
