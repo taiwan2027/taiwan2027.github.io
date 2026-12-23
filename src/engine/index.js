@@ -24,5 +24,5 @@ export { setForces, forcesOf, forcePool, SECTORS, STANCES, STANCE_HINT } from ".
 export { keepersView, lastPageView, writeLastPage, recalledPages, turnedPages, pageTitle, pageChoice } from "./register.js";
 export { recallsFor } from "./events.js";
 export { chainWho, chainPage } from "./chains.js";
-export { latestPoll, nccuPrev, nccuRead } from "./nccu.js";
+export { latestPoll, yearlyPrev, yearlyRead } from "./yearlyPoll.js";
 export { stanceView } from "./stance.js";

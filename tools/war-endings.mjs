@@ -148,7 +148,7 @@ function play({ seed, party, strategy, turns, page }) {
     if (cabinetMissing(S).length) autofillCabinet(S); // 內閣有空缺就先補滿
     if (!endTurn(S).ok) continue;
     page?.quarter(S);
-    if (S.nccuPage) (sum.mood ??= []).push({ ...S.mood.years.at(-1), war: ["blockade", "war", "ceasefire"].includes(S.phase) });
+    if (S.yearlyPage) (sum.mood ??= []).push({ ...S.mood.years.at(-1), war: ["blockade", "war", "ceasefire"].includes(S.phase) });
     for (const x of S.results ?? []) if (x.turnout) sum.to.push([x.turnout.kind, x.turnout.pct]);
     S.results = [];
     sum.q++; sum.budget += country(S).budget; sum.approval += country(S).approval;

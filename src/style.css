@@ -334,7 +334,7 @@ table.fisc .up{color:var(--blue)}table.fisc .down{color:var(--red)}
 @media (max-width:760px){.mast-turn:has(.aphint button){display:grid;grid-template-columns:auto 1fr;gap:8px 18px}.aphint:has(button){grid-column:1/-1;max-width:none}#cabinetCard{scroll-margin-top:265px}}
 /* 財政明細 */
 .fiscwhy{font-size:14px;margin:4px 0 8px}.fiscwhy summary{cursor:pointer}.fiscwhy table{width:100%;margin:4px 0}.fiscwhy td{padding:2px 0;border-bottom:1px solid var(--hair)}.fiscwhy td:last-child{text-align:right;white-space:nowrap;padding-left:8px}.fiscwhy .neg{color:var(--red)}
-/* 政大定期民調：一族一色，實線虛線分類，右端標數值 */
+/* 年度民意調查：一族一色，實線虛線分類，右端標數值 */
 .ncf{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#d9540f,#e76624);--c3:light-dark(#00b894,#00a888);--c0:var(--muted);margin:14px 0;border-top:1px solid var(--hair);padding-top:8px}.ncf figcaption{font-weight:700}
 .ncf .key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;margin:4px 0}.ncf .key svg{width:26px;height:8px;margin-right:4px;vertical-align:middle}
 .ncf line,.ncf polyline{fill:none;stroke-width:2;stroke-linejoin:round}.ncf .c1{stroke:var(--c1)}.ncf .c2{stroke:var(--c2)}.ncf .c3{stroke:var(--c3)}.ncf .c0{stroke:var(--c0)}

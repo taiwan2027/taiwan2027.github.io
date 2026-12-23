@@ -21,7 +21,7 @@ import { drawTrial, trialTick } from "./trial.js";
 import { moodTick } from "./turnout.js";
 import { drawSeat, seatTick, seatWarMult } from "./seat.js";
 import { drawKm, kmTick } from "./kinmen.js";
-import { moodNote } from "./nccu.js";
+import { moodNote } from "./yearlyPoll.js";
 import { stanceOn, stanceTick, waitMult, waitGate, pressBonus, talksInstead } from "./stance.js";
 const PRESSURE_POOL = [...STORY_EVENTS, ...LATE_EVENTS];
 

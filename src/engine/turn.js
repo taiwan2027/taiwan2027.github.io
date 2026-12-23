@@ -6,7 +6,7 @@ import { randInt } from "./rng.js";
 import { goalsTick } from "./goals.js";
 import { pickEvent, scheduleEvent, eventText, eventHeadline, passesCommonFilters, EVENT_MAP } from "./events.js";
 import { advancePolls } from "./polls.js";
-import { moodTick } from "./nccu.js";
+import { moodTick } from "./yearlyPoll.js";
 import { advancePolitics } from "./politics.js";
 import { checkStreakEndings, checkTimeLimit } from "./endings.js";
 import { advanceWorld, advanceStory } from "./world.js";
@@ -155,7 +155,7 @@ export function endTurn(S) {
 
   // 民調：更新真實民意並做例行民調（每季三次月度漂移，之後的選舉與事件條件都依此）
   for (let i = 0; i < MONTHS_PER_TURN; i++) advancePolls(S);
-  S.nccuPage = moodTick(S)?.y ?? null; // 政大定期民調（每年第三季）：畫面看完就清掉
+  S.yearlyPage = moodTick(S)?.y ?? null; // 年度民意調查（每年第三季）：畫面看完就清掉
   if (S.player === "taiwan") {
     // 台灣依憲政體制運作：總統與立委選舉、不信任案、公投等見 politics.js；不使用通用的「每 12 回合選舉」
     advancePolitics(S);

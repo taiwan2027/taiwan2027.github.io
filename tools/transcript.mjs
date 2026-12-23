@@ -1,6 +1,6 @@
 // 把一局裡玩家看到的文字照順序寫成 Markdown（給人從頭讀到尾，檢查劇情）。由 war-endings.mjs 的 TEXT 模式呼叫。
 import { mkdirSync, writeFileSync } from "node:fs";
-import { choiceViews, eventText, roleOf, roleLabel, nccuRead, latestPoll, recalledPages, recallsFor, chainPage, pageTitle, pageChoice } from "../src/engine/index.js";
+import { choiceViews, eventText, roleOf, roleLabel, yearlyRead, latestPoll, recalledPages, recallsFor, chainPage, pageTitle, pageChoice } from "../src/engine/index.js";
 import { eventPerson } from "../src/ui/portrait.js";
 import { PARTIES } from "../src/data/politics.js";
 
@@ -15,7 +15,7 @@ export function transcript(play, job, dir, no) {
       const r = roleOf(S), at = `${PARTIES[S.politics.presidentParty].name}執政`;
       out.push(`\n## ${S.year} 年第 ${S.quarter ?? Math.ceil(S.month / 3)} 季（第 ${S.turn} 回合）　${r === "caucus" ? roleLabel(S) : ROLE[r]}｜${PHASE[S.phase ?? "peace"]}｜緊張 ${S.tension}｜${at}`);
       if (role && role !== r) out.push(`**身分改變：${ROLE[role]} → ${ROLE[r]}**`); role = r;
-      if (S.nccuPage) out.push(`> 政大定期民調：${nccuRead(S, latestPoll(S))}`);
+      if (S.yearlyPage) out.push(`> 年度民意調查：${yearlyRead(S, latestPoll(S))}`);
       for (const x of S.results ?? []) out.push(`> 簽呈｜${x.title}${x.lead ? `：${x.lead}` : ""}　${(x.rows ?? []).map((y) => y.join(" ")).join("；")}${x.impact ? `　影響：${x.impact}` : ""}`);
       const l = fresh(S); if (l.length) out.push(l.map((x) => `- ${x}`).join("\n"));
     },

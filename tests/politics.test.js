@@ -147,7 +147,7 @@ test("委託民調：花預算換取更小的誤差；每回合每題一次；�
   c.budget = 50;
   assert.ok(commissionPoll(S, "vote_hc", "standard").ok);
   assert.equal(pollSeries(S, "vote_ca").at(-1).n, POLL_TIERS.standard.n);
-  // 統獨立場改由每年第三季的政大定期民調提供，不能委託，也不扣錢
+  // 統獨立場改由每年第三季的年度民意調查提供，不能委託，也不扣錢
   for (const k of ["stance", "statusQuo", "independence", "unification"]) assert.equal(commissionPoll(S, k, "standard").ok, false, k);
   assert.equal(c.budget, 50 - POLL_TIERS.standard.cost);
 });

@@ -1,21 +1,22 @@
-// 政大選舉研究中心定期民調（台灣玩家）：每年第三季自動出現一次，不花行動點與財政。
+// 年度民意調查（台灣玩家）：每年第三季自動出現一次，不花行動點與財政。
 // 量的是 polls.truth 的同一份真實民意；這裡只多管認同、六類的細分，以及兩岸風險升降帶來的震盪。
 // S.mood：tw／cn 認同真值、forever／fast／quick 細分比例、ref 民眾習慣的風險、a* 長期基準、ev 這一年的大事、years 歷年結果。
 import { country, shiftOpinion, applyEffects, addLog } from "./state.js";
 import { gaussOf, subSeed } from "./rng.js";
-import { STANCE_REAL, IDENTITY_REAL, STANCE_START } from "../data/nccu.js";
+import { STANCE_REAL, IDENTITY_REAL, STANCE_START } from "../data/yearlyPoll.js";
 
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), r1 = (v) => Math.round(v * 10) / 10;
 /** 階段讓民眾多感受到的風險（遊戲設計：歷史上沒有發生過）。 */
 const PHASE_RISK = { crisis: 5, blockade: 25, war: 45, ceasefire: 10 };
 /** 風險離開平常 CALM 點以內不算震盪；UP／DOWN 是每超過一點的影響；KEEP 是留下來的比例；BIG 以上要說明原因。 */
 export const CALM = 9, UP = { ind: 0.08, uni: -0.03, tw: 0.055 }, DOWN = { ind: -0.06, uni: 0.022, tw: -0.06 }, KEEP = 0.35, BIG = 3;
-const NEUTRAL = 40; // 政黨偏好的中立比例（遊戲設計：遊戲內政黨是虛構的，沒有對應的政大資料）
+const NEUTRAL = 40; // 政黨偏好的中立比例（遊戲設計：遊戲內政黨是虛構的，沒有對應的歷史資料）
 
 const riskOf = (S) => S.tension + (PHASE_RISK[S.phase] ?? 0);
 export function moodOf(S) {
   if (S.mood) return S.mood;
   const L = STANCE_REAL[2026], I = IDENTITY_REAL[2026], t = country(S).polls.truth;
+  // 下面的亂數標籤不會顯示；改掉會讓同一個種子的結果全變，所以保留。
   return (S.mood = { rng: subSeed(Math.floor(country(S).polls.rng ?? 1), "nccu"), tw: I[0], cn: I[2], atw: I[0], ind: t.independence, uni: t.unification, forever: L[3] / (L[2] + L[3]), fast: L[5] / (L[4] + L[5]), quick: L[0] / (L[0] + L[1]), ref: riskOf(S), ev: [], years: [] });
 }
 
@@ -61,8 +62,8 @@ function survey(S, m) {
   m.ev = m.ev.filter((x) => S.turn - x.t < 4);
   m.years.push(row);
   const v = 100 - st[6]; // 事件與門檻讀的顯示值：扣掉無反應、三類合計 100
-  for (const [key, n] of [["statusQuo", st[2] + st[3]], ["independence", st[4] + st[5]], ["unification", st[0] + st[1]]]) c.polls.shown[key] = { turn: S.turn, year: S.year, month: S.month, value: r1((n / v) * 100), margin: 1.5, n: 4000, kind: "nccu" };
-  addLog(S, `政大定期民調：${nccuRead(S, row)}`);
+  for (const [key, n] of [["statusQuo", st[2] + st[3]], ["independence", st[4] + st[5]], ["unification", st[0] + st[1]]]) c.polls.shown[key] = { turn: S.turn, year: S.year, month: S.month, value: r1((n / v) * 100), margin: 1.5, n: 4000, kind: "yearly" };
+  addLog(S, `年度民意調查：${yearlyRead(S, row)}`);
   return row;
 }
 const START_ROW = { y: 2026, st: STANCE_REAL[2026], id: IDENTITY_REAL[2026], pa: null };
@@ -71,23 +72,23 @@ export const latestPoll = (S) => (S.mood ? lastYear(S.mood) : START_ROW);
 
 /** 反對「先答應統一前提」的人：永遠維持現狀加上兩類獨立。 */
 export const wary = (S) => { const s = latestPoll(S).st; return s[3] + s[4] + s[5]; };
-/** 答應談統一的民意代價（政府支持率），隨最近一次政大民調變動；約 60% 時是 2 點。 */
+/** 答應談統一的民意代價（政府支持率），隨最近一次年度民意調查變動；約 60% 時是 2 點。 */
 export const talkCost = (S) => clampN(Math.round((wary(S) - 48) / 6), 0, 6);
 /** 答應了一次：付出民意，並引起反彈。 */
 export function talkBacklash(S, push) {
   const n = talkCost(S);
-  if (n) { applyEffects(S, { approval: -n }); addLog(S, `最近一次政大民調有 ${r1(wary(S))}% 選永遠維持現狀或獨立：答應談，支持率再少 ${n}。`); }
+  if (n) { applyEffects(S, { approval: -n }); addLog(S, `最近一次年度民意調查有 ${r1(wary(S))}% 選永遠維持現狀或獨立：答應談，支持率再少 ${n}。`); }
   moodShock(S, { ind: push * 0.12, uni: -push * 0.03, tw: push * 0.08 });
 }
 
 const inner = (t) => t.replaceAll("「", "『").replaceAll("」", "』"); // 事件名放進引號裡
 /** 一句白話解讀：和前一次比，動最多的是哪一類。 */
-export function nccuRead(S, row) {
+export function yearlyRead(S, row) {
   const ys = S.mood.years, i = ys.indexOf(row), prev = i > 0 ? ys[i - 1] : START_ROW;
   const grp = (s) => ({ 維持現狀: s[2] + s[3], 獨立: s[4] + s[5], 統一: s[0] + s[1] }), a = grp(row.st), b = grp(prev.st);
   const [name, d] = Object.entries(a).map(([k, v]) => [k, r1(v - b[k])]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
   const why = row.ev.length ? `這一年發生了${row.ev.map((x) => `「${inner(x)}」`).join("和")}。` : ["war", "blockade"].includes(S.phase) ? "這一年仗還在打。" : "找不到單獨一件大事，比較像是前幾年慢慢累積下來的。";
   return `每 100 個人裡，約 ${Math.round(a.維持現狀)} 個選維持現狀，${Math.round(a.獨立)} 個偏獨立，${Math.round(a.統一)} 個偏統一。${Math.abs(d) < 1 ? "和前一次幾乎一樣。" : `和前一次比，選${name}的${d > 0 ? "多" : "少"}了 ${Math.abs(d)} 個百分點。`}${row.big && Math.abs(d) >= 2 ? `今年變動比較大，${why}` : ""}`;
 }
-export const nccuPrev = (S, row) => { const ys = S.mood?.years ?? [], i = ys.indexOf(row); return i > 0 ? ys[i - 1] : START_ROW; };
+export const yearlyPrev = (S, row) => { const ys = S.mood?.years ?? [], i = ys.indexOf(row); return i > 0 ? ys[i - 1] : START_ROW; };
 export { STANCE_START };

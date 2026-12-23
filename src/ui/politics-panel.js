@@ -10,7 +10,7 @@ import { POLL_TIERS, PARTIES, REFERENDUM_BY_ID } from "../data/politics.js";
 import { partySection } from "./p2-panel.js";
 import { groupsHtml, groupView, groupIds, secHtml } from "./groups-view.js";
 import { POLITICS_PAGES } from "../data/ui-groups.js";
-import { nccuCharts, bindNccu } from "./nccu.js";
+import { yearlyCharts, bindYearly } from "./yearlyPoll.js";
 import { cabinetPage, focusPage } from "./hoi-panel.js";
 import { hoiOp } from "../engine/statecraft.js";
 import { country, pollValue, roleOf } from "../engine/index.js";
@@ -109,7 +109,7 @@ function pollSection(S, st) {
     if (!r.group) return row(r, `<button data-pol="poll" data-id="${r.issue}" title="委託民調以縮小誤差">委託調查</button>`);
     if (seenGroup.has(r.group)) return "";
     seenGroup.add(r.group);
-    if (r.group === "stance") return ""; // 統獨改看上面的政大定期民調
+    if (r.group === "stance") return ""; // 統獨改看上面的年度民意調查
     // 同一群組（統獨三類、政黨支持）一張卡：三段式橫條＋各項數字，一個按鈕一次調查、只花一次費用
     const members = rows.filter((x) => x.group === r.group && x.entry);
     const bar = members.map((m, i) => `<span class="seg seg${i}" style="width:${m.entry.value}%" title="${esc(m.label)} ${m.entry.value}%">${m.entry.value >= 8 ? esc(m.label.replace(/^傾向|^政黨支持：/, "")) : ""}</span>`).join("");
@@ -117,8 +117,8 @@ function pollSection(S, st) {
     return `<div class="groupcard"><div class="grouphead">${title}<button data-pol="poll" data-id="${r.group}" title="一次調查整組，只花一次費用">委託政黨支持度民調</button></div>
       <div class="segbar">${bar}</div>${members.map((m) => row(m, "")).join("")}</div>`;
   }).join("");
-  const nccu = S.player === "taiwan" ? `<div class="card small"><strong>政大選舉研究中心定期民調</strong><p>每年第三季自動出現，不用行動點，也不用委託。它影響答應談統一時要付的民意代價、選舉時的政黨支持，以及國會願不願意讓統一文件排審。</p>${nccuCharts(S)}</div>` : "";
-  return `${nccu}<div class="card"><strong>民調偵測系統</strong>
+  const yearly = S.player === "taiwan" ? `<div class="card small"><strong>年度民意調查</strong><p>每年第三季自動出現，不用行動點，也不用委託。它影響答應談統一時要付的民意代價、選舉時的政黨支持，以及國會願不願意讓統一文件排審。</p>${yearlyCharts(S)}</div>` : "";
+  return `${yearly}<div class="card"><strong>民調偵測系統</strong>
     <p class="small">畫面上看到的是「民調顯示值」，已含抽樣誤差與非抽樣誤差；真實民意是隱藏的。例行民調每回合免費但樣本小（n=500）；委託民調花財政換取較小的誤差。折線陰影＝95% 誤差範圍，圓點＝委託調查。事件與選舉都依真實民意運作，所以單一民調可能誤導。</p>
     <div class="tiers">${tiers}</div></div>
     <div class="card pollcard">${body}</div>`;
@@ -205,7 +205,7 @@ export function renderCivic(S, ui) {
 /** 綁定事件。getState：取得目前的 S；handle：main.js 的統一結果處理（提示＋存檔＋重畫）；prompt：顯示待決事件。 */
 export function bindCivic({ getState, getUi, handle, prompt }) {
   const root = document; // 政治分頁與情報分頁都用 data-pol
-  bindNccu(root);
+  bindYearly(root);
   const run = (result) => { handle(result); if (getState().pendingEvent) prompt(); };
   root.addEventListener("change", (e) => {
     const el = e.target.closest("[data-pol]");

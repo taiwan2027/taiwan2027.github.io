@@ -6,7 +6,7 @@ import {
   POLL_DEFS, POLL_GROUPS, POLL_INIT, POLL_ISSUES, POLL_TIERS, ROUTINE_POLL, COMMISSIONED_NON_SAMPLING,
   POLL_HISTORY_CAP, START,
 } from "../data/politics.js";
-import { STANCE_START, STANCE_REAL } from "../data/nccu.js";
+import { STANCE_START, STANCE_REAL } from "../data/yearlyPoll.js";
 import { OPP_GROWTH } from "../data/goals.js";
 import { gaussOf, subSeed } from "./rng.js";
 import { country, addLog, ok, fail } from "./state.js";
@@ -20,7 +20,7 @@ export const issuesOf = (id) => POLL_ISSUES[id] ?? [];
 export function initPolls(S, id, c) {
   c.polls = {
     rng: subSeed(S.rng, "polls:" + id),
-    truth: { ...(POLL_INIT[id] ?? {}), ...(id === "taiwan" && S.player === "taiwan" ? STANCE_START : {}) }, // 台灣局的統獨從政大 2026 年 6 月的數字開始
+    truth: { ...(POLL_INIT[id] ?? {}), ...(id === "taiwan" && S.player === "taiwan" ? STANCE_START : {}) }, // 台灣局的統獨從公開學術民調 2026 年 6 月的數字開始
     shown: {},      // issue → 最新一筆 { turn, year, month, value, margin, n, kind }
     history: {},    // issue → 依時間排序的陣列（UI 畫折線用）
     commissioned: {}, // 議題或群組 → 最近一次委託的回合（每回合每題最多一次）
@@ -122,7 +122,7 @@ export function runRoutinePolls(S, c = country(S)) {
   const done = new Set();
   for (const issue of issuesOf(id)) {
     const g = groupOf(issue);
-    if (g === "stance" && c.polls.shown[issue] && S.player === "taiwan") continue; // 統獨只看每年第三季的政大定期民調（src/engine/nccu.js）
+    if (g === "stance" && c.polls.shown[issue] && S.player === "taiwan") continue; // 統獨只看每年第三季的年度民意調查（src/engine/yearlyPoll.js）
     if (g) { if (done.has(g)) continue; done.add(g); pollIssues(S, c, POLL_GROUPS[g], ROUTINE_POLL.n, "routine", ROUTINE_POLL.nonSampling); }
     else pollIssues(S, c, [issue], ROUTINE_POLL.n, "routine", ROUTINE_POLL.nonSampling);
   }
@@ -144,7 +144,7 @@ export const GROUP_LABELS = { vote: "政黨支持度" };
 export function commissionPoll(S, issue, tier = "standard") {
   const c = country(S), t = POLL_TIERS[tier];
   const isGroup = issue in POLL_GROUPS;
-  if (issue === "stance" || groupOf(issue) === "stance") return fail("統獨立場改看每年第三季的政大定期民調，不另外委託。");
+  if (issue === "stance" || groupOf(issue) === "stance") return fail("統獨立場改看每年第三季的年度民意調查，不另外委託。");
   const g = isGroup ? issue : groupOf(issue), key = g ?? issue;
   const issues = g ? POLL_GROUPS[g] : [issue];
   if ((!isGroup && !POLL_DEFS[issue]) || !t) return fail("無效的民調議題或規格。");

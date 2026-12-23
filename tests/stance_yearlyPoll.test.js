@@ -1,14 +1,14 @@
-// 對岸對三黨的反應、強硬路線的代價（src/engine/stance.js）與政大定期民調（src/engine/nccu.js）。
+// 對岸對三黨的反應、強硬路線的代價（src/engine/stance.js）與年度民意調查（src/engine/yearlyPoll.js）。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, endTurn, resolveEvent, getPendingEvent, choiceViews, eventText, continueAfterTerm, serialize, deserialize, actionStatus, performAction, latestPoll, nccuRead, stanceView, EVENT_MAP, roleOf } from "../src/engine/index.js";
+import { createGame, endTurn, resolveEvent, getPendingEvent, choiceViews, eventText, continueAfterTerm, serialize, deserialize, actionStatus, performAction, latestPoll, yearlyRead, stanceView, EVENT_MAP, roleOf } from "../src/engine/index.js";
 import { stanceOf, stanceTick, stanceOn, waitMult, waitGate, provoked, signFrame, HARD, OUT_CAP, RULING, pressBonus } from "../src/engine/stance.js";
-import { moodTick, moodOf, talkCost, wary } from "../src/engine/nccu.js";
+import { moodTick, moodOf, talkCost, wary } from "../src/engine/yearlyPoll.js";
 import { armsUpkeep, ARMS_FREE } from "../src/engine/turn.js";
 import { startWar } from "../src/engine/wartime.js";
 import { takeDue } from "../src/engine/events.js";
 import { TALK_SCRIPT } from "../src/data/events/script_talk.js";
-import { STANCE_REAL, IDENTITY_REAL } from "../src/data/nccu.js";
+import { STANCE_REAL, IDENTITY_REAL } from "../src/data/yearlyPoll.js";
 
 const game = (party = "hc", seed = 3) => createGame({ seed, player: "taiwan", party });
 const sum = (v) => v.reduce((a, b) => a + b, 0);
@@ -70,8 +70,8 @@ test("簽統一框架：民意不到就被退回，付出民調與團結，也�
   assert.ok(back >= 28, `${back}/40`);
 });
 
-// ───────── 政大定期民調 ─────────
-test("政大歷史數字：每一年加總 99.9–100.1；2026 年 6 月與公布的一致", () => {
+// ───────── 年度民意調查 ─────────
+test("年度民意調查的歷史數字：每一年加總 99.9–100.1；2026 年 6 月與公布的一致", () => {
   for (const [y, v] of [...Object.entries(STANCE_REAL), ...Object.entries(IDENTITY_REAL)]) assert.ok(Math.abs(sum(v) - 100) < 0.15, `${y} ${sum(v)}`);
   assert.deepEqual(STANCE_REAL[2026], [1.3, 6.3, 25.5, 34.4, 21.7, 4.5, 6.4]); assert.deepEqual(IDENTITY_REAL[2026], [63.1, 30.7, 2.5, 3.7]);
 });
@@ -81,7 +81,7 @@ test("每年第三季剛好一次，執政和在野都有，不花行動點；�
     const S = game(party, 11), pages = [];
     for (let i = 0; i < 12; i++) {
       if (S.gameOver && !(S.gameOver.continuable && continueAfterTerm(S).ok)) break;
-      endTurn(S); if (S.nccuPage) { pages.push(S.nccuPage); assert.equal(Math.ceil(S.month / 3), 3); assert.equal(S.nccuPage, S.year); }
+      endTurn(S); if (S.yearlyPage) { pages.push(S.yearlyPage); assert.equal(Math.ceil(S.month / 3), 3); assert.equal(S.yearlyPage, S.year); }
       for (let g = 0; S.pendingEvent && g < 12; g++) { const e = getPendingEvent(S); assert.ok(eventText(S, e)); resolveEvent(S, choiceViews(S, e).find((v) => v.available).index); }
     }
     assert.deepEqual(pages, [2027, 2028, 2029].slice(0, pages.length)); assert.ok(pages.length >= 2);
@@ -97,7 +97,7 @@ test("平靜年小動、兩岸風險大升時大動並說明原因；最大宗�
     const a = game("hc", seed); a.tension = 45; const ca = years(a, 4); for (let i = 1; i < ca.length; i++) { calm += mv(ca[i], ca[i - 1]); n++; assert.ok(mv(ca[i], ca[i - 1]) < 6); }
     const b = game("hc", seed); b.tension = 45; const cb = years(b, 4, (S, q) => { if (q === 8) { S.phase = "blockade"; S.tension = 85; } });
     const hit = cb.findIndex((r, i) => i && r.st[4] + r.st[5] - cb[i - 1].st[4] - cb[i - 1].st[5] > 3); assert.ok(hit > 0, `種子 ${seed} 封鎖後沒有大動`); crisis += mv(cb[hit], cb[hit - 1]);
-    assert.ok(cb.some((r) => r.big && r.ev.includes("對岸封鎖"))); assert.match(nccuRead(b, cb.find((r) => r.ev.includes("對岸封鎖") && r.big)), /對岸封鎖/);
+    assert.ok(cb.some((r) => r.big && r.ev.includes("對岸封鎖"))); assert.match(yearlyRead(b, cb.find((r) => r.ev.includes("對岸封鎖") && r.big)), /對岸封鎖/);
     for (const r of [...ca, ...cb]) assert.ok(r.st[2] + r.st[3] > r.st[4] + r.st[5] && r.st[2] + r.st[3] > r.st[0] + r.st[1]);
   }
   assert.ok(crisis / 20 > (calm / n) * 2.5, `${calm / n} ${crisis / 20}`);
@@ -116,10 +116,10 @@ test("衝擊過後部分回復，留下一部分；民意越不想談，答應�
   const a = S.countries.taiwan.approval; stanceOn(S, EVENT_MAP.tk_table.choices[1], EVENT_MAP.tk_table); assert.equal(S.countries.taiwan.approval, a - talkCost(S));
 });
 
-test("中國玩家沒有政大民調；沒有 mood 的舊存檔讀入後照樣能玩", () => {
-  const C = createGame({ seed: 4, player: "china" }); for (let i = 0; i < 4; i++) { endTurn(C); assert.equal(C.nccuPage, null); for (let g = 0; C.pendingEvent && g < 9; g++) resolveEvent(C, 0); }
+test("中國玩家沒有年度民意調查；沒有 mood 的舊存檔讀入後照樣能玩", () => {
+  const C = createGame({ seed: 4, player: "china" }); for (let i = 0; i < 4; i++) { endTurn(C); assert.equal(C.yearlyPage, null); for (let g = 0; C.pendingEvent && g < 9; g++) resolveEvent(C, 0); }
   assert.ok(!C.mood);
-  const S = game("hc", 8); delete S.mood; delete S.story.st; delete S.nccuPage; const old = deserialize(serialize(S));
+  const S = game("hc", 8); delete S.mood; delete S.story.st; delete S.yearlyPage; const old = deserialize(serialize(S));
   for (let i = 0; i < 4 && !old.gameOver; i++) { endTurn(old); for (let g = 0; old.pendingEvent && g < 12; g++) resolveEvent(old, 0); }
   assert.ok(old.mood.years.length >= 1);
 });

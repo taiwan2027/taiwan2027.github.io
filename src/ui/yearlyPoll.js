@@ -1,6 +1,6 @@
-// 政大選舉研究中心定期民調：每年第三季的一頁，以及「民調」分頁裡同樣的三張圖。
-import { latestPoll, nccuPrev, nccuRead } from "../engine/index.js";
-import { STANCE_REAL, IDENTITY_REAL, STANCE_LABELS, IDENTITY_LABELS, NCCU_SOURCE, NCCU_NOTE } from "../data/nccu.js";
+// 年度民意調查：每年第三季的一頁，以及「民調」分頁裡同樣的三張圖。
+import { latestPoll, yearlyPrev, yearlyRead } from "../engine/index.js";
+import { STANCE_REAL, IDENTITY_REAL, STANCE_LABELS, IDENTITY_LABELS, YEARLY_NOTE } from "../data/yearlyPoll.js";
 import { PARTIES } from "../data/politics.js";
 import { hideEventModal } from "./overlay.js";
 
@@ -17,7 +17,7 @@ function chart(id, title, labels, styles, rows, note) {
   const lines = labels.map((_, i) => `<polyline class="${styles[i][0]}"${styles[i][1] ? ` stroke-dasharray="${styles[i][1]}"` : ""} points="${rows.map(([q, v]) => `${x(q).toFixed(1)},${y(v[i]).toFixed(1)}`).join(" ")}"/><circle class="${styles[i][0]}" cx="${x(last[0])}" cy="${y(last[1][i])}" r="3.5"/>`).join("");
   let at = -99; // 右端標籤由上往下排，太近就往下推
   const ends = labels.map((_, i) => [last[1][i], i]).sort((a, b) => b[0] - a[0]).map(([v]) => { at = Math.max(y(v) + 4, at + 13); return `<text class="v" x="${x(last[0]) + 7}" y="${at}">${v.toFixed(1)}</text>`; }).join("");
-  const sim = last[0] > 2026 && y0 < 2026 ? `<rect class="sim" x="${x(2026)}" y="${T}" width="${x(last[0]) - x(2026)}" height="${H - T - B}"/><line class="cut" x1="${x(2026)}" x2="${x(2026)}" y1="${T}" y2="${H - B}"/><text x="${x(2026) - 5}" y="${T - 5}" text-anchor="end">政大公布 ←</text><text x="${x(2026) + 5}" y="${T - 5}">→ 遊戲模擬</text>` : "";
+  const sim = last[0] > 2026 && y0 < 2026 ? `<rect class="sim" x="${x(2026)}" y="${T}" width="${x(last[0]) - x(2026)}" height="${H - T - B}"/><line class="cut" x1="${x(2026)}" x2="${x(2026)}" y1="${T}" y2="${H - B}"/><text x="${x(2026) - 5}" y="${T - 5}" text-anchor="end">歷史資料 ←</text><text x="${x(2026) + 5}" y="${T - 5}">→ 遊戲模擬</text>` : "";
   const key = labels.map((l, i) => `<span><svg viewBox="0 0 26 8" aria-hidden="true"><line class="${styles[i][0]}" x1="1" x2="25" y1="4" y2="4"${styles[i][1] ? ` stroke-dasharray="${styles[i][1]}"` : ""}/></svg>${l}</span>`).join("");
   const table = `<details><summary>看數字表</summary><div class="tw"><table><tr><th>年</th>${labels.map((l) => `<th>${l}</th>`).join("")}</tr>${[...rows].reverse().map(([q, v]) => `<tr><td>${q}${q > 2026 ? "（模擬）" : ""}</td>${v.map((n) => `<td>${n.toFixed(1)}</td>`).join("")}</tr>`).join("")}</table></div></details>`;
   return `<figure class="ncf" data-rows='${JSON.stringify(rows)}' data-labels='${JSON.stringify(labels)}' data-x="${y0},${y1}"><figcaption>${title}（%）</figcaption><div class="key">${key}</div>
@@ -27,16 +27,16 @@ function chart(id, title, labels, styles, rows, note) {
 
 const join = (real, S, key) => [...Object.entries(real).map(([y, v]) => [Number(y), v]), ...(S.mood?.years ?? []).map((r) => [r.y, r[key]])];
 /** 三張圖與說明（字串）。 */
-export function nccuCharts(S) {
+export function yearlyCharts(S) {
   const ys = S.mood?.years ?? [], parties = ["hc", "ca", "xs"].map((p) => PARTIES[p].name).concat("中立或無反應");
   return `${chart("st", "統獨立場", STANCE_LABELS, STANCE, join(STANCE_REAL, S, "st"), "點圖上任何一年，看那一年的數字。")}
     ${chart("id", "臺灣人／中國人認同", IDENTITY_LABELS, IDENTITY, join(IDENTITY_REAL, S, "id"), "點圖上任何一年，看那一年的數字。")}
-    ${ys.length ? chart("pa", "政黨偏好", parties, PARTY, ys.map((r) => [r.y, r.pa]), "三個政黨都是虛構的，所以沒有政大的歷史資料，從遊戲開始才有。") : `<p class="small">政黨偏好從 2027 年第三季開始有資料。三個政黨都是虛構的，沒有政大的歷史數字。</p>`}
-    <p class="small src">${NCCU_SOURCE}。${NCCU_NOTE}</p>`;
+    ${ys.length ? chart("pa", "政黨偏好", parties, PARTY, ys.map((r) => [r.y, r.pa]), "三個政黨都是虛構的，從遊戲開始才有資料。") : `<p class="small">三個政黨都是虛構的，從遊戲開始才有資料（2027 年第三季起）。</p>`}
+    <p class="small src">${YEARLY_NOTE}</p>`;
 }
 
 /** 圖上滑過或點一下：直線停在最近的一年，下方寫出那一年的數字。 */
-export function bindNccu(root) {
+export function bindYearly(root) {
   const move = (e) => {
     const svg = e.target.closest?.(".ncs"); if (!svg) return;
     const f = svg.closest(".ncf"), rows = JSON.parse(f.dataset.rows), labels = JSON.parse(f.dataset.labels), [y0, y1] = f.dataset.x.split(",").map(Number), b = svg.getBoundingClientRect();
@@ -49,15 +49,15 @@ export function bindNccu(root) {
 
 const diff = (d) => (Math.abs(d) < 0.05 ? "持平" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`);
 /** 每年第三季自動出現的一頁。 */
-export function showNccu(S, onClose) {
-  const $ = (id) => document.getElementById(id), row = latestPoll(S), prev = nccuPrev(S, row), box = $("modalChoices");
+export function showYearly(S, onClose) {
+  const $ = (id) => document.getElementById(id), row = latestPoll(S), prev = yearlyPrev(S, row), box = $("modalChoices");
   $("modalMeta").textContent = `年度民調｜${row.y} 年第三季｜遊戲模擬`;
-  $("modalTitle").textContent = "政大選舉研究中心定期民調";
+  $("modalTitle").textContent = "年度民意調查";
   $("modalPerson").hidden = true;
-  $("modalText").textContent = nccuRead(S, row);
+  $("modalText").textContent = yearlyRead(S, row);
   const rows = (labels, a, b) => labels.map((l, i) => `<tr><td>${l}</td><td>${a[i].toFixed(1)}%</td><td>${b ? diff(a[i] - b[i]) : ""}</td></tr>`).join("");
-  const card = document.createElement("div"); card.className = "card small nccu";
-  card.innerHTML = `<table class="fisc"><tr><th>和前一次比（百分點）</th><th>今年</th><th>差別</th></tr>${rows(STANCE_LABELS, row.st, prev.st)}${rows(["認同：臺灣人", "認同：都是", "認同：中國人"], row.id, prev.id)}</table>${nccuCharts(S)}`;
+  const card = document.createElement("div"); card.className = "card small yearly";
+  card.innerHTML = `<table class="fisc"><tr><th>和前一次比（百分點）</th><th>今年</th><th>差別</th></tr>${rows(STANCE_LABELS, row.st, prev.st)}${rows(["認同：臺灣人", "認同：都是", "認同：中國人"], row.id, prev.id)}</table>${yearlyCharts(S)}`;
   const ok = document.createElement("button"); ok.className = "full"; ok.append("看完了"); ok.onclick = () => { hideEventModal(); onClose(); };
   box.replaceChildren(card, ok);
   $("modal").classList.add("open");

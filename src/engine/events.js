@@ -15,7 +15,7 @@ import { SPIRITS } from "../data/spirits.js";
 import { country, easeSpend, bookBudget, mem, addLog, applyEffects, ok, fail, GLOBAL_KEYS, monthsToTurns, quarterOf } from "./state.js";
 import { nextFloat } from "./rng.js";
 import { pollValue } from "./polls.js";
-import { moodNote } from "./nccu.js";
+import { moodNote } from "./yearlyPoll.js";
 import { polFields, runActs } from "./politics.js";
 import { POLL_DEFS } from "../data/politics.js";
 import { AXES as MAIN_AXES } from "../data/mainline.js";

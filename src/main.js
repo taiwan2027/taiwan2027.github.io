@@ -14,7 +14,7 @@ import { showEventModal, showEndingModal, showMemoConfirm, toast, showHandover, 
 import { ACTIONS } from "./data/actions.js";
 import { bindCivic, civicState } from "./ui/politics-panel.js";
 import { showStartScreen } from "./ui/start-screen.js";
-import { showNccu } from "./ui/nccu.js";
+import { showYearly } from "./ui/yearlyPoll.js";
 import { slideTabs, SPIN, TICK } from "./ui/kit.js";
 import { PLAYABLE_IDS } from "./data/playable.js";
 
@@ -95,7 +95,7 @@ function openCabinet() {
 }
 
 function promptPendingEvent() {
-  if (S.nccuPage && !S.gameOver) { S.nccuPage = null; showNccu(S, () => { refresh(); promptPendingEvent(); }); return; } // 每年第三季的政大定期民調
+  if (S.yearlyPage && !S.gameOver) { S.yearlyPage = null; showYearly(S, () => { refresh(); promptPendingEvent(); }); return; } // 每年第三季的年度民意調查
   if (S.results?.length) { const r = S.results.shift(); showResult(r, () => { refresh(); promptPendingEvent(); }); return; } // 選舉結果先於結局與事件
   if (S.gameOver) {
     showEndingModal(S.gameOver, {

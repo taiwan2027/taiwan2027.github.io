@@ -9,7 +9,7 @@ import { roleOf } from "./parliament.js";
 import { scheduleEvent } from "./events.js";
 import { endGame } from "./endings.js";
 import { extremeBrief } from "./extreme.js";
-import { talkBacklash, moodShock } from "./nccu.js";
+import { talkBacklash, moodShock } from "./yearlyPoll.js";
 
 const clampN = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 /** 北京對執政黨的預設反應：對綠拒絕官方往來、改用施壓；對藍有黨對黨的前提可談；對白先觀望。 */
