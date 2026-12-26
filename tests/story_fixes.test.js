@@ -3,7 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, continueAfterTerm, goalsView, eventText, serialize, deserialize, EVENT_MAP } from "../src/engine/index.js";
 import { startWar, warAlert, wartimeTick, warPhaseAct } from "../src/engine/wartime.js";
-import { takeDue, govTruceChance, deadlineOf, scheduleEvent, checkCondition } from "../src/engine/events.js";
+import { takeDue, govTruceChance, deadlineOf, scheduleEvent, checkCondition, checkAll, misfit } from "../src/engine/events.js";
+import { govLine, govStance } from "../src/engine/oppstory.js";
+import { guestOf } from "../src/ui/portrait.js";
 import { PRESSURE_AGAIN } from "../src/data/events/pressure_again.js";
 import { BILLS, billTitle } from "../src/data/bills.js";
 import { SIDELINES } from "../src/data/sidelines.js";
@@ -168,6 +170,28 @@ test("舊存檔沒有新欄位也能繼續玩", () => {
   old.tension = 90; old.phase = "crisis"; startWar(old, "escalation"); delete old.wartime.shown;
   for (let i = 0; i < 8; i++) { if (old.gameOver?.continuable) continueAfterTerm(old); if (old.gameOver) break; assert.ok(endTurn(old).ok); resolveAll(old, rnd); }
   assert.ok(old.turn > 10 || old.gameOver);
+});
+
+test("場次裡「政府已經決定」：換了政府以後，照實說是上一個政府決定的", () => {
+  const S = opposition(31), ev = Object.values(EVENT_MAP).find((e) => e.scene?.gov === "sv_window_warn"); S.caucus.govSince = S.turn;
+  govStance(S, "sv_window_warn"); assert.match(govLine(S, ev), /^政府已經決定：[^：]+。$/);
+  S.turn += 3; S.caucus.govSince = S.turn; assert.match(govLine(S, ev), /^上一個政府決定：[^：]+。換了人，沒有改。$/);
+});
+
+test("2031 年走廊上的那位總統：看你是哪一黨、誰在執政", () => {
+  const say = (party, ruling) => { const S = createGame({ seed: 5, player: "taiwan", party }); S.politics.presidentParty = ruling; S.caucus ??= { party }; S.pendingEvent = "opp_t_2032"; return checkAll(S, EVENT_MAP.opp_t_2032.scene.if) ? eventText(S, getPendingEvent(S)) : null; };
+  assert.match(say("hc", "ca"), /還沒有翻完/); assert.equal(say("hc", "xs"), null);
+  for (const party of ["ca", "xs"]) assert.match(say(party, "hc"), /留給下一個人了。可能是你/);
+  assert.match(say("xs", "ca"), /前總統沈慧如/); assert.match(say("ca", "xs"), /前總統沈慧如/);
+  assert.equal(guestOf(EVENT_MAP.opp_t_2032, createGame({ seed: 5, player: "taiwan", party: "xs" })).name, "沈慧如");
+});
+
+test("孟景川案的最後一場：維持原判時拿信來的是江以寧；縣市長剛開完票那一季，不演「又到選舉」", () => {
+  const S = opposition(33), ev = EVENT_MAP.case_6; S.story.trial = { ...S.story.trial, result: "keep" }; const kept = guestOf(ev, S);
+  S.story.trial.result = "acquit"; const freed = guestOf(ev, S);
+  assert.equal(kept.name, "江以寧"); assert.equal(freed.name, "孟景川");
+  S.electionIn = 4; S.politics.local ??= {}; S.politics.local.last = { turn: S.turn - 1 }; assert.equal(misfit(S, "party_election_depoliticize_defense"), false);
+  S.politics.local.last = { turn: S.turn }; assert.equal(misfit(S, "party_election_depoliticize_defense"), true);
 });
 
 test("條件 since／passed", () => {

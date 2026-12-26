@@ -39,7 +39,13 @@ export function govStance(S, id, again = false) {
   stamp(S, ev, gov[id], "gov");
   return { c: gov[id] };
 }
-export const govLine = (S, ev) => { const id = ev.scene?.gov, c = S.story?.gov?.[id]; return c == null ? "" : `政府已經決定：${plain(EVENT_MAP[id].choices[c].label)}。`; };
+/** 場次裡的 {gov}：這件事政府怎麼決定。上一個政府決定的，照實說是上一個。 */
+export const govLine = (S, ev) => {
+  const id = ev.scene?.gov, c = S.story?.gov?.[id];
+  if (c == null) return "";
+  const was = lastRow(S, id, "gov"), label = plain(EVENT_MAP[id].choices[c].label);
+  return was && was.turn < (S.caucus?.govSince ?? 0) ? `上一個政府決定：${label}。換了人，沒有改。` : `政府已經決定：${label}。`;
+};
 /** 開局就在野的局，2027 年的總統是沈慧如；綠色敗選後，藍色的新總統也是她。 */
 export const presName = (S) => {
   const p = S.politics, g = S.goals;

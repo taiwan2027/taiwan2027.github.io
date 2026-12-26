@@ -75,7 +75,7 @@ function govSection(S, ui) {
     </div>
     <p class="small">短期程序在同一季內處理；解散後下一季改選。</p>
   </div>`)}
-  ${lv ? `<div class="card"><strong>最近一次表決</strong><p>第 ${lv.turn} 回合｜${esc(lv.label)}：同意 ${lv.yes}／不同意 ${lv.no}（門檻 ${lv.need ?? "—"}）→ ${lv.passed ? "通過" : "未通過"}</p></div>` : ""}
+  ${lv ? `<div class="card"><strong>最近一次表決</strong><p>第 ${lv.turn} 回合｜${esc(lv.label)}：同意 ${lv.yes}／不同意 ${lv.no}${lv.skip ? `／未領票 ${lv.skip}` : ""}（門檻 ${lv.need ?? "—"}）→ ${lv.passed ? "通過" : "未通過"}</p></div>` : ""}
   ${secHtml(ui, "sec_chron", "憲政大事記", `<div class="card">${v.chronicle.length ? v.chronicle.map((c) => `<p class="small">${c.year}/${c.month}　${esc(c.text)}</p>`).join("") : `<p class="small">尚無憲政大事。</p>`}</div>`)}
   <div class="notice">政黨皆為虛構，不預測真實選舉。</div>`;
 }

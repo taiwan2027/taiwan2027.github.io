@@ -289,6 +289,8 @@ function joinCoalition(S) {
   if (rand(S) >= chance) { S.caucus.influence = clampN(S.caucus.influence - 3, 0, 100); addLog(S, `與${partyName(pp)}的入閣談判沒有談成。`); return `談判破局（成功率 ${Math.round(chance * 100)}%）。`; }
   return enterCoalition(S);
 }
+/** 又入閣一次：賀知行的筆記接著上一次寫（每一次寫滿十一本）。 */
+const HE_BACK = ["賀知行又搬進同一間辦公室。桌上的筆記，從第十二本開始寫。", "賀知行第三次搬進部裡，門口的警衛先幫他按了電梯。桌上的筆記接到第二十三本。", "賀知行回到部裡，沒有人問他找哪一位。抽屜裡留著一本空白的筆記，封面已經寫好：第三十四本。"];
 /** 入閣（事件「一張部長的椅子」談好了直接成立）。 */
 export function enterCoalition(S) {
   const p = P(S), pp = p.presidentParty;
@@ -298,7 +300,7 @@ export function enterCoalition(S) {
   applyEffects(S, { stability: 2, legitimacy: 1 });
   recordChoice(S, `加入${partyName(pp)}的聯合政府`);
   addLog(S, `聯合政府成立：${partyName(S.caucus.party)}加入${partyName(pp)}政府（合計 ${seats} 席）。行政權仍在總統手上，你的支持者會盯著你換到了什麼。`);
-  if (S.countries.taiwan.mem.seen.opp_co_first) addLog(S, "賀知行又搬進同一間辦公室。桌上的筆記，從第十二本開始寫。");
+  if (S.countries.taiwan.mem.seen.opp_co_first) { p.coAgain = (p.coAgain ?? 0) + 1; addLog(S, HE_BACK[Math.min(p.coAgain, HE_BACK.length) - 1]); }
   return `聯合政府成立（合計 ${seats} 席）。`;
 }
 
@@ -495,11 +497,12 @@ function govBillTick(S) {
   submitBill(S, bill.id, 1, "gov");
   scheduleEvent(S, "opp_gov_bill", 0);
 }
-/** 執政黨（AI）推國策：推動槽有空就挑一項可推的。 */
+/** 執政黨（AI）推國策：推動槽有空就挑一項可推的；剛從前朝手上停掉的，一年內不會又拿回來推。 */
 function govFocusTick(S) {
   const st = S.focus;
   if (!st || st.active.length >= st.slots) return;
-  const pool = FOCUS_TREES.filter((t) => t.country === S.player).flatMap((t) => t.focuses).filter((f) => focusStatus(S, f.id, true).ok);
+  const off = st.dropped && S.turn - st.dropped.turn < 4 ? st.dropped.ids : [];
+  const pool = FOCUS_TREES.filter((t) => t.country === S.player).flatMap((t) => t.focuses).filter((f) => !off.includes(f.id) && focusStatus(S, f.id, true).ok);
   if (!pool.length) return;
   const f = pool[Math.floor(rand(S) * pool.length)];
   st.active.push({ id: f.id, left: Math.max(1, f.turns ?? 4), rushed: false, gov: true });
@@ -515,7 +518,7 @@ function govTakeover(S) {
     c.cabinet[slot] = a.id; names.push(`${SLOTS[slot]}${a.name}`);
   }
   if (S.focus?.active.length) addLog(S, `新政府停止前朝推動中的國策：${S.focus.active.map((a) => FOCUS_MAP[a.id].name).join("、")}。`);
-  if (S.focus) S.focus.active = [];
+  if (S.focus) { if (S.focus.active.length) S.focus.dropped = { turn: S.turn, ids: S.focus.active.map((a) => a.id) }; S.focus.active = []; }
   if (names.length) addLog(S, `新政府組閣，任命政務官：${names.join("、")}。`);
 }
 /** 你重回執政：前朝政務官隨內閣總辭，給一筆政治資本讓你自己組閣。 */

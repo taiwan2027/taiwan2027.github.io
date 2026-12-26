@@ -169,7 +169,7 @@ const WARTIME = {
   war_ceasefire_talks: { who: "foreign", open: "停火不會從戰場來，會從一通電話來。", recall: [r(K("line_hot"), "對方兩小時內回話。字句裡多了一個周明遠教過的詞：「雙方均未認為」。", { C: 1 }), r(any(K("line_cut"), K("line_denied")), "你們要等第三國天亮以後上班。")], choices: [["筆傳了一圈，每個人都說是別人的。", "steps"], ["附帶條件寫了三條，劃掉兩條。", "nail"], ["電話放回去，沒有放好。", "nail"]].map(row0) },
   war_ceasefire_terms: { who: "foreign", open: "撤到哪一條線，由誰看著，寫滿了一張海圖。", recall: [r(K("law"), "教授帶著卷宗來。監督條款有前例可以抄。", { S: 1, stability: 1 })], choices: [["監督員的帽子是淺藍色的。", "law"], ["兩邊各寫各的日誌。", "tacit"], ["門關了，鑰匙還在你手上。", "nail"]].map(row0) },
   war_info_war: { who: "arc_lin", open: "兩個版本的同一張照片，都說是今天早上拍的。", choices: [["更正比謠言晚了四十分鐘。", "exposed"], ["螢幕上一片空白，有人開始猜。", "chill"], ["查核志工輪三班。", "exposed"]].map(row0) },
-  war_accountability: { who: "arc_lin", open: "戰後第一次國安會。椅子少了兩張，沒有人搬走。\n\n林若安以證人身分出席調查委員會，帶來幾頁影印的登記簿。她問：「你什麼時候知道的？」這一次，每一頁都有日期。", choices: [["你坐在受詢問的那張椅子上。", "truth"], ["報告寫好了，封面印著「內部」。", "cover"], ["延後的公文寫了理由，沒有寫日期。", "cover"]].map(row0) },
+  war_accountability: { who: "arc_lin", open: "戰後第一次國安會。椅子少了兩張，沒有人搬走。\n\n林若安以證人身分出席調查委員會，帶來幾頁影印的登記簿。她問：「您什麼時候知道的？」這一次，每一頁都有日期。", choices: [["你坐在受詢問的那張椅子上。", "truth"], ["報告寫好了，封面印著「內部」。", "cover"], ["延後的公文寫了理由，沒有寫日期。", "cover"]].map(row0) },
   war_reconstruction: { who: "arc_hai", open: "被徵用的船開始還。順興號回來的時候少了一具引擎，船身漆成灰色。阿海花兩個月，把它刷回原來的藍。", recall: [r(any(chose("side_mil_mobilization_bill", 0), chose("side_mil_mobilization_bill", 1)), "陳怡君在記者會上把徵用名單的第十四列念出來：「補償欄，還是另行公告。」", { budget: -1 })], choices: [["第一筆錢撥給了漁港。", "cheque"], ["燈先亮，學校再開。", "granary"], ["外國工程師和本地師傅共用一張圖。", "tokyo"]].map(row0) },
 };
 function row0([out, marks]) { return { out, ...(marks && { marks: marks.split(" ") }) }; }

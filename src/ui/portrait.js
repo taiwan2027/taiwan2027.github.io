@@ -55,7 +55,7 @@ const STAFF = {
 const NOTE = { name: "沒有署名", role: "一張字條", svg: `<svg class="portrait" viewBox="0 0 100 100" width="72" height="72" role="img" aria-label="一張沒有署名的字條"><rect width="100" height="100" fill="#d9d2c3"/><g transform="rotate(-6 50 50)"><rect x="24" y="18" width="52" height="64" fill="#f4f1ea" stroke="#9a9280" stroke-width="1"/><path d="M50 18 V82 M24 50 H76" stroke="#d3cbb8" stroke-width="1.4"/><path d="M31 32 H66 M31 40 H58" stroke="#3a3a3a" stroke-width="2" stroke-linecap="round"/></g></svg>` };
 const SLOT = { defense: ["defense", "國防首長"], foreign: ["foreign", "外交首長"], finance: ["finance", "財經首長"], intel: ["intel", "情報首長"], politics: ["chief", "政務首長"] };
 /** 在野與戰時場次的客人（其餘寫在事件的 guest 欄）。 */
-const GUEST_OF = { sv_speaker_visit: "dulan", sv_speaker_ask: "dulan", opp_m1_speaker: "dulan", arc_zhou_lunch: "hong", opp_m1_zhou: "hong", opp_m1_huang: "wu", opp_m2_06: "saeki", opp_coalition_offer: "shen", opp_m2_pact: "shen", opp_m2_03: "liang" };
+const GUEST_OF = { sv_speaker_visit: "dulan", sv_speaker_ask: "dulan", opp_m1_speaker: "dulan", arc_zhou_lunch: "hong", opp_m1_zhou: "hong", opp_m1_huang: "wu", opp_m2_06: "saeki", opp_coalition_offer: "shen", opp_m2_pact: "shen", opp_t_2032: "shen", opp_m2_03: "liang" };
 const WHO_OF = { ...Object.fromEntries(["h1", "h2", "h3a", "h3b", "h4", "h5", "h6"].map((k) => [`opp_cn_${k}`, "intel"])), opp_m1_hai: "daughter", opp_f_hai: "daughter", opp_m1_lin: "arc_lin", opp_m2_lin: "arc_lin", opp_m1_lisa: "arc_lisa", opp_m2_05: "arc_lisa", opp_m1_mango: "mango", opp_m1_brief: "intel", opp_m0_open: "chief", opp_m3_after: "arc_hai", opp_m2_hai: "arc_hai", opp_f_huang: "arc_huang", opp_coalition_offer: "chief", opp_m2_pact: "chief", opp_m3_reef: "wen", sv_speaker_leak: "arc_lin", sv_m3_evac: "arc_hai", war_sue_call: "yan", war_rival_fracture: "yan", tw_l38_local_campaign: "mango_girl", arc_chen_4b: "arc_chen" };
 const country = (S) => S.countries[S.player];
 const person = (p, extra = {}) => ({ ...p, svg: portraitSvg(p.look, 72, p.name), ...extra });
@@ -67,7 +67,7 @@ export const guestOf = (event, S) => {
   const id = event?.id;
   if (id === "sv_us_mid" && !(S?.year === 2030 && seenOf(S).sv_speaker_visit)) return null;
   if ((id === "opp_coalition_offer" || id === "opp_m2_pact") && S?.politics && !shenRules(S)) return null;
-  if (id === "case_6" && S?.story?.trial?.result !== "keep") return GUESTS.meng;
+  if (id === "case_6") return S?.story?.trial?.result === "keep" ? GUESTS.jiang : GUESTS.meng; // 維持原判：人沒有回來，信是江以寧拿來的
   return GUESTS[event?.guest ?? GUEST_OF[id]] ?? null;
 };
 /** 客人現在的身分：沈慧如當過總統、洪啟文搬回來以後，名牌要換。 */

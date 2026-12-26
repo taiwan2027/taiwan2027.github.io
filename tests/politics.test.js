@@ -265,6 +265,25 @@ test("不信任案流程：全體過半才通過；通過後可解散，60 日�
   assert.equal(P(S).ly.snapElectionAbs, null);
 });
 
+test("不信任案是記名投票，黨團一起投：執政黨全部反對，提案的黨全部贊成，談不攏的小黨不領票，協商過的有人缺席", () => {
+  const vote = (seats, nc, { lobby = 0, seed = 5, party = "hc", mine = null } = {}) => {
+    const S = createGame({ seed, player: "taiwan", party }); setSeats(S, seats);
+    P(S).nc = { filedTurn: S.turn, signers: 48, ...nc }; P(S).lobby = lobby; resolveNoConfidence(S, mine);
+    const v = P(S).lastVote; assert.equal(v.yes + v.no + v.skip, 113, "每一席都算得到"); return v;
+  };
+  // 在野黨全部連署，合計剛好 57 席：一定過
+  for (let seed = 1; seed <= 12; seed++) { const v = vote({ hc: 56, ca: 57 }, { by: ["ca"] }, { seed }); assert.deepEqual([v.yes, v.no, v.passed], [57, 56, true]); }
+  // 小黨沒有連署：要嘛整個黨團跟著投，要嘛整個黨團不領票
+  for (let seed = 1; seed <= 12; seed++) { const v = vote({ hc: 48, ca: 50, xs: 15 }, { by: ["ca"] }, { seed }); assert.ok([50, 65].includes(v.yes) && v.no === 48, JSON.stringify(v)); assert.equal(v.passed, v.yes === 65); }
+  // 去協商過：反對票不變，對方有人那天沒有到場
+  let away = 0;
+  for (let seed = 1; seed <= 12; seed++) { const v = vote({ hc: 48, ca: 55, xs: 10 }, { by: ["ca", "xs"] }, { seed, lobby: 0.3 }); assert.equal(v.no, 48); assert.ok(v.yes < 65 && v.skip >= 4, JSON.stringify(v)); away++; if (!v.passed) assert.ok(v.yes <= 56); }
+  assert.equal(away, 12);
+  // 三黨在野：你的黨團怎麼按，就是那幾席
+  const xs = (mine) => vote({ hc: 44, ca: 54, xs: 15 }, { by: ["ca"] }, { party: "xs", mine });
+  assert.deepEqual(["yes", "no", "skip"].map((m) => { const v = xs(m); return [v.yes, v.no, v.skip, v.passed]; }), [[69, 44, 0, true], [54, 59, 0, false], [54, 44, 15, false]]);
+});
+
 test("不信任案通過後若十日內不解散，窗口於下回合失效", () => {
   const S = newGame(3);
   setSeats(S, { ca: 113 });

@@ -120,7 +120,7 @@ export function govFriction(S) {
 export const POL_FIELD_KEYS = [
   "lySeatsRuling", "lySeatsOpposition", "lyMajority", "divided", "dissolveWindow", "canDissolve", "lyDissolved", "dissolutions",
   "presTerms", "presMonths", "lyMonthsToElection", "premierMonths", "emergency", "martialLaw", "budgetDeadlock", "friction",
-  "ncBar", "ncPending", "ncKey", "ncAlone", "inCo", "coAge", "coStable", "refActive", "refPassed", "refFailed",
+  "ncBar", "ncPending", "ncKey", "ncAlone", "inCo", "coAge", "coStable", "coLeft", "refActive", "refPassed", "refFailed",
 ];
 
 export function dissolutionStatus(S) {
@@ -157,6 +157,7 @@ export function polFields(S) {
     ncPending: p.nc ? 1 : 0,
     ncKey: ncMath(S).key ? 1 : 0, ncAlone: ncMath(S).gap <= 0 ? 1 : 0,
     inCo: inCoalition(S) ? 1 : 0, coAge: inCoalition(S) ? S.turn - p.coalition.since : 0, coStable: inCoalition(S) ? p.coalition.stability : 0, // 你的黨在別人的內閣裡：有沒有、幾季了、穩不穩
+    coLeft: inCoalition(S) || S.story?.coEnd == null ? 99 : S.turn - S.story.coEnd, // 離開內閣幾季了（沒有入過閣、還在裡面：99）
     refActive: props.filter((x) => !["voted", "abandoned", "rejected"].includes(x.stage)).length,
     refPassed: props.filter((x) => x.result?.pass).length,
     refFailed: props.filter((x) => x.result && !x.result.pass).length,
@@ -188,13 +189,14 @@ function maybeFileNoConfidence(S) {
   if (p.ly.status !== "sitting") return;
   if (p.nc || p.dissolveWindow || p.premier.vacant || now < p.premier.ncBarUntil) return;
   if (now - p.ly.termStart < 2 || now - p.premier.since < 6) return; // 新閣揆上任半年內不再提（遊戲節奏：避免每季倒閣洗版）
-  const signers = oppositionSeats(S, 0.2, askedParty(S)); // 你在野：只有另一個在野黨自己湊得齊連署才會提，本黨要不要跟由你決定
-  if (signers < T.noConfidenceSigners) return;
+  const me = askedParty(S), sum = (ids) => ids.reduce((a, id) => a + seatsOf(S, id), 0);
+  const foes = PARTY_IDS.filter((id) => id !== me && alignment(S, id) <= -0.2); // 你在野：只有另一個在野黨自己湊得齊連署才會提，本黨要不要跟由你決定
+  if (sum(foes) < T.noConfidenceSigners) return;
   const f = govFriction(S);
   if (f < 50) return;
   if (nextFloatOf(p) < perTurn(0.015 + (f - 50) * 0.004)) {
-    const me = askedParty(S);
-    p.nc = { filedTurn: S.turn, signers, ...(me && { by: PARTY_IDS.filter((id) => id !== me && alignment(S, id) <= -0.2) }) };
+    const big = foes.filter((id) => !SMALL.has(id)), by = !me && sum(big) >= T.noConfidenceSigners ? big : foes, signers = sum(by); // 大黨自己湊得齊，小黨就沒有簽名，表決時再看
+    p.nc = { filedTurn: S.turn, signers, [me ? "by" : "signed"]: by };
     p.lobby = 0;
     queue(S, roleOf(S) !== "caucus" ? "tw_nc_filed" : ownGov(S) ? "opp_nc_hold" : "opp_nc_vote");
     note(S, `${askedParty(S) ? "另一個在野黨" : "在野黨團"}對行政院長提出不信任案（連署 ${signers} 人，門檻 ${T.noConfidenceSigners} 人）。依法 72 小時後、48 小時內記名投票。`);
@@ -210,6 +212,21 @@ function partnerVoted(S, mine) {
   const co = P(S).coalition;
   if (co) co.stability = clampN(co.stability + (CO_VOTE[mine] ?? 0), 0, 100);
 }
+/** 小黨：沒有連署的案子，投不投看這次談得怎麼樣。 */
+const SMALL = new Set(["xs", "ot"]);
+/** 去協商過的不信任案：對方至少有這麼多人那天沒有到場。 */
+const ABSENT = 4;
+/** 倒閣是記名投票，黨團一起投：執政黨和夥伴反對，連署的黨贊成；沒有連署的小黨看這次談得怎麼樣，談不攏就不領票。
+ *  likely：照各黨的傾向和協商的結果，這次過不過。談成了，對方缺席的人剛好讓它過不了。 */
+function blocVote(S, leaning, me, mine, likely) {
+  const p = P(S), n = { yes: 0, no: 0, skip: 0 };
+  for (const id of PARTY_IDS) {
+    const small = SMALL.has(id) && !(p.nc.by ?? p.nc.signed)?.includes(id);
+    n[id === me ? { yes: "yes", no: "no" }[mine] ?? "skip" : leaning[id] <= 0 ? "no" : small && !likely ? "skip" : "yes"] += p.ly.seats[id] ?? 0;
+  }
+  const over = n.yes - T.noConfidencePass, away = !p.lobby ? 0 : Math.min(n.yes, likely ? Math.min(ABSENT, Math.max(0, over)) : Math.max(ABSENT, over + 1));
+  return { yes: n.yes - away, no: n.no, skip: n.skip + away };
+}
 /** 不信任案表決：全體 1/2（57 席）以上贊成才通過。mine：你在野時怎麼投（yes 贊成、no 反對、其餘＝不領票；null 是沒有問到你）。 */
 export function resolveNoConfidence(S, mine = null) {
   const p = P(S), me = askedParty(S), inCo = !!me && inCoalition(S), asked = mine !== null;
@@ -218,33 +235,32 @@ export function resolveNoConfidence(S, mine = null) {
   const leaning = {}, seats = { ...p.ly.seats };
   for (const id of PARTY_IDS) {
     const base = -alignment(S, id);
-    const w = id === "ot" || id === "xs" ? 1 : 0.4; // 主要政黨黨紀嚴，協商說服效果較小
+    const w = SMALL.has(id) ? 1 : 0.4; // 主要政黨黨紀嚴，協商說服效果較小
     leaning[id] = id === p.presidentParty ? -1 : p.nc.by?.includes(id) ? 1 : clampN(base - p.lobby * w, -1, 1);
   }
-  const out = me && mine !== "yes" && mine !== "no" ? seats[me] : 0; // 沒有領票的那些席次
-  if (me) { leaning[me] = mine === "yes" ? 1 : -1; if (out) seats[me] = 0; }
-  const v = simulateVote(p, seats, leaning);
-  const passed = v.yes >= T.noConfidencePass, k = p.ncDone ?? 0;
-  p.lastVote = { kind: "noConfidence", yes: v.yes, no: v.no, need: T.noConfidencePass, total: v.total, passed, turn: S.turn, label: "不信任案" };
+  if (me) { leaning[me] = mine === "yes" ? 1 : -1; if (mine !== "yes" && mine !== "no") seats[me] = 0; }
+  const v = blocVote(S, leaning, me, mine, simulateVote(p, seats, leaning).yes >= T.noConfidencePass);
+  const passed = v.yes >= T.noConfidencePass, k = p.ncDone ?? 0, skip = v.skip ? `、未領票 ${v.skip}` : "";
+  p.lastVote = { kind: "noConfidence", yes: v.yes, no: v.no, skip: v.skip, need: T.noConfidencePass, total: v.yes + v.no, passed, turn: S.turn, label: "不信任案" };
   p.nc = null; p.lobby = 0; p.ncDone = k + 1;
   if (inCo && asked) partnerVoted(S, mine);
   const said = (passed ? NC_PASS : NC_FAIL)[k % 3].replace("{yes}", v.yes).replace("{no}", v.no).replace("{gap}", T.noConfidencePass - v.yes);
   if (passed && roleOf(S) === "caucus") { // 要不要解散國會是總統的權限；這裡的總統不解散，下一季另派院長
     p.premier.vacant = true; p.premier.vacantTurn = S.turn;
     applyEffects(S, { stability: -1, approval: -1 });
-    note(S, `不信任案表決：贊成 ${v.yes}、反對 ${v.no}${out ? `、未領票 ${out}` : ""}（需 ${T.noConfidencePass} 票），通過。行政院長辭職，總統沒有解散立法院。`);
+    note(S, `不信任案表決：贊成 ${v.yes}、反對 ${v.no}${skip}（需 ${T.noConfidencePass} 票），通過。行政院長辭職，總統沒有解散立法院。`);
     return ok({ passed: true, message: said });
   }
   if (passed) {
     p.premier.vacant = true; p.premier.vacantTurn = S.turn; // 閣揆應於十日內辭職，並得呈請總統解散立法院
     p.dissolveWindow = { turn: S.turn };
     applyEffects(S, { stability: -1, approval: -1 });
-    note(S, `不信任案表決：贊成 ${v.yes}、反對 ${v.no}（需 ${T.noConfidencePass} 票），通過。行政院長應於十日內提出辭職；總統得於十日內諮詢立法院長後宣告解散立法院。`);
+    note(S, `不信任案表決：贊成 ${v.yes}、反對 ${v.no}${skip}（需 ${T.noConfidencePass} 票），通過。行政院長應於十日內提出辭職；總統得於十日內諮詢立法院長後宣告解散立法院。`);
     return ok({ passed: true, chain: "tw_nc_passed" });
   }
   p.premier.ncBarUntil = nowAbs(S) + 12; // 未通過：一年內不得對同一行政院長再提（增修條文第 3 條）
   applyEffects(S, { legitimacy: 1 });
-  note(S, `不信任案表決：贊成 ${v.yes}、反對 ${v.no}${out ? `、未領票 ${out}` : ""}（需 ${T.noConfidencePass} 票），未通過；一年內不得對同一行政院長再提。`);
+  note(S, `不信任案表決：贊成 ${v.yes}、反對 ${v.no}${skip}（需 ${T.noConfidencePass} 票），未通過；一年內不得對同一行政院長再提。`);
   return ok({ passed: false, ...(roleOf(S) === "caucus" && { message: said }) });
 }
 /** 依法七十二小時後就要表決：那一季沒有輪到開會決定的，照程序表決完，不會拖到下一位院長、下一任總統。 */
@@ -460,6 +476,7 @@ function inaugurate(S) {
   if (nx.mandate) applyEffects(S, nx.mandate === "low" ? { approval: -2, legitimacy: -3 } : { legitimacy: 3, stability: -2, "story.W": 2 }); // 投票率過低：民意基礎薄；過高：授權強，國會也更對立
   if (changedParty) (p.past ??= []).push({ party: from, turn: S.turn }); // 下台的執政黨：畫像和「同一個政府」的場次會讀
   if (changedParty) { p.premier.vacant = true; p.premier.vacantTurn = S.turn; queue(S, "tw_post_election_cabinet"); }
+  if (changedParty && inCoalition(S)) note(S, "總統換了人，聯合政府跟著結束。你們的部長把辦公室交出去，紙箱搬回黨部。");
   if (changedParty) p.coalition = null;
   if (changedParty && roleOf(S) === "president") startHandover(S);
   if (changedParty) turnoverImpact(S, from, nx.party);

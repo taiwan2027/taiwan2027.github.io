@@ -141,12 +141,12 @@ export function checkCondition(S, cond) {
 }
 
 /** 你自己這一黨的數字：席次、在野合計席次、國會影響力、黨內團結、沒有回答的題數、聯合政府撐了幾季、散過幾次。 */
-export const MY_KEYS = ["seats", "votes", "influence", "unity", "unanswered", "coQuarters", "breakups", "coMax", "governed", "counties"];
+export const MY_KEYS = ["seats", "votes", "influence", "unity", "unanswered", "coQuarters", "breakups", "coMax", "coAgain", "governed", "counties"];
 function myValue(S, k) {
   const g = S.goals, p = S.politics;
   if (!g || !p) return undefined;
   const gov = [p.presidentParty, ...(p.coalition?.partners ?? [])];
-  return { seats: p.ly.seats[g.party] ?? 0, votes: Object.entries(p.ly.seats).reduce((a, [id, n]) => a + (gov.includes(id) ? 0 : n), 0), influence: S.caucus?.influence ?? 0, unity: p.unity ?? 60, unanswered: S.story?.unanswered ?? 0, coQuarters: g.co?.q ?? 0, breakups: g.breakups, coMax: S.story?.coMax ?? 0, governed: g.governed ? 1 : 0, counties: p.local?.held?.[g.party] ?? 0 }[k];
+  return { seats: p.ly.seats[g.party] ?? 0, votes: Object.entries(p.ly.seats).reduce((a, [id, n]) => a + (gov.includes(id) ? 0 : n), 0), influence: S.caucus?.influence ?? 0, unity: p.unity ?? 60, unanswered: S.story?.unanswered ?? 0, coQuarters: g.co?.q ?? 0, breakups: g.breakups, coMax: S.story?.coMax ?? 0, coAgain: p.coAgain ?? 0, governed: g.governed ? 1 : 0, counties: p.local?.held?.[g.party] ?? 0 }[k];
 }
 
 export const checkAll = (S, conds = []) => conds.every((c) => checkCondition(S, c));
@@ -230,11 +230,13 @@ export const outsideOnly = (S, id) => OUTSIDE.has(id) && partnerOf(S);
 const coOver = (S, id) => (id === "opp_coalition_rift" ? !partnerOf(S) : !!EVENT_MAP[id]?.scene?.co && !checkAll(S, [EVENT_MAP[id].scene.if[0]]));
 /** 選前才說得通的事：離下一次全國選舉超過幾季就不演（剛開完票、或在佇列裡排到選後的，都算過期）。 */
 const CAMPAIGN = { pre_election_pressure: 3, inf_politicized_probe: 3, opp_campaign_fund: 4, party_election_depoliticize_defense: 6, inf_election_interference: 6, inf_deepfake_election: 6, side_elec_primary: 6, opp_party_alliance: 8, opp_poll_dispute: 14, opp_status_debate: 15, opp_livelihood: 15 };
+/** 縣市長選舉這一季剛開完票：選前才說得通的「又到選舉」不演。 */
+const justVoted = (S, id) => id === "party_election_depoliticize_defense" && S.politics?.local?.last?.turn === S.turn;
 /** 中國開局：開戰或停火以後過了幾季（看最近的那一次）；沒打過是 null。 */
 const sinceWar = (S) => { const f = mem(S).flags, at = Math.max(f.fought ?? -1, f.truce ?? -1); return at < 0 ? null : S.turn - at; };
 /** 跟著雨季和颱風走的事：第一季不演。 */
 const WET = new Set(["mil_disaster_conflict", "natural_disaster"]);
-export const misfit = (S, id) => S.month === 1 && WET.has(id) || (S.player === "taiwan" ? S.electionIn > (CAMPAIGN[id] ?? Infinity) || S.phase === "war" && !fitsWar(id) || ["blockade", "war"].includes(S.phase) && CALM_ONLY.has(id) || VS_GOV.has(id) && ownGov(S) || outsideOnly(S, id) || coOver(S, id) : S.player === "china" && (cnMisfit(id, S.phase ?? "peace", sinceWar(S), mem(S).flags.lifted != null ? S.turn - mem(S).flags.lifted : null) || id === "all_sanction_coord" && !!mem(S).seen.war_sanctions));
+export const misfit = (S, id) => S.month === 1 && WET.has(id) || (S.player === "taiwan" ? S.electionIn > (CAMPAIGN[id] ?? Infinity) || justVoted(S, id) || S.phase === "war" && !fitsWar(id) || ["blockade", "war"].includes(S.phase) && CALM_ONLY.has(id) || VS_GOV.has(id) && ownGov(S) || outsideOnly(S, id) || coOver(S, id) : S.player === "china" && (cnMisfit(id, S.phase ?? "peace", sinceWar(S), mem(S).flags.lifted != null ? S.turn - mem(S).flags.lifted : null) || id === "all_sanction_coord" && !!mem(S).seen.war_sanctions));
 /** 只在某幾個月才有的事（六月的海峽論壇、清明、年終）：那一季名額滿了，延到下一季才輪到的，就不演了。 */
 const byMonth = (c) => c.stat === "month" || !!c.anyOf?.every(byMonth);
 const outOfSeason = (S, ev) => [...(ev?.story?.cond ?? []), ...(ev?.scene?.if ?? []), ...(ev?.cn?.if ?? [])].some((c) => byMonth(c) && !checkAll(S, [c]));
