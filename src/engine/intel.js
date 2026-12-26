@@ -28,8 +28,8 @@ export function initIntel(S) {
   S.rivalInfil = 20;                       // 對岸（AI）對玩家的影響力布局（抽象等級）
 }
 
-/** 估計誤差（±）：情報蒐集越高越小。 */
-export const intelMargin = (S) => clampN(Math.round(14 - (country(S).intel?.collection ?? 45) / 8), 2, 14);
+/** 估計誤差（±）：情報蒐集越高越小；中國開局，會議室越聽不到真話，看對岸越不準。 */
+export const intelMargin = (S) => clampN(Math.round(14 - (country(S).intel?.collection ?? 45) / 8 + (S.player === "china" ? Math.max(0, 50 - (S.cn?.V ?? 50)) / 8 : 0)), 2, 14);
 export const confidenceOf = (m) => (m <= 4 ? "高" : m <= 8 ? "中" : "低");
 
 /** 帶誤差的估計值（每季固定，存在簡報裡）。 */
@@ -128,11 +128,15 @@ export function intelView(S) {
   };
 }
 
+/** 中國開局看到的「台北想做什麼」：平時依誰執政而不同。 */
+const TAIPEI_CALM = { hc: "維持現狀，先找美日背書，再談交流的條件", ca: "恢復直航和對話，但不碰統一的時間表", xs: "先談小三通和海上救難，兩邊都不想得罪" };
+const taipeiIntent = (S, ph, t) => ph === "war" ? "守住補給線，等外援，也在找停火的說法" : ph === "blockade" ? "靠存糧和護航撐下去，把每一天拍給全世界看"
+  : t >= 70 ? "提早召集後備，要美國和日本把話說清楚" : t >= 50 ? "加買防空和無人機，海巡多派一倍的船" : TAIPEI_CALM[S.cn?.tw?.party] ?? "維持現狀，不先升高";
 /** 對方意圖（國情簡報用）：情報可信度低時看不到。 */
 export function rivalIntent(S) {
   const conf = confidenceOf(intelMargin(S)), t = S.tension, ph = S.phase ?? "peace";
   if (conf === "低") return "不明（情報可信度低）";
-  const text = ph === "war" ? "持續作戰，同時尋找談判籌碼" : ph === "blockade" ? "以封鎖施壓換取讓步" : t >= 70 ? "準備升高軍事施壓（封鎖演練級別）"
+  const text = S.player === "china" ? taipeiIntent(S, ph, t) : ph === "war" ? "持續作戰，同時尋找談判籌碼" : ph === "blockade" ? "以封鎖施壓換取讓步" : t >= 70 ? "準備升高軍事施壓（封鎖演練級別）"
     : t >= 50 ? "加強灰色地帶與經濟施壓" : t >= 35 ? "維持施壓、避免升級" : "以交流與經濟誘因為主";
   return conf === "中" ? `可能${text}` : text;
 }

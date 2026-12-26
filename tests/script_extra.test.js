@@ -176,7 +176,7 @@ test("黨內對手：綠是陳立衡，藍、白是自己黨的人；事件、�
     const S = createGame({ seed: 3, player: "taiwan", party });
     for (const id of Object.keys(EVENT_MAP)) {
       const e = eventFor(S, EVENT_MAP[id]);
-      if (party === "hc") { assert.equal(e, EVENT_MAP[id]); continue; }
+      if (party === "hc") { if (e.layer) assert.equal(numbers(e), numbers(EVENT_MAP[id]), `${id} 換文字時動到數值`); else assert.equal(e, EVENT_MAP[id]); continue; } // 綠色只換文字層（tw_more.js），不換人
       assert.ok(!JSON.stringify(e).includes("陳立衡"), `${party} ${id} 還有陳立衡`);
       assert.equal(numbers(e), numbers(EVENT_MAP[id]), `${party} ${id} 數值變了`);
       if (/^arc_chen/.test(id)) assert.ok(!/(?<!其)他(?!們)/.test(JSON.stringify([e.title, e.text, e.textVariants, e.recall, e.choices.map((c) => [c.label, c.out, c.later])])), `${party} ${id} 代名詞沒換`);

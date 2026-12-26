@@ -72,7 +72,7 @@ test("整局 40 季：主線四章都開過，結局附主線評語，畫面資�
     else for (const n of [1, 2, 3, 4]) assert.ok(seen.includes(`main_c${n}_open`) || S.gameOver?.turn < n * 10, `${player} 第${n}章`);
     const v = mainlineView(S);
     assert.ok(v.title && v.axes.length === 4);
-    if (S.gameOver && player === "china" && Object.keys(mainState(S).results).length) assert.match(S.gameOver.text, /十年局/);
+    if (S.gameOver && player === "china" && Object.keys(mainState(S).results).length) assert.match(S.gameOver.text, /會議室的四章/);
     assert.ok(typeof mainlineVerdict(S) === "string");
   }
 });

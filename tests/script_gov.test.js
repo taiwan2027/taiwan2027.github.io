@@ -7,6 +7,7 @@ import { reefState, REEF_KEYS, reefGuests } from "../src/engine/reef.js";
 import { stamp } from "../src/engine/ledger.js";
 import { MARKS } from "../src/data/marks.js";
 import { EPILOGUE, KEEPERS } from "../src/data/register.js";
+import { EPILOGUE_CN } from "../src/data/register_cn.js";
 import { GOV_SCRIPT } from "../src/data/events/script_gov.js";
 
 const game = (seed = 5, party = "hc") => { const S = createGame({ seed, player: "taiwan", party }); S.pendingEvent = null; return S; };
@@ -90,7 +91,7 @@ test("結局：有人翻開登記簿、念最深的三頁；沒有破折號或�
 });
 
 test("每枚印記都有一句結語；六位主角各有一句話；舊存檔沒有登記簿也能看", () => {
-  for (const k of Object.keys(MARKS)) assert.ok(EPILOGUE[k], k);
+  for (const k of Object.keys(MARKS)) assert.ok((k.startsWith("c_") ? EPILOGUE_CN : EPILOGUE)[k], k);
   assert.equal(KEEPERS.length, 6);
   const S = game(), a = keepersView(S); assert.equal(a.length, 6); assert.ok(a.every((x) => x.line));
   const m = Object.keys(KEEPERS[0].lines)[0], ev = Object.values(EVENT_MAP).find((e) => e.choices.some((c) => c.marks?.includes(m)));
@@ -116,8 +117,9 @@ test("因果鏈：由固定的人帶進來；下次進來會說出上次的選�
     for (const c of e.choices) { const l = c.later.find((x) => x.chain === e.chain); assert.ok(l.text.length > 3, `${e.id}「${c.label}」`); assert.ok(!/〔|〕|—|undefined|主線|隨機/.test(l.text + e.chainOpen), l.text); for (const m of c.marks ?? []) assert.ok(MARKS[m.replace(/^-/, "")], `${e.id} ${m}`); }
   }
   const S = game(), T = EVENT_MAP;
-  S.pendingEvent = "export_boom"; assert.ok(eventText(S, T.export_boom).startsWith("財經首長帶著他的小帳本進來。")); assert.ok(resolveEvent(S, 0).ok);
+  S.pendingEvent = "export_boom"; assert.ok(eventText(S, T.export_boom).startsWith("財經首長帶著小帳本進來。")); assert.ok(resolveEvent(S, 0).ok); S.turn++; // 下一季：同一季剛決定的不算「上次」
   const text = eventText(S, T.inflation_pressure);
+  assert.ok(!text.startsWith("財經首長帶著小帳本進來。"), "走進來的第一句不會每次一樣");
   assert.ok(text.includes(`上次〈${T.export_boom.title}〉，您選了『${T.export_boom.choices[0].label}』`), text);
   S.pendingEvent = "inflation_pressure"; assert.ok(resolveEvent(S, 0).ok);
   assert.ok(!S.story.later.some((l) => l.ev === "export_boom"), "說過就不再翻第二次");

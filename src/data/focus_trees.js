@@ -111,7 +111,7 @@ export const FOCUS_TREES = [
       ["gro_s1", "基層治理強化", 2, { stability: 2 }],
       ["gro_s2", "共同富裕", 3, { approval: 2 }, { spirit: "common_prosperity", excl: ["gro_s2b"] }],
       ["gro_s2b", "穩定壓倒一切", 3, { stability: 2 }, { spirit: "stability_first", excl: ["gro_s2"], pre: ["gro_s1"] }],
-      ["gro_s3", "生育支持政策", 4, { approval: 1, budget: -2, "spirit.cn_ageing": -1 }, { pre: ["gro_s1"] }],
+      ["gro_s3", "生育支持政策", 4, { approval: 2, stability: 1, budget: -2 }, { pre: ["gro_s1"] }], // 補貼有人領，人口結構不會因此變回來
     ]],
   ]),
   tree("cn_hardline", "china", "對外強硬施壓", [[], []], ["hrd_root", "對台工作方針強化", { approval: 1, tension: 2 }], [

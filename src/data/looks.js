@@ -1,0 +1,76 @@
+// 人物的樣子（給 src/ui/portrait.js 畫簡筆肖像用）。人物皆為虛構。
+// look 的欄位：skin 0–3、hair 0–5（黑、深棕、棕、灰、白、金）、style（short side crew bob long bald）、age 0–2、wear（suit work casual mao navy army white）、suit 0–4、glasses、
+//   cap（船長帽）、tash（鬍子）、kid（小學生，繫紅領巾）。兩邊開局都看得到的人，樣子要一樣。
+
+/** 三十位閣員與部門主管：依經歷指定，同一個人每次長得一樣。 */
+export const ADVISOR_LOOKS = {
+  tw_def_luo: { skin: 1, hair: 3, style: "crew", age: 2, wear: "suit", suit: 0 },
+  tw_def_xu: { skin: 0, hair: 0, style: "side", age: 1, wear: "suit", suit: 0, glasses: true },
+  tw_def_ge: { skin: 1, hair: 1, style: "short", age: 1, wear: "suit", suit: 4 },
+  tw_for_shen: { skin: 0, hair: 1, style: "bob", age: 1, wear: "suit", suit: 2 },
+  tw_for_du: { skin: 1, hair: 3, style: "side", age: 2, wear: "suit", suit: 1, glasses: true },
+  tw_for_zheng: { skin: 1, hair: 0, style: "bob", age: 0, wear: "suit", suit: 3 },
+  tw_fin_lin: { skin: 1, hair: 0, style: "short", age: 1, wear: "suit", suit: 0, glasses: true },
+  tw_fin_cai: { skin: 0, hair: 3, style: "crew", age: 2, wear: "suit", suit: 3, glasses: true },
+  tw_fin_fang: { skin: 1, hair: 1, style: "long", age: 1, wear: "suit", suit: 1, glasses: true },
+  tw_int_wei: { skin: 2, hair: 3, style: "short", age: 2, wear: "suit", suit: 1 },
+  tw_int_tang: { skin: 1, hair: 0, style: "crew", age: 0, wear: "suit", suit: 4, glasses: true },
+  tw_int_xiao: { skin: 0, hair: 1, style: "long", age: 1, wear: "suit", suit: 4 },
+  tw_chf_zhou: { skin: 1, hair: 3, style: "side", age: 2, wear: "suit", suit: 0, glasses: true },
+  tw_chf_jian: { skin: 2, hair: 1, style: "short", age: 1, wear: "suit", suit: 2 },
+  tw_chf_fan: { skin: 0, hair: 0, style: "bob", age: 1, wear: "suit", suit: 1 },
+  cn_def_qin: { skin: 2, hair: 3, style: "crew", age: 2, wear: "army" },
+  cn_def_huo: { skin: 2, hair: 0, style: "short", age: 2, wear: "army", glasses: true },
+  cn_def_qiao: { skin: 1, hair: 0, style: "short", age: 1, wear: "army", glasses: true },
+  cn_for_yue: { skin: 1, hair: 0, style: "side", age: 1, wear: "suit", suit: 0 },
+  cn_for_yan: { skin: 0, hair: 1, style: "bob", age: 1, wear: "suit", suit: 1 },
+  cn_for_fu: { skin: 1, hair: 1, style: "short", age: 1, wear: "suit", suit: 4, glasses: true },
+  cn_fin_luo: { skin: 1, hair: 3, style: "side", age: 2, wear: "suit", suit: 4, glasses: true },
+  cn_fin_gan: { skin: 2, hair: 0, style: "short", age: 1, wear: "suit", suit: 1 },
+  cn_fin_qi: { skin: 1, hair: 3, style: "bob", age: 2, wear: "suit", suit: 2, glasses: true },
+  cn_int_li: { skin: 1, hair: 0, style: "crew", age: 1, wear: "suit", suit: 0 },
+  cn_int_kong: { skin: 1, hair: 3, style: "short", age: 2, wear: "mao", suit: 1 },
+  cn_int_wen: { skin: 0, hair: 0, style: "long", age: 0, wear: "suit", suit: 3 },
+  cn_chf_gong: { skin: 1, hair: 3, style: "bald", age: 2, wear: "mao", suit: 1, glasses: true },
+  cn_chf_su: { skin: 1, hair: 1, style: "side", age: 1, wear: "suit", suit: 0 },
+  cn_chf_bu: { skin: 0, hair: 0, style: "short", age: 1, wear: "suit", suit: 2 },
+};
+
+/** 中國開局的人：會議室裡的、老百姓、台灣那邊的。role 是畫像旁的一行小字。adv：同一個人在部門主管名單上的編號。 */
+export const CN_CAST = {
+  qin: { name: "秦衛東", role: "國防", adv: "cn_def_qin" },
+  yan: { name: "嚴可欣", role: "對台與外交", adv: "cn_for_yan" },
+  luo: { name: "駱榮華", role: "財經", adv: "cn_fin_luo" },
+  li: { name: "黎正川", role: "安全與情報", adv: "cn_int_li" },
+  gong: { name: "鞏德全", role: "人事與紀律", adv: "cn_chf_gong" },
+  bu: { name: "卜敏", role: "宣傳", adv: "cn_chf_bu" },
+  su: { name: "蘇懷遠", role: "地方上來的人", adv: "cn_chf_su" },
+  nie: { name: "聶立冬", role: "會議紀錄員", look: { skin: 1, hair: 3, style: "short", age: 2, wear: "casual", suit: 1, glasses: true } },
+  arc_zhou: { name: "周明遠", role: "退下來的老同事", look: { skin: 1, hair: 3, style: "side", age: 2, wear: "mao", suit: 1, glasses: true } },
+  aide: { name: "祕書", role: "你的辦公室", look: { skin: 1, hair: 0, style: "short", age: 0, wear: "suit", suit: 4 } },
+  young: { name: "最年輕的那一位", role: "剛進會議室", look: { skin: 1, hair: 0, style: "side", age: 0, wear: "suit", suit: 0, glasses: true } },
+  xiaobian: { name: "年輕的編輯", role: "報社夜班", look: { skin: 0, hair: 0, style: "short", age: 0, wear: "casual", suit: 4, glasses: true } },
+  feng: { name: "馮長順", role: "岬頭鎮的渡輪船長", look: { skin: 3, hair: 3, style: "crew", age: 2, wear: "casual", suit: 0, cap: true, tash: true } },
+  zeng: { name: "曾月娥", role: "馮長順的太太，廈門工廠的領班", look: { skin: 2, hair: 0, style: "bob", age: 1, wear: "work" } },
+  xiaoman: { name: "馮小滿", role: "馮長順的兒子", look: { skin: 2, hair: 0, style: "crew", age: 0, wear: "casual", suit: 3 } },
+  xu: { name: "許苡寧", role: "血庫的護理師", look: { skin: 0, hair: 0, style: "long", age: 0, wear: "white" } },
+  yao: { name: "姚桂芬", role: "沅北縣縣長", look: { skin: 2, hair: 0, style: "bob", age: 1, wear: "suit", suit: 3 } },
+  tian: { name: "田靜", role: "槐樹溝小學的老師", look: { skin: 2, hair: 0, style: "long", age: 0, wear: "casual", suit: 0 } },
+  shilei: { name: "石磊", role: "槐樹溝的孩子", look: { skin: 2, hair: 0, style: "crew", age: 0, wear: "casual", suit: 3, kid: true }, grown: { from: 2036, role: "槐樹溝最後一個年輕人", look: { skin: 2, hair: 0, style: "crew", age: 0, wear: "casual", suit: 2 } } },
+  shan: { name: "單雨", role: "內容審核員", look: { skin: 0, hair: 0, style: "bob", age: 0, wear: "casual", suit: 4, glasses: true } },
+  zhuang: { name: "老莊", role: "澤陽十七樓的屋主", look: { skin: 2, hair: 3, style: "short", age: 1, wear: "work" } },
+  engineer: { name: "那位工程師", role: "靠二十六條過來的台灣人", look: { skin: 1, hair: 0, style: "short", age: 0, wear: "casual", suit: 0, glasses: true } },
+  mother: { name: "一位母親", role: "她的孩子是獨生子", look: { skin: 1, hair: 1, style: "bob", age: 1, wear: "casual", suit: 2 } },
+  farmer: { name: "種田的老人", role: "八十一歲", look: { skin: 3, hair: 4, style: "crew", age: 2, wear: "work" } },
+  village: { name: "村長", role: "北方的麥子產地", look: { skin: 3, hair: 0, style: "short", age: 1, wear: "work" } },
+  crew: { name: "海警船上的年輕人", role: "第四十天沒有下船", look: { skin: 2, hair: 0, style: "crew", age: 0, wear: "navy" } },
+  doctor: { name: "醫生", role: "值班", look: { skin: 1, hair: 0, style: "short", age: 1, wear: "white", glasses: true } },
+  vet: { name: "十一位老兵", role: "都打過仗", look: { skin: 2, hair: 4, style: "crew", age: 2, wear: "mao", suit: 3 } },
+  // 台灣那邊的人，從北京看過去怎麼稱呼
+  hai: { name: "陳阿海", role: "台灣東嶼的老船長", look: { skin: 3, hair: 3, style: "short", age: 2, wear: "work" } },
+  lin: { name: "林若安", role: "台北的調查記者", look: { skin: 1, hair: 1, style: "long", age: 0, wear: "casual", suit: 4 } },
+  hong: { name: "洪啟文", role: "在廈門三十年的台商", look: { skin: 2, hair: 3, style: "short", age: 2, wear: "casual", suit: 1 } },
+  dulan: { name: "凱瑟琳・杜蘭", role: "美國眾議院議長", look: { skin: 0, hair: 3, style: "bob", age: 2, wear: "suit", suit: 2 } },
+};
+/** 位子空著，或還不知道名字的人。 */
+export const CN_NOBODY = { skin: 1, hair: 0, style: "short", age: 1, wear: "suit", suit: 4 };

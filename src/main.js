@@ -5,11 +5,12 @@ import {
   createGame, performAction, nextQuarter, resolveEvent, getPendingEvent, choiceViews, eventText, continueAsNewPresident,
   continueAsCaucusLeader, extremeBrief, actionStatus, actionCost, changeDoctrine, setForces,
   saveGame, loadGame, clearSave, hasUnreadableSave, handoverBrief,
-  lastPageView, writeLastPage, recalledPages, recallsFor, turnedPages, pageTitle, pageChoice, chainPage,
+  lastPageView, writeLastPage, recalledPages, recallsFor, turnedPages, pageCard, chainPage,
 } from "./engine/index.js";
 import { cabinetMissing, cabinetGate, cabFree } from "./engine/statecraft.js";
 import { render } from "./ui/render.js";
 import { eventPerson } from "./ui/portrait.js";
+import { cnUi } from "./data/ui-china.js";
 import { showEventModal, showEndingModal, showMemoConfirm, toast, showHandover, showResult, showLastPage, flashPages, showHoldConfirm } from "./ui/overlay.js";
 import { ACTIONS } from "./data/actions.js";
 import { bindCivic, civicState } from "./ui/politics-panel.js";
@@ -126,7 +127,7 @@ function promptPendingEvent() {
     handle(result);
     // 選項被拒絕時重新開啟，避免卡住；事件若立即連鎖（例如不信任案通過 → 當場決定解散與否）也要接著顯示
     promptPendingEvent(); // 沒有下一件事時，這裡也負責接著出現的「最後一頁」
-  }, eventText(S, event), eventPerson(event, S), recalledPages(S, recallsFor(S, event), chainPage(S, event)).map((x) => ({ title: pageTitle(S, x), choice: pageChoice(S, x) })));
+  }, eventText(S, event), eventPerson(event, S), recalledPages(S, recallsFor(S, event), chainPage(S, event)).map((x) => pageCard(S, x)), cnUi(S)?.modal);
 }
 
 document.addEventListener("click", (e) => {
@@ -144,8 +145,8 @@ document.addEventListener("click", (e) => {
   else if (act === "action") {
     const def = ACTIONS.find((a) => a.id === id), done = () => { const r = performAction(S, id); handle(r); if (r.ok) flashAct(id); if (S.gameOver || S.pendingEvent) promptPendingEvent(); };
     if (id === "coalition_talks") { document.getElementById("coalitionForm")?.scrollIntoView({ behavior: "smooth", block: "center" }); toast("請在「籌組聯合政府」選擇協商對象與條件。"); }
-    else if (def?.extreme) { const st = actionStatus(S, id); if (!st.ok) handle(st); else showMemoConfirm(extremeBrief(S, id), done); }
-    else if (["war_mobilize", "cn_mobilize"].includes(id) && actionStatus(S, id).ok) showHoldConfirm({ meta: "須經核定", title: def.label, text: `${def.hint}。動員令一發布就不能收回。`, label: `按住，發布動員令（${actionCost(def, S)} 點）`, back: "退回，暫不發布" }, done);
+    else if (def?.extreme) { const st = actionStatus(S, id); if (!st.ok) handle(st); else showMemoConfirm(extremeBrief(S, id), done, cnUi(S)?.modal); }
+    else if (["war_mobilize", "cn_mobilize"].includes(id) && actionStatus(S, id).ok) showHoldConfirm({ meta: cnUi(S)?.modal.memo ?? "須經核定", title: def.label, text: `${def.hint}。動員令一發布就不能收回。`, label: `按住，發布動員令（${actionCost(def, S)} 點）`, back: "退回，暫不發布" }, done);
     else done();
   }
 });

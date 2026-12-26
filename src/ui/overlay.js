@@ -18,8 +18,8 @@ function shuffled(views, key) {
  * 事件決策視窗。views 來自引擎的 choiceViews（是否可選、效果預覽）。
  * onChoose(index) 由呼叫端處理；點選後視窗先關閉，呼叫端若失敗要自行重開。
  */
-export function showEventModal(event, views, onChoose, text = event.text, person = null, pages = []) {
-  $("modalMeta").textContent = CATEGORY_LABELS[event.category] ?? "";
+export function showEventModal(event, views, onChoose, text = event.text, person = null, pages = [], words = {}) {
+  $("modalMeta").textContent = event.label ?? CATEGORY_LABELS[event.category] ?? "";
   $("modalTitle").textContent = event.title;
   const note = views.find((v) => v.intelNote)?.intelNote; // 情報精度註記只在事件內文後面標一次
   $("modalText").textContent = note ? `${text}（${note}）` : text;
@@ -38,10 +38,10 @@ export function showEventModal(event, views, onChoose, text = event.text, person
     b.children[1].textContent = v.label;
     const hint = document.createElement("small");
     hint.textContent = v.available
-      ? [v.previewSplit.main.join("｜"), v.uncertain ? "含不確定結果或後續發展" : "", v.cabinet ? `內閣：${v.cabinet}` : "", v.blockCost ? `閣員反對，需多花 ${v.blockCost} 政治資本說服` : ""].filter(Boolean).join("　｜　") || "無直接數值變化"
+      ? [v.previewSplit.main.join("｜"), v.uncertain ? "含不確定結果或後續發展" : "", v.cabinet ? `${words.cab ?? "內閣"}：${v.cabinet}` : "", v.blockCost ? `${words.one ?? "閣員"}反對，需多花 ${v.blockCost} 政治資本說服` : ""].filter(Boolean).join("　｜　") || "無直接數值變化"
       : `未具備條件：${v.requiresText}`;
     b.append(hint);
-    b.insertAdjacentHTML("beforeend", `<span class="mark" aria-hidden="true">核定</span>`);
+    b.insertAdjacentHTML("beforeend", `<span class="mark" aria-hidden="true">${words.seal ?? "核定"}</span>`);
     b.onclick = () => { if (performance.now() - shown > 250) stampChoice(box, b, () => { hideEventModal(); onChoose(v.index); }); }; // 剛換一件事的瞬間不收，免得連點選到下一件
     box.appendChild(b);
     const rest = v.available ? v.previewSplit.rest : [];
@@ -63,9 +63,9 @@ function slip(pages) {
 }
 function slipCard(p) {
   const d = document.createElement("div"); d.className = "slip";
-  const h = document.createElement("strong"); h.textContent = `登記簿　${p.title}`;
+  const h = document.createElement("strong"); h.textContent = `${p.book ?? "登記簿"}　${p.title}`;
   const c = document.createElement("p"); c.textContent = `選案：${p.choice}`;
-  const s = document.createElement("span"); s.className = "slipseal"; s.textContent = "核定";
+  const s = document.createElement("span"); s.className = "slipseal"; s.textContent = p.seal ?? "核定";
   d.append(h, c, s);
   return d;
 }
@@ -81,12 +81,12 @@ export function flashPages(list) {
 }
 /** 最後一頁：挑一頁，寫一句話。onDone(第幾頁, 文字)。 */
 export function showLastPage(v, onDone) {
-  $("modalMeta").textContent = "登記簿"; $("modalTitle").textContent = v.title; $("modalText").textContent = v.text; $("modalPerson").hidden = true; slip([]);
+  $("modalMeta").textContent = v.book ?? "登記簿"; $("modalTitle").textContent = v.title; $("modalText").textContent = v.text; $("modalPerson").hidden = true; slip([]);
   const box = $("modalChoices"); box.innerHTML = "";
   const input = document.createElement("input"); input.type = "text"; input.maxLength = 60; input.id = "lastLine"; input.placeholder = "先在這裡寫一句話，再按下你要寫的那一頁"; input.setAttribute("aria-label", "你要寫的那句話"); input.className = "full";
   box.append(input);
   const add = (label, i) => { const b = document.createElement("button"); b.className = "full"; b.append(label); b.onclick = () => { if (i >= 0 && !input.value.trim()) { input.focus(); return; } const t = input.value; hideEventModal(); onDone(i, t); }; box.append(b); };
-  v.pages.forEach((p, i) => add(p.label, i)); add("不寫，把簿子闔上", -1);
+  v.pages.forEach((p, i) => add(p.label, i)); add(v.close ?? "不寫，把簿子闔上", -1);
   $("modal").classList.add("open");
   stampBox($("modalStamp"), { seed: 9, pad: 3 });
 }
@@ -102,7 +102,7 @@ export function showEndingModal(over, { onRestart, onStop, onContinue, onCaucus 
   if (over.register) { // 誰在讀這本登記簿：翻開的人、最深的三頁、最後一句
     const g = over.register, r = document.createElement("div"), p = (t, cls = "") => { const x = document.createElement("p"); x.textContent = t; x.className = cls; r.append(x); };
     r.className = "card register"; r.id = "endRegister";
-    const h = document.createElement("strong"); h.textContent = `翻開登記簿的人：${g.who}`; r.append(h);
+    const h = document.createElement("strong"); h.textContent = `翻開${g.book ?? "登記簿"}的人：${g.who}`; r.append(h);
     p(g.scene);
     for (const x of g.pages) { const d = slipCard(x), t = document.createElement("p"); t.className = "sliptext"; t.textContent = `「${x.line}」`; d.append(t); r.append(d); }
     if (g.extra) p(`最後多念了一句：「${g.extra}」`);
@@ -138,8 +138,8 @@ export function showEndingModal(over, { onRestart, onStop, onContinue, onCaucus 
 }
 
 /** 簽呈：極端選項執行前的確認。brief 來自引擎 extremeBrief。 */
-export function showMemoConfirm(brief, onConfirm) {
-  $("modalMeta").textContent = "簽呈｜須經核定";
+export function showMemoConfirm(brief, onConfirm, words = {}) {
+  $("modalMeta").textContent = words.memo ?? "簽呈｜須經核定";
   $("modalTitle").textContent = brief.title;
   $("modalPerson").hidden = true;
   $("modalText").textContent = brief.met
@@ -155,7 +155,7 @@ export function showMemoConfirm(brief, onConfirm) {
   cons.innerHTML = "<strong>預估後果</strong>";
   for (const x of brief.consequences) { const p = document.createElement("p"); p.textContent = "・" + x; cons.append(p); }
   box.append(t, cons);
-  holdOrBack(box, "按住，核定執行（3 點）", "退回，暫不執行", onConfirm);
+  holdOrBack(box, `按住，${words.seal ?? "核定"}執行（3 點）`, "退回，暫不執行", onConfirm);
   $("modal").classList.add("open");
   stampBox($("modalStamp"), { seed: brief.title.length, pad: 3 });
 }
@@ -215,9 +215,10 @@ function turnoutChart(t) {
 /** 選舉結果簽呈：結果、得票或席次、與民調落差、對你的影響、下一步。 */
 export function showResult(r, onClose) {
   $("modalMeta").textContent = /前情提要/.test(r.title) ? "簽呈｜年度摘要" : /^公投/.test(r.title) ? "簽呈｜公投結果" : /^黨內人事/.test(r.title) ? "簽呈｜黨內人事" : "簽呈｜選舉結果";
-  $("modalTitle").textContent = r.title + (r.lead ? `：${r.lead}` : "");
+  const long = (r.lead?.length ?? 0) > 24; // 一整句話放內文，標題只留事情的名字
+  $("modalTitle").textContent = r.title + (r.lead && !long ? `：${r.lead}` : "");
   $("modalPerson").hidden = true;
-  $("modalText").textContent = r.gap ? `與民調比較：${r.gap}。` : "";
+  $("modalText").textContent = [long && r.lead, r.gap && `與民調比較：${r.gap}。`].filter(Boolean).join("\n\n");
   const box = $("modalChoices");
   box.innerHTML = "";
   const card = document.createElement("div");

@@ -46,6 +46,9 @@ export const READERS = {
   tw_independence_secured: { who: "一位寫新憲法的書記", w: "他問舊的章要不要留。溫季真說：「章可以換，前面的帳不能換。」代價是承認你的國家比想像中少，留下來過日子的風險比想像中長。" },
 };
 READERS.war_negotiated_framework = READERS.framework;
+/** 談判框架那一本是誰來翻：她退休了就說她退休了；她坐在主位上，就由接她的人來。 */
+READERS.framework_home = { ...READERS.framework, who: "嚴可欣，她退休了，是以觀察員身分來的" };
+READERS.framework_next = { who: "接替嚴可欣的岳志遠，他是以觀察員身分來的", w: READERS.framework.w.replace("她翻到", "他翻到") };
 READERS.annexation_accepted = READERS.tw_surrender_without_war;
 /** 無限期停止選舉的局，不論怎麼結束。 */
 export const READER_NO_VOTE = { who: "一位年輕的檔案員", w: "他發現後面還有很多頁，但再也沒有一頁寫著「開票」。" };

@@ -7,6 +7,8 @@ import { ALERT, DEFENSE, RETAL, SUPPLY_PRI, CMD_START, SUPERIORITY } from "../da
 
 /** 兩敗俱傷：我方民心與對方持續力同時低於此值（依玩家國）。台灣較低，要真的耗盡，否則會搶在其他結局之前結束。 */
 export const RUIN = { taiwan: 5, china: 15 };
+/** 中國玩家：連續幾季失利以後，會議室要換人的機會。越打越久、民心與合法性越低，越壓不住；撐到見底時，合法性還有 party 是黨內換人，不到就是各地自己停。 */
+export const OUSTED = { from: 4, base: 0.01, more: 0.015, weak: 0.003, max: 0.5, party: 60 };
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export function initCmd(w) {
@@ -86,7 +88,9 @@ export function warConditions(S, margin = 8) {
     rows.push({ kind: "解除封鎖", label: "緊張度降到 70 以下，封鎖逐步解除；或接受解除封鎖談判", now: `緊張度 ${S.tension}`, met: S.tension < 70, gap: S.tension >= 70 ? `還要降 ${S.tension - 69}` : "" });
   }
   rows.push({ kind: "國際調停", label: "國際支持 ≥65，且任一方（民心或持續力）<50 時，第三方會提出斡旋方案；也可以主動請求斡旋", now: `國際支持 ${w.intl}；民心 ${w.will}`, met: w.intl >= 65 && (w.will < 50 || w.enemy < 50), gap: w.intl < 65 ? `國際支持還差 ${65 - w.intl}` : "" });
-  rows.push({ kind: "失敗", label: "我方補給或民心歸零並維持兩季", now: `補給 ${w.supply} 季、民心 ${w.will}，已見底 ${w.zero ?? 0} 季`, met: false, gap: `補給離見底 ${w.supply}、民心離見底 ${w.will}`, danger: w.supply <= 2 || w.will <= 15 });
+  const cn = S.player === "china";
+  if (war && cn) rows.push({ kind: "換人", label: `連續失利滿 ${OUSTED.from} 季以後，每一季都可能被換下來；拖得越久、民心和合法性越低，越容易`, now: `已連續失利 ${w.lossStreak ?? 0} 季`, met: false, gap: "", danger: (w.lossStreak ?? 0) >= OUSTED.from - 1 });
+  rows.push({ kind: "失敗", label: cn ? `我方補給或民心歸零並維持兩季：合法性還有 ${OUSTED.party}，是黨內換人收攤；不到，就是各地自己停` : "我方補給或民心歸零並維持兩季", now: `補給 ${w.supply} 季、民心 ${w.will}，已見底 ${w.zero ?? 0} 季`, met: false, gap: `補給離見底 ${w.supply}、民心離見底 ${w.will}`, danger: w.supply <= 2 || w.will <= 15 });
   if (war) rows.push({ kind: "兩敗俱傷", label: `我方民心與對方持續力同時 ≤${RUIN[S.player]}`, now: `民心 ${w.will}、對方約 ${e(w.enemy)}`, met: false, gap: "", danger: w.will <= 25 && w.enemy <= 25 });
   return rows;
 }

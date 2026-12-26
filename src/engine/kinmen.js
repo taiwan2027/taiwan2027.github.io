@@ -36,7 +36,7 @@ export function kmRisk(S, line) {
   return clamp(line === "a" ? (S.tension - 35) / 40 + (55 - guard) / 40 + (55 - lv.S) / 60 + (findMark(S, "tacit") ? 0.4 : 0)
     : (s.P - 25) / 40 + ((s.st?.push ?? 20) - 20) / 50 + (52 - heart) / 40 + (dep - 52) / 40 + (52 - lv.U) / 60, KM.risk[0], KM.risk[1]);
 }
-export const kmIs = (S, key) => { const k = S.story?.km; return !!k && (k.state === key || k.end === key || k.line === key); };
+export const kmIs = (S, key) => { const k = S.story?.km; return !!k && (k.state === key || k.end === key || k.line === key || (!!k.over && key === `over${k.step}`)); };
 
 function send(S, k) {
   const id = `km_${k.line}${k.step}`, role = roleOf(S);
@@ -99,7 +99,9 @@ export function kmTick(S, atWar) {
     if (r < clamp(KM[k.line].next[k.step - 1] + (kmRisk(S, k.line) - 1) * 0.15 - k.hold, 0.03, 0.97)) return enter(S, k);
     k.over = true;
     if (k.state === "blockade") k.state = "normal";
-    addLog(S, k.line === "a" ? "金門外海的海警退回原來的巡查次數。補給船照班表進港，水壓回到平常。" : "金門與對岸的共同方案停在紙上。橋的那一頭還是欄杆。");
+    const role = roleOf(S), id = { president: `km_${k.line}_end`, caucus: `opp_km_${k.line}_end` }[role];
+    if (id) scheduleEvent(S, id, 0); // 沒有走到底，也要有下文
+    else addLog(S, k.line === "a" ? "金門外海的海警退回原來的巡查次數。補給船照班表進港，水壓回到平常。" : "金門與對岸的共同方案停在紙上。橋的那一頭還是欄杆。");
     return;
   }
   if (k.step < 3) return;

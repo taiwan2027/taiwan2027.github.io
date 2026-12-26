@@ -38,6 +38,10 @@ import { STORY_EVENTS } from "./story.js";
 import { ARC_EVENTS } from "./arcs.js";
 import { LATE_EVENTS, LATE_ARCS } from "./late.js";
 import { STORYLET_EVENTS } from "../storylets.js";
+import { OPP_MORE } from "./script_opp_more.js"; // 在野劇情補充與停火後重建
+import { OPP_WAR } from "./script_opp_war.js"; // 戰時在野與停火之後
+import { OPP_HOME } from "./script_opp_home.js"; // 國會攻防、地方執政、自己人當總統、2033 年以後
+import { OPP_CO } from "./script_opp_co.js"; // 入閣以後：坐在別人的內閣裡
 import { OPP_SCRIPT, OPP_REWRITE, RECALLS } from "./script_opp.js"; // 劇本：在野全本與兩黨支線
 import chains from "./chains.json" with { type: "json" }; // 劇本：十二條因果鏈的開場、印記與下一句話
 import { CASE_SCRIPT, CASE_RECALL } from "./script_case.js"; // 劇本增補篇甲：創黨主席的案子
@@ -50,6 +54,11 @@ import { TURNOUT_SCRIPT } from "./script_turnout.js"; // 增補篇丁：今天�
 import { GOV_SCRIPT } from "./script_gov.js"; // 劇本：總統的新場次
 import { MAIN_A } from "./script_main.js"; // 劇本：主線的開場、對白、印記與日後
 import { MAIN_B, TAILS } from "./script_main2.js";
+import { SCRIPT_CN_MAIN } from "./script_cn_main.js"; // 中國開局：會議室的主線
+import { SCRIPT_CN_PEOPLE } from "./script_cn_people.js"; // 中國開局：老百姓與社會議題
+import { SCRIPT_CN_WAR } from "./script_cn_war.js"; // 中國開局：圍海、戰時與戰後
+import { SCRIPT_CN_LATE } from "./script_cn_late.js"; // 中國開局：2036 到 2040
+import { SCRIPT_BJ_EVENTS } from "./script_bj.js"; // 玩台灣時，北京那一頭的事怎麼傳過來
 
 /** 因果鏈的日後代價：支票會到期，遮掩會被問，寒蟬與人手不足會慢慢扣分。 */
 const DUE = { cheque: { budget: -1, approval: -1 }, cover: { legitimacy: -1, approval: -1 }, chill: { legitimacy: -1 }, crew: { readiness: -1 } };
@@ -69,7 +78,8 @@ export const EVENTS = [
   ...economy, ...politics, ...security, ...diplomacy, ...country,
   ...wargameLadder, ...wargameCrisis, ...focus, ...institutions, ...calendar, ...tech,
   ...constitution, ...polling, ...referendum,
-  ...parties, ...cnPartyState, ...influence, ...intel, ...wartime, ...roles, ...opposition, ...partyStyle, ...military, ...warTheater, ...crossStrait, ...fiscal, ...statecraft, ...supply, ...alliance, ...warStory, ...mainline, ...sideMilitaryIntel, ...sideDiplomacyParty, ...sideHomeElection, ...sideV2, ...STORY_EVENTS, ...ARC_EVENTS, ...LATE_EVENTS, ...LATE_ARCS, ...STORYLET_EVENTS, ...OPP_SCRIPT, ...GOV_SCRIPT, ...CASE_SCRIPT, ...SEAT_SCRIPT, ...KM_SCRIPT, ...SEQUEL_EVENTS, ...PURSE_SCRIPT, ...TURNOUT_SCRIPT, ...TALK_SCRIPT,
+  ...parties, ...cnPartyState, ...influence, ...intel, ...wartime, ...roles, ...opposition, ...partyStyle, ...military, ...warTheater, ...crossStrait, ...fiscal, ...statecraft, ...supply, ...alliance, ...warStory, ...mainline, ...sideMilitaryIntel, ...sideDiplomacyParty, ...sideHomeElection, ...sideV2, ...STORY_EVENTS, ...ARC_EVENTS, ...LATE_EVENTS, ...LATE_ARCS, ...STORYLET_EVENTS, ...OPP_SCRIPT, ...OPP_MORE, ...OPP_WAR, ...OPP_HOME, ...OPP_CO, ...GOV_SCRIPT, ...CASE_SCRIPT, ...SEAT_SCRIPT, ...KM_SCRIPT, ...SEQUEL_EVENTS, ...PURSE_SCRIPT, ...TURNOUT_SCRIPT, ...TALK_SCRIPT,
+  ...SCRIPT_CN_MAIN, ...SCRIPT_CN_PEOPLE, ...SCRIPT_CN_WAR, ...SCRIPT_CN_LATE, ...SCRIPT_BJ_EVENTS,
 ].map((e) => {
   const w = OPP_REWRITE[e.id], r = RECALLS[e.id], lead = (t) => `${w.open}\n\n${t}`;
   const x = !w && !r ? e : { ...e, ...(r && { recall: r }), ...(w && { text: lead(e.text), ...(e.textVariants && { textVariants: e.textVariants.map((v) => ({ ...v, text: lead(v.text) })) }), choices: e.choices.map((c, i) => ({ ...c, ...w.choices[i] })) }) };

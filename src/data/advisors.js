@@ -3,7 +3,11 @@
 // stance：立場傾向（顯示用）；clash：與哪些國家路線衝突。
 // 加成欄位與國家精神相同：boost、eventMods、income、upkeep、every4；unlock：任命後才能用的行動 id。
 // 只有掌握任命權（appoint）的執政方能任命。
+// 中國開局：五個部門一開始就由會議室裡的五個人主管；換掉以後，會議室裡就由新的人說話（src/engine/cast.js）。he：代名詞，不寫就是「他」。
 export const SLOTS = { defense: "國防", foreign: "外交", finance: "財經", intel: "情報", chief: "政務" };
+const SLOTS_CN = { defense: "國防", foreign: "對台與外交", finance: "財經", intel: "安全與情報", chief: "人事與政務" };
+/** 職位在畫面上的名稱；北京那張桌子的分工和台灣的內閣不一樣。 */
+export const slotName = (S, slot) => (S.player === "china" ? SLOTS_CN : SLOTS)[slot];
 export const appointCost = (a) => 3 + a.ability * 2; // 政治資本
 
 const TW_HAWK = ["tw_pragmatic", "tw_economy_first"], TW_DOVE = ["tw_us_defense"];
@@ -31,14 +35,14 @@ export const ADVISORS = [
   { id: "cn_def_huo", country: "china", slot: "defense", name: "霍振國", stance: "穩健", ability: 2, loyalty: 3, clash: [], upkeep: -4, bio: "後勤系統出身，重視成本控制。" },
   { id: "cn_def_qiao", country: "china", slot: "defense", name: "喬建明", stance: "技術", ability: 2, loyalty: 2, clash: [], boost: ["intel_cyber"], eventMods: { tech: 0.9 }, bio: "國防科研體系出身。" },
   { id: "cn_for_yue", country: "china", slot: "foreign", name: "岳志遠", stance: "強硬", ability: 2, loyalty: 3, clash: CN_HAWK, every4: { approval: 1 }, eventMods: { diplomacy: 1.15 }, bio: "外事系統出身，發言強硬。" },
-  { id: "cn_for_yan", country: "china", slot: "foreign", name: "嚴可欣", stance: "溫和", ability: 3, loyalty: 2, clash: CN_DOVE, boost: ["dip_*", "deescalate"], unlock: "adv_cn_summit", bio: "資深外交官，主張穩定大國關係。" },
+  { id: "cn_for_yan", country: "china", slot: "foreign", name: "嚴可欣", stance: "溫和", ability: 3, loyalty: 2, clash: CN_DOVE, boost: ["dip_*", "deescalate"], unlock: "adv_cn_summit", he: "她", bio: "資深外交官，主張穩定大國關係。" },
   { id: "cn_for_fu", country: "china", slot: "foreign", name: "符海平", stance: "經貿", ability: 2, loyalty: 2, clash: [], boost: ["invest_promo"], income: 2, bio: "商務系統出身，擅長經貿協商。" },
   { id: "cn_fin_luo", country: "china", slot: "finance", name: "駱榮華", stance: "改革", ability: 3, loyalty: 2, clash: ["cn_hardline"], income: 4, unlock: "adv_cn_debt_swap", bio: "財經改革派，主張化解地方債務。" },
   { id: "cn_fin_gan", country: "china", slot: "finance", name: "甘立新", stance: "穩增長", ability: 2, loyalty: 3, clash: [], boost: ["fin_local_bonds", "fin_soe_profit"], bio: "地方財政系統出身。" },
-  { id: "cn_fin_qi", country: "china", slot: "finance", name: "祁淑蘭", stance: "民生", ability: 2, loyalty: 2, clash: [], boost: ["welfare"], every4: { approval: 1 }, upkeep: 3, bio: "社會保障系統出身。" },
+  { id: "cn_fin_qi", country: "china", slot: "finance", name: "祁淑蘭", stance: "民生", ability: 2, loyalty: 2, clash: [], boost: ["welfare"], every4: { approval: 1 }, upkeep: 3, he: "她", bio: "社會保障系統出身。" },
   { id: "cn_int_li", country: "china", slot: "intel", name: "黎正川", stance: "強硬", ability: 3, loyalty: 2, clash: CN_HAWK, boost: ["intel_*"], unlock: "adv_cn_analysis_center", bio: "安全系統出身，主張擴大分析能力。" },
   { id: "cn_int_kong", country: "china", slot: "intel", name: "孔慶陽", stance: "穩健", ability: 2, loyalty: 3, clash: [], eventMods: { influence: 0.9 }, bio: "長期負責內部安全研判。" },
-  { id: "cn_int_wen", country: "china", slot: "intel", name: "聞若冰", stance: "技術", ability: 2, loyalty: 2, clash: [], boost: ["intel_cyber"], bio: "網路安全研究出身。" },
+  { id: "cn_int_wen", country: "china", slot: "intel", name: "聞若冰", stance: "技術", ability: 2, loyalty: 2, clash: [], boost: ["intel_cyber"], he: "她", bio: "網路安全研究出身。" },
   { id: "cn_chf_gong", country: "china", slot: "chief", name: "鞏德全", stance: "保守", ability: 2, loyalty: 3, clash: [], every4: { stability: 1 }, unlock: "adv_cn_inspection", bio: "組織系統出身，重視紀律。" },
   { id: "cn_chf_su", country: "china", slot: "chief", name: "蘇懷遠", stance: "改革", ability: 3, loyalty: 1, clash: ["cn_hardline"], boost: ["tax_reform", "transparency"], income: 2, bio: "地方主政多年，主張行政改革。" },
   { id: "cn_chf_bu", country: "china", slot: "chief", name: "卜敏", stance: "宣傳", ability: 2, loyalty: 2, clash: [], boost: ["media_*"], bio: "宣傳系統出身。" },

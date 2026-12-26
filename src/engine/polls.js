@@ -108,6 +108,7 @@ function record(S, c, issue, value, n, kind, nonSampling) {
 /** 對一題（或整個群組）抽樣並記錄。群組內各項抽樣後重新正規化，使加總為 100。 */
 function pollIssues(S, c, issues, n, kind, nonSampling) {
   const raw = Object.fromEntries(issues.map((i) => [i, samplePercent(c, truthOf(c, i), n, nonSampling)]));
+  if (kind === "routine" && S.cn && c === country(S) && "govApproval" in raw) raw.govApproval = clampF(raw.govApproval + Math.max(0, 55 - S.cn.V) * 0.3); // 北京：會議室越聽不到真話，報上來的民心越好看；派人去問才是原來的數字
   const g = groupOf(issues[0]);
   if (g && issues.length > 1) {
     const sum = Object.values(raw).reduce((a, b) => a + b, 0);
@@ -157,6 +158,12 @@ export function commissionPoll(S, issue, tier = "standard") {
   const res = pollIssues(S, c, issues, t.n, "commissioned", COMMISSIONED_NON_SAMPLING);
   const results = Object.fromEntries(issues.map((i) => [i, { ...res[i], label: POLL_DEFS[i].label, change: before[i] == null ? null : round1(res[i].value - before[i]) }]));
   const line = issues.map((i) => `${POLL_DEFS[i].label} ${res[i].value}%（±${res[i].margin}）`).join("、");
+  if (S.player === "china") { // 派人去問：報上來的和問到的差多少，一眼就看得出來
+    const name = issue === "govApproval" ? "民心" : "贊成多花錢在國防的人", r = res[issue], was = before[issue], gap = was == null ? 0 : Math.round(was - r.value);
+    const say = `派人去問${name}：${r.value}%（±${r.margin}）。${was == null ? "" : `報上來的是 ${was}%${gap >= 6 ? "，差了一大截" : ""}。`}`;
+    addLog(S, say);
+    return ok({ toast: say, result: r, results });
+  }
   addLog(S, `委託「${t.label}」${isGroup ? `｜${GROUP_LABELS[g]}` : ""}：${line}，n=${res[issues[0]].n}。`);
   const e = res[isGroup ? issues[0] : issue];
   return ok({ toast: isGroup ? `${GROUP_LABELS[g]}：${line}` : `${POLL_DEFS[issue].label}：${e.value}%（±${e.margin}，n=${e.n}）`, result: e, results });

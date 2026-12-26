@@ -73,12 +73,15 @@ test("支線 v2：每局抽三條、照順序排入、沒抽到的線（含人�
   assert.deepEqual(mem(S).queue.map((q) => q.event), ["side_mil_reserve_drill"]);
   sideTick(S); assert.equal(mem(S).queue.length, 1, "要隔幾季才推下一個節點");
   S.turn += SIDE_GAP; sideTick(S);
-  assert.equal(mem(S).queue[1].event, "arc_huang_1");
-  assert.equal(mem(S).queue[1].from, "side_mil_reserve_drill", "電報會寫「因為：前一個節點」");
-  for (let k = 2; k < SIDE_STEP; k++) { S.turn += SIDE_GAP; sideTick(S); }
+  assert.equal(mem(S).queue.length, 1, "前一段還排著，後一段先不排");
+  const play = () => { const q = mem(S).queue.shift(); mem(S).seen[q.event] = { turn: S.turn, choice: 0 }; }; // 演完排著的那一段
+  play(); sideTick(S);
+  assert.equal(mem(S).queue[0].event, "arc_huang_1");
+  assert.equal(mem(S).queue[0].from, "side_mil_reserve_drill", "電報會寫「因為：前一個節點」");
+  for (let k = 2; k < SIDE_STEP; k++) { play(); S.turn += SIDE_GAP; sideTick(S); }
   assert.equal(sideBonus(S, "R"), 1); assert.equal(levels(S).R, r0 + 1);
   assert.equal(EVENT_MAP.arc_lisa_1.weight, 0, "人物段落不會自己隨機登場");
-  S.role = "caucus"; S.turn += SIDE_GAP; const before = mem(S).queue.length; sideTick(S); // 在野：行政節點由政府處理，只留摘要
+  play(); S.role = "caucus"; S.turn += SIDE_GAP; const before = mem(S).queue.length; sideTick(S); // 在野：行政節點由政府處理，只留摘要
   const id = S.story.sides[0].last;
   assert.equal(mem(S).queue.length, before); assert.ok(mem(S).seen[id]?.brief, `${id} 應寫成情報摘要`);
 });

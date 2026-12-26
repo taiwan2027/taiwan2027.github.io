@@ -13,9 +13,9 @@ export const SEAT_CUT = 0.55; // 會議室傾向的分界（±）
 export const SEAT_WAR = { hawk: 1.6, even: 1.15, dove: 0.5, qin: 1.45, trio: 1.05, yan: 0.5, fresh: 0.8 };
 /** 對岸開口求和的傾向（加在 sueChance 的指數上）；inWar 是打仗打到一半換人的加成。 */
 export const SEAT_SUE = { hawk: -0.4, even: 0, dove: 0.4, qin: -0.4, trio: 0, yan: 0.4, inWar: 0.5 };
-export const SIGN = { hawk: "最近幾次演習的代號，開始用他年輕時待過的地名。", dove: "官方電視台重播了三十年前的那一次握手，一個星期播了四次。", even: "同一天，兩份公報說同一件事，用了不同的字。" };
+export const SIGN = { hawk: "最近幾次演習的代號，開始用他年輕時待過的地名。", dove: "官方電視台重播了很多年前的那一次握手，一個星期播了四次。", even: "同一天，兩份公報說同一件事，用了不同的字。" };
 /** 他回來以後的跡象（和失蹤那時候的不同句）。 */
-export const SIGN_BACK = { hawk: "他身後那面牆上的地圖換過了，比例尺大了一級。", dove: "他身後那面牆上掛的是一幅山水，三十年前那次見面也掛過。", even: "他身後那面牆是空的，只有兩個釘子的痕跡。" };
+export const SIGN_BACK = { hawk: "他身後那面牆上的地圖換過了，比例尺大了一級。", dove: "他身後那面牆上掛的是一幅山水，很多年前那次見面也掛過。", even: "他身後那面牆是空的，只有兩個釘子的痕跡。" };
 export const SEAT_NAME = { qin: "秦衛東", yan: "嚴可欣", trio: "三個人輪流" };
 
 /** 開局抽好：一半平安、四分之一缺席後回來、四分之一換人。 */
@@ -60,7 +60,7 @@ function send(S, id) {
 function change(S, t) {
   const p = { hawk: [0.65, 0.75], even: [0.25, 0.5], dove: [0.1, 0.75] }[leanOf(S)]; // [秦衛東, 加上嚴可欣]，其餘三人輪流
   t.who = t.roll < p[0] ? "qin" : t.roll < p[1] ? "yan" : "trio"; t.state = "new"; t.since = S.turn;
-  addLog(S, `對岸主位換人：官方公告只有兩行，說原來的那一位「因健康原因」。${t.who === "trio" ? "現在主位由三個人輪流坐" : `現在坐在主位上的是${SEAT_NAME[t.who]}`}。`);
+  addLog(S, `對岸主位換人：官方公告只有兩行，說原來的那一位「因健康原因」。${t.who === "trio" ? "現在主位由三個人輪流坐" : `現在坐在主位上的是${{ qin: "管軍隊的", yan: "管對台的" }[t.who]}${SEAT_NAME[t.who]}`}。`);
 }
 /** 每季（storyTick 呼叫，在開戰判定之前）。 */
 export function seatTick(S) {

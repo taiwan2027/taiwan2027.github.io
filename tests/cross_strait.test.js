@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import CS from "../src/data/events/cross_strait.json" with { type: "json" };
 import { BANNED } from "./intel_data.test.js";
 import { createGame, country, resolveEvent, endTurn, choiceViews, getPendingEvent } from "../src/engine/index.js";
+import { CN_SKIP } from "../src/data/events/cn_view.js";
+import { SHARED } from "../src/data/shared.js";
 
 test("兩岸劇情：25–30 件、雙視角、每件 2–4 個有代價的選項並有降級出口、不含真實名稱與手法", () => {
   assert.ok(CS.length >= 25 && CS.length <= 30, `${CS.length}`);
@@ -50,7 +52,11 @@ test("兩岸劇情在模擬中確實出現（台灣與中國）", () => {
         for (let k = 0; S.pendingEvent && k < 8; k++) { seen.add(S.pendingEvent); resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }
       }
     }
-    const n = CS.filter((e) => e.countries.includes(player) && seen.has(e.id)).length;
-    assert.ok(n >= (player === "china" ? 5 : 10), `${player} 只出現 ${n} 件`);
+    const live = CS.filter((e) => e.countries.includes(player) && !(player === "china" && CN_SKIP.has(e.id))), n = live.filter((e) => seen.has(e.id)).length;
+    if (player === "taiwan") { assert.ok(n >= 10, `${player} 只出現 ${n} 件`); continue; }
+    // 中國開局：八件裡有兩件已經由新場次取代；兩岸的戲主要在共用年表的場次，兩邊各寫一場
+    assert.ok(n >= 4, `${player} 只出現 ${n} 件，還在演的有 ${live.length} 件`);
+    const both = SHARED.filter((x) => x.cn.some((id) => seen.has(id))).length;
+    assert.ok(both >= 60, `共用年表只演到 ${both} 件`);
   }
 });

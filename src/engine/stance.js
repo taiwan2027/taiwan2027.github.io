@@ -6,7 +6,7 @@
 import { country, addLog, applyEffects } from "./state.js";
 import { nextFloatOf, subSeed } from "./rng.js";
 import { roleOf } from "./parliament.js";
-import { scheduleEvent } from "./events.js";
+import { scheduleEvent, lately } from "./events.js";
 import { endGame } from "./endings.js";
 import { extremeBrief } from "./extreme.js";
 import { talkBacklash, moodShock } from "./yearlyPoll.js";
@@ -84,7 +84,7 @@ export function stanceTick(S, atWar) {
   if (S.turn < 4) return;
   if (t.push >= SIGN.at && S.turn - (t.sign ?? -99) >= 8) { t.sign = S.turn; t.asked++; t.last = S.turn; scheduleEvent(S, "tk_sign", 0); return; }
   if (S.turn - t.last >= 2 && nextFloatOf(t) < P.ask * (0.7 + t.push / 100)) {
-    const list = TALKS.filter((id) => id !== t.prev && (id !== "tk_date" || S.year >= 2030));
+    const open = TALKS.filter((id) => id !== t.prev && (id !== "tk_date" || S.year >= 2030)), other = open.filter((id) => !lately(S, id, 8)), list = other.length ? other : open; // 兩年內談過的題目先放著
     t.prev = list[Math.floor(nextFloatOf(t) * list.length)]; t.last = S.turn; t.asked++;
     scheduleEvent(S, t.prev, 0);
   }

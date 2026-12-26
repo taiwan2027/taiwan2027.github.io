@@ -2,19 +2,22 @@
 // 只讀引擎檢視；groupView／tabNote 不碰 DOM，可在 node 測試。
 import { ACTIONS } from "../data/actions.js";
 import { GROUPS, GROUP_MAP } from "../data/ui-groups.js";
+import { uiWord } from "../data/ui-china.js";
+import { rebuilding, rebuildView, planLine } from "../engine/postwar.js";
 import { hintOf } from "../engine/actions.js";
-import { actionStatus, actionCost, isDiminished, isBoosted, isCostly, partyFits, roleOf, roleLabel } from "../engine/index.js";
+import { actionStatus, actionCost, actionFor, isDiminished, isBoosted, isCostly, partyFits, roleOf, roleLabel } from "../engine/index.js";
 
 // 這個國家／政黨／身分看得到的行動：別名（舊 id）、他國、他黨專屬、限定其他身分的不列；戰時行動不在階段內也不列（非常手段例外，要顯示門檻）
 const listed = (S, a) => !a.alias && (!a.countries || a.countries.includes(S.player)) && partyFits(S, a) && (!a.own || a.own === S.caucus?.party) && (!a.roles || a.roles.includes(roleOf(S)))
   && (a.extreme || !a.needPhase || a.needPhase.includes(S.phase ?? "peace"))
+  && (!a.rebuild || rebuilding(S))
   && (!a.needFocus || S.focus?.done.includes(a.needFocus)) && (!a.needAdvisor || Object.values(S.countries[S.player].cabinet ?? {}).includes(a.needAdvisor)); // 國策、閣員解鎖的行動：解鎖前不列
 
 /** 身分是否有權執行（不看行動點、冷卻、財政）：用來判斷「本身分無此區」。 */
 const permitted = (S, a) => actionStatus({ ...S, ap: 99, cooldowns: {} }, a).ok;
 
 export function groupView(S, gid) {
-  const g = GROUP_MAP[gid], acts = ACTIONS.filter((a) => a.group === gid && listed(S, a));
+  const g = { ...GROUP_MAP[gid], label: uiWord(S, "group", gid) ?? GROUP_MAP[gid].label }, acts = ACTIONS.filter((a) => a.group === gid && listed(S, a)).map((a) => actionFor(S, a));
   const avail = [], blocked = [];
   for (const a of acts) { const st = actionStatus(S, a); (st.ok ? avail : blocked).push({ def: a, reason: st.message }); }
   const roleOk = !g.roles || g.roles.includes(roleOf(S));
@@ -70,3 +73,6 @@ export const more = (ui, key, html, label = "看細節") => `<details class="mor
 /** 非行動的資訊區塊也做成可折疊（開合狀態記在 ui.open，與群組同一套）。 */
 export const secHtml = (ui, key, title, html, open = false) =>
   `<details class="grp" data-grp="${key}"${(ui.open?.[key] ?? open) ? " open" : ""}><summary>${title}</summary>${html}</details>`;
+
+/** 停火後重建進度：三塊各恢復到戰前的幾成。 */
+export const rebuildCard = (S) => { const v = rebuildView(S); return !v ? "" : `<p class="small">恢復到戰前的程度：${v.map((x) => `${x.label} ${x.pct}%（投入 ${x.level}／3）`).join("、")}。投入越多，每季恢復越快。${planLine(S)}</p>`; };

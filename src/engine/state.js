@@ -16,6 +16,8 @@ import { applyStock } from "./supply.js";
 import { applyAlly } from "./alliance.js";
 import { initStatecraft } from "./statecraft.js";
 import { initStory, applyStoryKey } from "./story.js";
+import { initCn, applyCnKey } from "./cnstory.js";
+import { serialTick } from "./serial.js";
 
 export const SAVE_VERSION = 12; // 跟遊戲版本對應：原型 0.12 → 12（package.json 0.12.0、刊頭「原型 0.12」）。每次改版都要升；舊版存檔一律丟棄、重新開局
 /** v0.5 起一回合 = 一季（3 個月）。S.month 存的是該季第一個月（1、4、7、10）。 */
@@ -37,6 +39,7 @@ export const v4Fields = () => ({
   endingsSeen: [], // 選擇繼續的結局（最後回顧用）
 });
 export const INTRO_TEXT = "新政府完成就任，跨部門政策協調正式啟動。";
+export const INTRO_CN = "2027 年第一次會。長桌邊有七張椅子，坐了六個人。會議紀錄從這一頁開始。";
 export const GLOBAL_KEYS = ["tension", "world"];
 /** 邊際遞減：這些數值已在 SOFT_CAP 以上時，增加量減半（越高越難再往上推）。 */
 export const SOFT_CAP = 75;
@@ -58,7 +61,7 @@ export function createGame({ seed = (Date.now() ^ (Math.random() * 2 ** 32)) >>>
     electionIn: 4,
     war: false,
     rng: seed >>> 0,
-    lastEvent: INTRO_TEXT,
+    lastEvent: player === "china" ? INTRO_CN : INTRO_TEXT,
     pendingEvent: null, // 尚未決策的事件 id（存檔後重開仍會要求決策）
     role: "president", caucus: null, mediaUse: [], // v0.5 P2：台灣玩家身分（總統／國會黨團領袖）
     ...v4Fields(),
@@ -66,7 +69,7 @@ export function createGame({ seed = (Date.now() ^ (Math.random() * 2 ** 32)) >>>
   for (const c of Object.values(S.countries)) { c.mem = newMemory(); c.debt = 0; c.revenue = 0; }
   for (const [id, c] of Object.entries(S.countries)) { c.cap = { ...CAP_START[id] }; c.capBase = { ...CAP_START[id] }; if (FISC_START[id]) c.fisc = { ...FISC_START[id] }; } // 抽象能力等級 0–5；capBase 用來計算新增裝備維持費
   // v0.5：背景國家模擬／簡報／故事線（獨立亂數串流）與延遲生效的政策
-  S.sim = { rng: subSeed(seed, "world"), brief: null, recent: [], arcs: {}, headlines: [] };
+  S.sim = { rng: subSeed(seed, "world"), brief: null, used: {}, arcs: {}, headlines: [] };
   S.delayed = [];
   initIntel(S);
   S.phase = "peace"; S.phaseSince = 1; S.wartime = null; S.keyChoices = []; S.extreme = {}; S.doctrine = null;
@@ -83,12 +86,16 @@ export function createGame({ seed = (Date.now() ^ (Math.random() * 2 ** 32)) >>>
     else if (party) startHandover(S);
   }
   initStory(S, seed); // v0.12：主軸 v2（台灣）
+  if (player === "china") initCn(S, seed); // 中國開局的劇本：會議室、老百姓、對面那一邊
+  serialTick(S); // 那一頭：開局就有第一句
   return S;
 }
 
 export const country = (S) => S.countries[S.player];
 export const mem = (S) => (country(S).mem ??= newMemory());
 
+/** 放進引號裡：標題或選項本身已經有「」的，裡面換成『』。 */
+export const quote = (t) => `「${t.replaceAll("「", "『").replaceAll("」", "』")}」`;
 export function addLog(S, text) {
   S.log.unshift(`第 ${S.turn} 回合｜${text}`);
   S.log = S.log.slice(0, 40);
@@ -121,6 +128,7 @@ export function applyEffects(S, effects = {}) {
     else if (key === "cabinet.reshuffle") { const t = reshuffle(c, S.player); if (t) addLog(S, `內閣改組：${t}`); }
     else if (key.startsWith("main.") || key.startsWith("cab.")) applyMainKey(S, key, d);
     else if (key.startsWith("story.") || key.startsWith("vote.") || key.startsWith("us.")) applyStoryKey(S, key, d);
+    else if (key.startsWith("cn.")) applyCnKey(S, key, d);
     else if (key.startsWith("stock.")) applyStock(c, key.slice(6), d);
     else if (key.startsWith("ally.")) applyAlly(c, key.slice(5), d);
     else if (key === "pc") { if (c.pc != null) c.pc = Math.max(0, Math.min(PC_MAX, c.pc + d)); }

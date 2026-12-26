@@ -5,6 +5,7 @@ import { UNITY_START, playerParty } from "./parliament.js";
 import { initGoals } from "./goals.js";
 import { FISC_START } from "./fiscal.js";
 import { initStatecraft } from "./statecraft.js";
+import { cnOf } from "./cnstory.js";
 
 /** 補上較新版本才有的欄位（v0.5 P1 之前的 v5 存檔可以繼續玩）。 */
 function migrate(S) {
@@ -16,6 +17,7 @@ function migrate(S) {
   if (p && S.player === "taiwan") { p.unity ??= UNITY_START; p.whip ??= -1; p.bill ??= null; p.billsDone ??= []; p.coalition ??= null; }
   initStatecraft(S);
   if (p && S.player === "taiwan") S.goals ??= initGoals(S, playerParty(S)); // 0.12 舊局：身分不變，從現在起記錄該黨目標
+  cnOf(S); // 中國開局的舊局：會議室的兩個數字、台北由誰執政，從現在補起
   return S;
 }
 

@@ -3,9 +3,11 @@
 // 人物不再獨立登場：每位人物就是某條支線的 2–3 個節點，所以沒抽到那條線的局就不會遇到他。
 // 支線進度回頭影響主軸：bonus 指定加到哪一個主軸值（R 韌性、S 外部支持、U 團結；election 加選票），情報線另降誤判風險 M。
 // 節點欄位：id 事件、beat 起承轉合、basis 研究依據、alt { if, id }（條件成立時改演另一事件）、
-// when(c) 時機（c.el＝距大選季數）、passive（不由支線排入，等這些事件之一發生才算走到）、gap 與下一節點的間隔（季）。
+// when(c) 時機（c.el＝距大選季數；c.ly＝距立委改選月數，就職滿一年才能罷免）、passive（不由支線排入，等這些事件之一發生才算走到）、gap 與下一節點的間隔（季）。
 
 export const SIDE_PICK = 3, SIDE_GAP = 2;
+/** 選前的支票，幾季之內才算這一屆的帳。 */
+export const SIDE_ECHO = 6;
 /** 每走完 SIDE_STEP 個節點，對應主軸值 +1，最多 +SIDE_MAX。 */
 export const SIDE_STEP = 3, SIDE_MAX = 2;
 /** 情報線走到第 INTEL_M_AT 個節點後，誤判風險每季多降 1。 */
@@ -40,7 +42,7 @@ export const SIDELINES = [
   ] },
   { id: "party", name: "黨政", face: "黨內對手陳立衡", bonus: "U", nodes: [
     { beat: "起", id: "arc_chen_1", basis: "政黨向中位選民靠攏的壓力（Downs 1957）" },
-    { beat: "承", id: "side_party_recall_wave", basis: "罷免與有害極化（McCoy & Somer 2019）；2025 年大罷免" },
+    { beat: "承", id: "side_party_recall_wave", when: (c) => c.ly >= 9 && c.ly <= 35, basis: "罷免與有害極化（McCoy & Somer 2019）；2025 年大罷免" },
     { beat: "轉", id: "arc_chen_2", basis: "黨主席選舉與黨內民主（Hazan & Rahat 2010, Democracy within Parties）" },
     { beat: "高潮", id: "side_party_pact", basis: "外部威脅下的團結效應（Mueller 1970）與否決者政治（Tsebelis 2002）" },
     { beat: "合", id: "arc_chen_3", basis: "危機中反對黨的支持會隨時間消退（Baum 2002）" },
@@ -53,10 +55,10 @@ export const SIDELINES = [
     { beat: "高潮", id: "side_home_price_freeze", basis: "價格管制的政治經濟學：短期民意與長期短缺（Rockoff 1984, Drastic Measures）" },
     { beat: "合", id: "arc_hai_3", basis: "經濟依賴就是脅迫的槓桿（Hirschman 1945）；外島小三通的兩面" },
   ] },
-  { id: "election", name: "選舉", face: "", bonus: "vote", nodes: [
-    { beat: "起", id: "side_elec_primary", when: (c) => c.el >= 3 && c.el <= 6, gap: 1, basis: "初選方式影響候選人與黨內團結（Hazan & Rahat 2010）" },
-    { beat: "承", id: "side_elec_draft", when: (c) => c.el >= 2 && c.el <= 5, gap: 1, basis: "徵召與禮讓：政黨提名的集權程度（Hazan & Rahat 2010）" },
-    { beat: "高潮", id: "side_elec_climax", when: (c) => c.el <= 2, gap: 1, basis: "選前擴張支出的政治景氣循環（Nordhaus 1975）" },
+  { id: "election", name: "選舉", face: "", bonus: "vote", cycle: true, nodes: [ // cycle：每一屆大選重來一次，只演你還沒有親手處理過的那幾段
+    { beat: "起", id: "side_elec_primary", when: (c) => c.el === 3, gap: 1, basis: "初選方式影響候選人與黨內團結（Hazan & Rahat 2010）" },
+    { beat: "承", id: "side_elec_draft", when: (c) => c.el === 2, skip: (c) => c.rerun || c.el < 2 || c.el > 3, gap: 1, basis: "徵召與禮讓：政黨提名的集權程度（Hazan & Rahat 2010）" },
+    { beat: "高潮", id: "side_elec_climax", when: (c) => c.el <= 1, gap: 1, basis: "選前擴張支出的政治景氣循環（Nordhaus 1975）" },
     { beat: "結果", passive: ["side_elec_honeymoon", "side_party_purge", "opp_party_review"], gap: 2, basis: "就職蜜月期的政策窗口（Light 1982, The President's Agenda）" },
     { beat: "合", id: "side_elec_payoff", basis: "競選承諾多數會被兌現，沒兌現的會被記住（Mansergh & Thomson 2007）" },
   ] },

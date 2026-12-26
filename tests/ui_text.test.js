@@ -54,3 +54,19 @@ test("每個分頁與政治子頁的文字都沒有 undefined／NaN／null（平
   }
   assert.ok(panels >= 2, `戰況面板出現 ${panels} 次`);
 });
+
+test("總覽頁有「那一頭」：兩種開局第一季就看得到，回應上一季的那一句會註明是哪一件事", async () => {
+  const { render } = await import("../src/ui/render.js");
+  const { createGame } = await import("../src/engine/index.js");
+  const { serialView } = await import("../src/engine/serial.js");
+  const { EVENT_MAP } = await import("../src/engine/events.js");
+  for (const [player, by] of [["taiwan", "sv_m1_04"], ["china", "cx_open"]]) {
+    const S = createGame({ seed: 5, player });
+    S.serial.now[0].by = by;
+    written.length = 0;
+    render(S, { tab: "overview", civic: { section: "policy" }, selectedUnit: null, open: {} });
+    const box = written.find((t) => t.includes("那一頭"));
+    assert.ok(box && serialView(S).every((v) => box.includes(v.at) && box.includes(v.text)), player);
+    assert.ok(box.includes(`上一季的〈${EVENT_MAP[by].title}〉`), player);
+  }
+});

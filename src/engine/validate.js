@@ -1,15 +1,19 @@
+import { CAST } from "./cast.js";
 import { STAT_LABELS, CATEGORY_LABELS } from "../data/labels.js";
 import { SPIRITS } from "../data/spirits.js";
 import { STOCKS } from "../data/supply.js";
 import { COMPARATOR_KEYS, MY_KEYS } from "./events.js";
 import { MARKS } from "../data/marks.js";
 import { REEF_KEYS } from "./reef.js";
+import { CN_READ } from "./cnstory.js";
+import { SHARED_MAP } from "../data/shared.js";
+import { fiscView } from "./fiscal.js";
 import { POLL_ISSUE_KEYS, OPINION_KEYS } from "../data/politics.js";
 import { POL_FIELD_KEYS, ACT_TYPES, PREMIER_STANCES, EMERGENCY_KINDS } from "./politics.js";
 import { REFERENDUM_BY_ID } from "../data/politics.js";
 
 const STAT_KEYS = Object.keys(STAT_LABELS);
-const CONDITION_KEYS = ["verdict", "seat", "km", "anyOf", "allOf", "not", "flag", "noFlag", "since", "passed", "seen", "notSeen", "chose", "relation", "stat", "poll", "pol", "phase", "war", "intel", "cs", "ruling", "fisc", "spirit", "law", "focus", "stock", "ally", "cab", "main", "story", "usType", "mark", "role", "mine", "my", "govChose", "reef", "rerun"];
+const CONDITION_KEYS = ["verdict", "seat", "km", "anyOf", "allOf", "not", "flag", "noFlag", "since", "passed", "seen", "notSeen", "chose", "byGov", "relation", "stat", "poll", "pol", "phase", "war", "intel", "cs", "ruling", "fisc", "spirit", "law", "focus", "stock", "ally", "cab", "main", "story", "usType", "mark", "role", "mine", "my", "govChose", "reef", "rerun", "cn", "twp", "twwon", "did", "here", "gone"];
 const EXTRA_STATS = ["turn", "month", "year", "electionIn"];
 
 /**
@@ -20,7 +24,7 @@ export function validateEvents(events, { countryIds }) {
   const errors = [];
   const ids = new Set(events.map((e) => e.id));
   const flagsRead = new Map(); // flag → 讀取處
-  const flagsSet = new Set(["fought"]); // fought 由引擎在開戰時設定
+  const flagsSet = new Set(["fought", "truce", "lifted"]); // fought、truce、lifted 由引擎在開戰、停火、解圍時設定
   const triggered = new Set();
   const err = (where, msg) => errors.push(`${where}：${msg}`);
 
@@ -43,6 +47,8 @@ export function validateEvents(events, { countryIds }) {
         // 主線與內閣鍵（src/engine/mainline.js）
       } else if (/^story\.(P|W|M|C|push)$/.test(k) || /^us\.(deal|room)$/.test(k) || /^vote\.(auto|mid|exch|econ|youth)$/.test(k)) {
         // 主軸 v2 鍵（src/engine/story.js）
+      } else if (/^cn\.(V|W)$/.test(k)) {
+        // 中國開局的真話與急迫感（src/engine/cnstory.js）
       } else if (!["cabinet.fire", "cabinet.replace", "cabinet.reshuffle"].includes(k) && !STAT_KEYS.includes(k)) err(where, `未知的數值鍵 ${k}`);
     }
   };
@@ -56,7 +62,7 @@ export function validateEvents(events, { countryIds }) {
     if (k === "anyOf" || k === "allOf") (cond[k] ?? []).forEach((c) => checkCond(where, c));
     else if (k === "not") checkCond(where, cond.not);
     else if (k === "flag" || k === "noFlag") flagsRead.set(cond[k], where);
-    else if (k === "seen" || k === "notSeen" || k === "chose") {
+    else if (k === "seen" || k === "notSeen" || k === "chose" || k === "byGov") {
       if (!ids.has(cond[k])) err(where, `條件引用了不存在的事件 ${cond[k]}`);
     } else if (k === "relation") {
       if (!countryIds.includes(cond.relation)) err(where, `未知的關係對象 ${cond.relation}`);
@@ -64,6 +70,9 @@ export function validateEvents(events, { countryIds }) {
     } else if (k === "poll") {
       if (!POLL_ISSUE_KEYS.includes(cond.poll)) err(where, `未知的民調議題 ${cond.poll}`);
       if (!cmp.length) err(where, "poll 條件缺少比較運算（lt/lte/gt/gte/eq）");
+    } else if (k === "fisc") {
+      if (!(cond.fisc in fiscView({}))) err(where, `未知的財政欄位 ${cond.fisc}`);
+      if (!cmp.length) err(where, "fisc 條件缺少比較運算（lt/lte/gt/gte/eq）");
     } else if (k === "pol") {
       if (!POL_FIELD_KEYS.includes(cond.pol)) err(where, `未知的憲政欄位 ${cond.pol}`);
       if (!cmp.length) err(where, "pol 條件缺少比較運算（lt/lte/gt/gte/eq）");
@@ -85,6 +94,17 @@ export function validateEvents(events, { countryIds }) {
       if (!cmp.length) err(where, "my 條件缺少比較運算（lt/lte/gt/gte/eq）");
     } else if (k === "reef") {
       if (!REEF_KEYS[cond.reef]) err(where, `未知的北礁條件 ${cond.reef}`);
+    } else if (k === "cn") {
+      if (!CN_READ.includes(cond.cn)) err(where, `未知的會議室數字 ${cond.cn}`);
+      if (!cmp.length) err(where, "cn 條件缺少比較運算（lt/lte/gt/gte/eq）");
+    } else if (k === "twp" || k === "twwon") {
+      if (!["hc", "ca", "xs"].includes(cond[k])) err(where, `未知的政黨 ${cond[k]}`);
+    } else if (k === "here" || k === "gone") {
+      if (!CAST[cond[k]]) err(where, `未知的會議室人物 ${cond[k]}`);
+    } else if (k === "did") {
+      const d = SHARED_MAP[cond.did]?.did;
+      if (!d) err(where, `共用年表沒有「${cond.did}」這件事，或沒有寫台北怎麼選`);
+      else if (!Object.values(d).some((w) => cond.choice in w)) err(where, `「${cond.did}」沒有「${cond.choice}」這個選法`);
     } else if (k === "govChose") {
       if (!ids.has(cond.govChose)) err(where, `條件引用了不存在的事件 ${cond.govChose}`);
     }

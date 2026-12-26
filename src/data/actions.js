@@ -272,6 +272,19 @@ export const ACTIONS = [
 
   // ── 戰時（needPhase：只在特定局勢階段可用；special war_*／cn_*：見 engine/wartime.js；decree：發布戰時緊急命令）──
   { id: "open_conflict", group: "pol_extreme", cost: 3, tab: "military", label: "開啟武裝衝突", hint: "緊張度 ≥75、危機或封鎖階段；簽呈確認", special: "extreme", extreme: true, needPhase: ["crisis", "blockade"], needPhaseText: "危機或封鎖階段", needTension: 75, effects: {}, log: "" },
+  // ── 停火後重建（rebuild：那一塊的投入加一級，src/engine/postwar.js）──
+  { id: "pw_home", group: "rebuild", tab: "domestic", label: "修復電網、港口與住宅", hint: "經濟↑、財政↓；之後恢復加快", countries: ["taiwan"], rebuild: "home", cooldown: 2,
+    effects: { gdp: 3, trade: 2, budget: -4 }, log: "重建工程開工，先修電網、港口與受損住宅。" },
+  { id: "pw_society", group: "rebuild", tab: "domestic", label: "撫卹、安置與心理支持", hint: "穩定、支持率↑、財政↓；之後恢復加快", countries: ["taiwan"], rebuild: "society", cooldown: 2,
+    effects: { stability: 3, approval: 2, budget: -3 }, log: "發放撫卹、安置流離家庭，並在各縣市設心理支持站。" },
+  { id: "pw_army", group: "rebuild", tab: "domestic", label: "國軍補員與裝備汰補", hint: "兵力、整備↑、支持率↓、財政↓；之後恢復加快", countries: ["taiwan"], rebuild: "army", cooldown: 2,
+    effects: { readiness: 2, approval: -1, budget: -4 }, unitEffects: { all: { strength: 1, readiness: 3, morale: 1 } }, log: "補足部隊缺員，分批汰補戰損裝備。" },
+  { id: "cc_pw_home", group: "rebuild", tab: "domestic", label: "推動重建特別條例", hint: "影響力 +3、財政↓；經濟恢復加快", roles: ["caucus"], rebuild: "home", cooldown: 3,
+    caucus: { influence: 3 }, effects: { gdp: 1, budget: -2 }, log: "黨團提出重建特別條例，要求逐案公開進度。" },
+  { id: "cc_pw_society", group: "rebuild", tab: "domestic", label: "陪同家屬爭取撫卹", hint: "動能 +0.4、財政↓；社會恢復加快", roles: ["caucus"], rebuild: "society", cooldown: 3,
+    caucus: { momentum: 0.4 }, effects: { stability: 2, budget: -2 }, log: "黨團設服務站，陪家屬與災民申請撫卹和安置。" },
+  { id: "cc_pw_army", group: "rebuild", tab: "domestic", label: "支持國軍補員預算", hint: "影響力 +3、動能 −0.2、財政↓；部隊恢復加快", roles: ["caucus"], rebuild: "army", cooldown: 3,
+    caucus: { influence: 3, momentum: -0.2 }, effects: { readiness: 1, budget: -2 }, unitEffects: { all: { strength: 1, readiness: 1 } }, log: "黨團支持補員與汰補預算，條件是每半年報告一次。" },
   { id: "war_mobilize", group: "mil_war", cost: 2, tab: "military", label: "全民動員", hint: "士氣 +10、戰備↑；經濟受衝擊", countries: ["taiwan"], special: "war_mobilize", needPhase: ["blockade", "war"], needPhaseText: "封鎖或武裝衝突時", effects: { readiness: 5, gdp: -3, budget: -3 }, log: "總統宣布全民動員。" },
   { id: "war_martial", group: "mil_war", cost: 2, tab: "politics", label: "宣告戒嚴（須立法院通過）", hint: "憲法第 39 條；+1 點、穩定↑，合法性與國際支持↓", countries: ["taiwan"], special: "war_martial", needPhase: ["blockade", "war"], needPhaseText: "封鎖或武裝衝突時", effects: { approval: -2 }, log: "總統依憲法第 39 條提請立法院通過戒嚴。" },
   { id: "war_martial_lift", group: "mil_war", cost: 1, tab: "politics", label: "解除戒嚴", hint: "合法性 +2", countries: ["taiwan"], special: "war_martial_lift", needPhase: ["blockade", "war", "ceasefire", "crisis"], effects: { stability: -1 }, log: "總統宣布解除戒嚴。" },

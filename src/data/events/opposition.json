@@ -106,6 +106,10 @@
             "type": "caucus",
             "influence": 4,
             "momentum": -0.2
+          },
+          {
+            "type": "coalitionPatch",
+            "stability": 2
           }
         ]
       },
@@ -120,6 +124,10 @@
             "type": "caucus",
             "influence": 2,
             "momentum": 0.7
+          },
+          {
+            "type": "coalitionPatch",
+            "stability": -6
           }
         ]
       },
@@ -354,7 +362,7 @@
         ]
       },
       {
-        "label": "不簽，另提在野版主張",
+        "label": "不簽，另提自己的主張",
         "effects": {
           "stability": -1,
           "legitimacy": 1
@@ -450,7 +458,7 @@
     "countries": [
       "taiwan"
     ],
-    "title": "國防案的在野立場",
+    "title": "國防案，黨團怎麼投",
     "text": "國防特別條例要送審，基層分成兩派：一派擔心被說成不顧防衛，一派要求先查清楚預算效益。黨團只能有一個投票立場。",
     "choices": [
       {
@@ -913,7 +921,7 @@
         "gte": 58
       }
     ],
-    "title": "局勢升高時的在野角色",
+    "title": "局勢升高，國會要不要快一點",
     "text": "緊張升高，政府要求國會加速審查安全相關預算。黨內擔心給得太快會失去監督，給得太慢會被說成不顧大局。",
     "choices": [
       {
@@ -1283,6 +1291,10 @@
             "type": "caucus",
             "influence": 2,
             "momentum": -0.2
+          },
+          {
+            "type": "rebuildPlan",
+            "plan": "fast"
           }
         ]
       },
@@ -1297,6 +1309,10 @@
           {
             "type": "caucus",
             "influence": 2
+          },
+          {
+            "type": "rebuildPlan",
+            "plan": "act"
           }
         ]
       },
@@ -1311,6 +1327,10 @@
           {
             "type": "caucus",
             "momentum": 0.3
+          },
+          {
+            "type": "rebuildPlan",
+            "plan": "lean"
           }
         ]
       }

@@ -257,7 +257,7 @@ test("長期模擬：四個國家各跑數百回合不出錯、數值不越界�
         holdOffice(S); // 結局（任期結束、時間上限）後換一局繼續
         assert.ok(endTurn(S).ok);
         // 事件可能立即連鎖（例如不信任案通過 → 必須當場決定解散與否），所以要一路處理到沒有待決事件
-        for (let guard = 0; S.pendingEvent && guard < 6; guard++) { fired.add(S.pendingEvent); assert.ok(resolveEvent(S, coverageChoice(S)).ok); }
+        for (let guard = 0; S.pendingEvent && guard < 12; guard++) { fired.add(S.pendingEvent); assert.ok(resolveEvent(S, coverageChoice(S)).ok); }
         assert.equal(S.pendingEvent, null);
         const c = country(S);
         for (const k of ["gdp", "budget", "stability", "approval", "legitimacy", "trade", "readiness"]) assert.ok(c[k] >= 0 && c[k] <= 100);
@@ -422,7 +422,7 @@ const advanceTo = (S, month) => {
 /** 進入該季並處理完本季所有事件，回傳本季依序出現的事件 id。 */
 const stepInto = (S, month) => {
   advanceTo(S, month);
-  S.tension = 59; // 緊張度 ≥ 58：行事曆事件要求決策（平穩時只寫進情報摘要）；< 60 不觸發升級階梯
+  S.tension = S.player === "china" ? 50 : 59; // 緊張度 ≥ 58：行事曆事件要求決策（平穩時只寫進情報摘要）；< 60 不觸發升級階梯。中國的年度會議看年份，不看緊張度
   assert.ok(endTurn(S).ok);
   return drain(S);
 };
@@ -434,7 +434,7 @@ const drain = (S) => {
 
 test("排程事件：固定在指定的季發生，不受隨機機率影響（任何種子都一樣）", () => {
   for (let seed = 1; seed <= 40; seed++) {
-    const S = createGame({ seed, player: "china" });
+    const S = createGame({ seed, player: "china" }); S.year = 2028; // 年度會議只在寫了新戲的那幾年要決定
     assert.ok(stepInto(S, 3).includes("cn_two_sessions"), `seed=${seed}`);
   }
 });
@@ -469,12 +469,17 @@ test("排程事件：一整年依季出現中共年度會議行事曆", () => {
   for (const v of Object.values(byQ)) assert.ok(v.filter((id) => EVENT_MAP[id]?.category === "calendar").length <= 1, JSON.stringify(byQ));
 });
 
-test("黨代表大會每五年一次：2027／2032 年 10 月取代一般的秋季全會", () => {
-  const cn = (year) => { const S = createGame({ seed: 33, player: "china" }); S.year = year; return stepInto(S, 10); };
-  assert.ok(cn(2027).includes("cn_party_congress"));
-  assert.ok(cn(2032).includes("cn_party_congress"));
-  assert.ok(cn(2028).includes("cn_autumn_plenum") && !cn(2028).includes("cn_party_congress"));
-  assert.ok(cn(2030).includes("cn_autumn_plenum"));
+test("黨代表大會每五年一次：2027／2032／2037 年 10 月由主線的場次演，那幾年沒有一般的秋季全會；全會只在寫了新戲的那幾年開會決定", () => {
+  const cn = (year) => { const S = createGame({ seed: 33, player: "china" }); S.year = year; return [stepInto(S, 10), S]; };
+  for (const [year, id] of [[2027, "cx_147"], [2032, "cx_22nd"], [2037, "cx_23rd"]]) {
+    const [ids, S] = cn(year);
+    assert.ok(ids.includes(id), `${year}：${ids}`); assert.ok(!ids.includes("cn_autumn_plenum") && !ids.includes("cn_party_congress"), `${year}：${ids}`);
+    assert.ok(S.log.some((l) => /黨代表大會/.test(l.text ?? l)), "大會本身寫成一行會議紀錄");
+  }
+  assert.ok(cn(2030)[0].includes("cn_autumn_plenum"));
+  const [ids, S] = cn(2028);
+  assert.ok(!ids.includes("cn_autumn_plenum") && !ids.includes("cn_party_congress"));
+  assert.ok(S.countries.china.mem.seen.cn_autumn_plenum, "沒有開會決定的那幾年，寫成一行紀錄");
 });
 
 test("同一季有多個排程事件時都在本季依序處理（每季最多 3 件，超過的順延、不會遺失）", () => {

@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, fiscalFlow, serialize, deserialize, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
-import { briefView, SIM_KEYS } from "../src/engine/world.js";
+import { briefView, advanceWorld, SIM_KEYS } from "../src/engine/world.js";
 import { ARCS } from "../src/data/storyline.js";
+import { BRIEF_LINES } from "../src/data/briefs.js";
 
 const clear = (S) => { for (let g = 0; S.pendingEvent && g < 8; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); };
 const step = (S, n = 1) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); assert.ok(endTurn(S).ok); clear(S); } };
@@ -38,6 +39,27 @@ test("每季至少一則本季頭條；故事線一季推進一幕，不會超�
   }
   for (const a of ARCS.filter((x) => x.countries.includes("taiwan"))) assert.ok((S.sim.arcs[a.id] ?? 0) <= a.scenes.length);
   assert.ok(Object.values(S.sim.arcs).some((n) => n >= 3), "十年內故事線應有推進");
+});
+
+test("國情簡報輪流出現：平常六季內不重複；圍海、打仗的時候只用寫給那個時候的句子", () => {
+  const AT = new Map(Object.values(BRIEF_LINES).flat().map((x) => [x.text, x.at]));
+  for (const player of ["taiwan", "china"]) {
+    const S = createGame({ seed: 57, player }), last = {};
+    for (let i = 0; i < 30; i++) {
+      S.phase = "peace"; S.tension = 40; S.turn = i + 1; S.month = [1, 4, 7, 10][i % 4];
+      advanceWorld(S);
+      for (const t of [...S.sim.brief.items, ...S.sim.brief.others].map((x) => x.text)) {
+        assert.equal(AT.get(t), undefined, `平常出現了圍海或打仗的句子：${t}`);
+        assert.ok(last[t] == null || S.turn - last[t] >= 6, `${player} 隔 ${S.turn - last[t]} 季就重複：${t}`);
+        last[t] = S.turn;
+      }
+    }
+    for (const [phase, at] of [["blockade", "block"], ["war", "war"]]) for (let i = 0; i < 6; i++) {
+      S.phase = phase; S.turn++;
+      advanceWorld(S);
+      for (const t of [...S.sim.brief.items, ...S.sim.brief.others].map((x) => x.text)) assert.ok([at, "hot"].includes(AT.get(t)), `${phase} 出現了：${t}`);
+    }
+  }
 });
 
 test("財政增收：公債加財政也加債務並產生利息；稅制改革兩季後提高每季收入", () => {

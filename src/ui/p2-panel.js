@@ -4,6 +4,7 @@ import { parliamentView, coalitionChance, intelView, intelCost, INTEL_KEYS, ALLO
 import { BILLS, billTitle, billPasses } from "../data/bills.js";
 import { courtChance, courtTarget, STANCES, inCoalition, joinChance, CALM_STABILITY } from "../engine/parliament.js";
 import { partyName } from "../engine/politics.js";
+import { chairLabel } from "../engine/roles.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -17,7 +18,7 @@ export function partySection(S, st) {
     ${v.ideology.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.seats}</td>${IDEO_KEYS.map((k) => `<td>${sign(p[k])}</td>`).join("")}</tr>`).join("")}</table>
     <p class="small">統獨光譜：正值偏向主權獨立，負值偏向兩岸整合；數值為遊戲設定，不代表任何真實政黨。</p></div>`;
   const role = v.role === "caucus"
-    ? `<div class="card"><strong>身分：${esc(v.partyName)}${S.goals?.chair ? "黨主席（在野）" : "立法院黨團領袖"}</strong><p>議事影響力 ${Math.round(v.caucus.influence)}／100｜黨團動能 ${sign(Math.round(v.caucus.momentum * 10) / 10)}${v.caucus.nominee ? "｜已獲本黨總統提名" : ""}</p>
+    ? `<div class="card"><strong>身分：${esc(v.partyName)}${S.goals?.chair ? chairLabel(S) : "立法院黨團領袖"}</strong><p>議事影響力 ${Math.round(v.caucus.influence)}／100｜黨團動能 ${sign(Math.round(v.caucus.momentum * 10) / 10)}${v.caucus.nominee ? "｜已獲本黨總統提名" : ""}</p>
        <p class="small">影響力越高，預算刪減、議程與修正案越容易成功；動能會轉成下次選舉的得票。${S.goals?.chair ? "你是黨主席，本黨贏得大選就由你進總統府。" : "大選前 6 季內可「爭取總統提名」。"}</p>
        ${v.govBrief ? govBriefHtml(v.govBrief) : ""}</div>`
     : v.role === "president_elect" ? `<div class="card"><strong>身分：總統當選人（${esc(v.partyName)}）</strong><p class="small">就職前沒有行政權，只能做黨務、媒體與交接準備。</p></div>`
@@ -44,7 +45,7 @@ export function partySection(S, st) {
   }
   if (v.role === "caucus") {
     bill = caucusBillHtml(S, v, st);
-    if (v.coalition) bill += `<div class="card"><strong>聯合政府：${esc(partyName(S.politics.presidentParty))}＋${esc(v.coalition.partnerName)}</strong><p>穩定度 ${Math.round(v.coalition.stability)}｜政策共識 ${Math.round(v.coalition.consensus)}</p><p class="small">${inCoalition(S) ? "本黨在政府裡：支持共同法案、開協調會可以穩住聯盟；公開反對會消耗它。穩定度 " + CALM_STABILITY + " 以上，本黨每季會幫忙降低兩岸緊張。" : "本黨不在這個聯合政府裡。"}</p></div>`;
+    if (v.coalition) bill += `<div class="card"><strong>聯合政府：${esc(partyName(S.politics.presidentParty))}＋${esc(v.coalition.partnerName)}</strong><p>穩定度 ${Math.round(v.coalition.stability)}｜政策共識 ${Math.round(v.coalition.consensus)}</p><p class="small">${inCoalition(S) ? "本黨在政府裡：支持共同法案、開協調會可以穩住聯盟；公開反對、質詢、刪預算會消耗它；不信任案投贊成，就等於退出。穩定度 " + CALM_STABILITY + " 以上，本黨每季會幫忙降低兩岸緊張。" : "本黨不在這個聯合政府裡。"}</p></div>`;
     else if (S.caucus.party === "xs") bill += `<div class="card"><strong>加入聯合政府</strong><p class="small">預估成功率 ${Math.round(joinChance(S) * 100)}%。用下方「加入執政黨的聯合政府」開始協商；議事影響力越高越容易。入閣能通過跨黨法案，也要分擔執政的壓力。</p></div>`;
   }
   return { role, unity, bill, ideo };

@@ -10,6 +10,7 @@ import { POLL_TIERS, PARTIES, REFERENDUM_BY_ID } from "../data/politics.js";
 import { partySection } from "./p2-panel.js";
 import { groupsHtml, groupView, groupIds, secHtml } from "./groups-view.js";
 import { POLITICS_PAGES } from "../data/ui-groups.js";
+import { cnUi, uiWord } from "../data/ui-china.js";
 import { yearlyCharts, bindYearly } from "./yearlyPoll.js";
 import { cabinetPage, focusPage } from "./hoi-panel.js";
 import { hoiOp } from "../engine/statecraft.js";
@@ -91,22 +92,22 @@ function spark(series) {
 }
 
 function pollSection(S, st) {
-  const rows = pollView(S);
-  const tiers = Object.entries(POLL_TIERS).map(([k, t]) => `<label class="tier"><input type="radio" name="tier" data-pol="tier" value="${k}" ${st.tier === k ? "checked" : ""}> ${t.label}（n=${t.n}，財政 −${t.cost}）</label>`).join("");
+  const U = cnUi(S), rows = pollView(S).map((r) => ({ ...r, label: U?.issue[r.issue] ?? r.label }));
+  const tiers = Object.entries(POLL_TIERS).map(([k, t]) => `<label class="tier"><input type="radio" name="tier" data-pol="tier" value="${k}" ${st.tier === k ? "checked" : ""}> ${U?.tiers[k] ?? t.label}（n=${t.n}，財政 −${t.cost}）</label>`).join("");
   const seenGroup = new Set();
   const row = (r, button) => {
     const e = r.entry;
     const arrow = r.trend > 0.25 ? "▲" : r.trend < -0.25 ? "▼" : "▬";
     const cls = r.trend > 0.25 ? "up" : r.trend < -0.25 ? "down" : "";
     const prev = r.series.at(-2), d = prev ? Math.round((e.value - prev.value) * 10) / 10 : null;
-    const note = `${e.kind === "commissioned" ? `委託・n=${e.n}` : `例行・n=${e.n}`}${d == null ? "" : `・較前次 ${d > 0 ? "+" : ""}${d}`}`;
+    const note = `${e.kind === "commissioned" ? `${U ? "派人去問" : "委託"}・n=${e.n}` : `${U ? "報上來的" : "例行"}・n=${e.n}`}${d == null ? "" : `・較前次 ${d > 0 ? "+" : ""}${d}`}`;
     return `<div class="pollrow"><div><strong>${esc(r.label)}</strong><div class="small">${note}</div></div>
       <div class="val">${e.value}%<small>±${e.margin}</small></div>
       <div class="${cls}">${arrow}</div>${spark(r.series)}${button}</div>`;
   };
   const body = rows.map((r) => {
     if (!r.entry) return "";
-    if (!r.group) return row(r, `<button data-pol="poll" data-id="${r.issue}" title="委託民調以縮小誤差">委託調查</button>`);
+    if (!r.group) return row(r, `<button data-pol="poll" data-id="${r.issue}" title="${U ? "派人去問，看原來的數字" : "委託民調以縮小誤差"}">${U ? "派人去問" : "委託調查"}</button>`);
     if (seenGroup.has(r.group)) return "";
     seenGroup.add(r.group);
     if (r.group === "stance") return ""; // 統獨改看上面的年度民意調查
@@ -118,8 +119,8 @@ function pollSection(S, st) {
       <div class="segbar">${bar}</div>${members.map((m) => row(m, "")).join("")}</div>`;
   }).join("");
   const yearly = S.player === "taiwan" ? `<div class="card small"><strong>年度民意調查</strong><p>每年第三季自動公布。它影響選舉、談統一的民意代價，以及國會的態度。</p>${yearlyCharts(S)}</div>` : "";
-  return `${yearly}<div class="card"><strong>民調偵測系統</strong>
-    <p class="small">民調有誤差，不等於真實民意。例行民調免費但較不準；委託民調要花錢，比較準。圖上陰影是誤差範圍，圓點是委託調查。</p>
+  return `${yearly}<div class="card"><strong>${U?.poll ?? "民調偵測系統"}</strong>
+    <p class="small">${U?.pollNote ?? "民調有誤差，不等於真實民意。例行民調免費但較不準；委託民調要花錢，比較準。圖上陰影是誤差範圍，圓點是委託調查。"}</p>
     <div class="tiers">${tiers}</div></div>
     <div class="card pollcard">${body}</div>`;
 }
@@ -186,11 +187,11 @@ export function renderCivic(S, ui) {
   const st = civicState(ui);
   const pages = POLITICS_PAGES.filter(([k]) => (k !== "caucus" || roleOf(S) === "caucus") && (k !== "extreme" || groupView(S, "pol_extreme").total) && (k !== "congress" || S.player === "taiwan"));
   if (!pages.some(([k]) => k === st.section)) st.section = "policy"; // 舊版子頁名稱或身分改變後回到第一頁
-  const nav = pages.map(([k, label]) => `<button role="tab" aria-selected="${st.section === k}" tabindex="${st.section === k ? 0 : -1}" data-pol="section" data-id="${k}">${label}</button>`).join("");
+  const nav = pages.map(([k, label]) => `<button role="tab" aria-selected="${st.section === k}" tabindex="${st.section === k ? 0 : -1}" data-pol="section" data-id="${k}">${uiWord(S, "page", k) ?? label}</button>`).join("");
   const ps = partySection(S, st), c = country(S);
-  const env = `<div class="card"><strong>政治環境</strong><p>政府支持率（民調）${Math.round(pollValue(S, "govApproval") ?? c.approval)}｜制度合法性 ${c.legitimacy}｜社會穩定 ${c.stability}</p><p>${S.player === "china" ? "距離下一次黨內人事與路線檢討" : "距離下一次全國性選舉"}：${S.electionIn} 季</p></div>`;
+  const env = `<div class="card"><strong>政治環境</strong><p>${uiWord(S, "stat", "approval")} ${Math.round(pollValue(S, "govApproval") ?? c.approval)}｜制度合法性 ${c.legitimacy}｜社會穩定 ${c.stability}</p><p>${S.player === "china" ? "距離年底的民主生活會" : "距離下一次全國性選舉"}：${S.electionIn} 季</p></div>`;
   const body = {
-    policy: () => env + ps.unity + (groupsHtml(S, ui, groupIds("politics", "policy")) || `<p class="small">${S.player === "china" ? "黨內人事與路線檢討以事件呈現；重大政治選項見「非常手段」。" : "本身分沒有黨務行動。"}</p>`),
+    policy: () => env + ps.unity + (groupsHtml(S, ui, groupIds("politics", "policy")) || `<p class="small">${S.player === "china" ? cnUi(S).noParty : "本身分沒有黨務行動。"}</p>`),
     congress: () => govSection(S, ui) + ps.role + ps.bill + groupsHtml(S, ui, groupIds("politics", "congress"), {}, false) + (ps.ideo && secHtml(ui, "sec_ideo", "各黨意識形態", ps.ideo)),
     polls: () => pollSection(S, st) + (S.player === "taiwan" ? secHtml(ui, "sec_ref", "公民投票", refSection(S, st)) : ""),
     caucus: () => groupsHtml(S, ui, groupIds("politics", "caucus")),

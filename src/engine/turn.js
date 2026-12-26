@@ -4,7 +4,7 @@ import { reportResult } from "./election_report.js";
 import { country, bookBudget, addLog, applyEffects, applyUnitEffects, clamp, ok, fail, AP_PER_TURN, MONTHS_PER_TURN, tensionFloor } from "./state.js";
 import { randInt } from "./rng.js";
 import { goalsTick } from "./goals.js";
-import { pickEvent, scheduleEvent, eventText, eventHeadline, passesCommonFilters, EVENT_MAP } from "./events.js";
+import { pickEvent, closeSeason, scheduleEvent, eventText, eventHeadline, passesCommonFilters, EVENT_MAP } from "./events.js";
 import { advancePolls } from "./polls.js";
 import { moodTick } from "./yearlyPoll.js";
 import { advancePolitics } from "./politics.js";
@@ -12,12 +12,17 @@ import { checkStreakEndings, checkTimeLimit } from "./endings.js";
 import { advanceWorld, advanceStory } from "./world.js";
 import { mainlineTick } from "./mainline.js";
 import { storyTick } from "./story.js";
+import { sceneTick } from "./oppstory.js";
+import { cnTick, cnSceneTick } from "./cnstory.js";
+import { serialTick } from "./serial.js";
 import { billTick, coalitionTick, caucusTick } from "./parliament.js";
 import { intelTick } from "./intel.js";
 import { extremeTick } from "./extreme.js";
 import { wartimeTick, warApBonus } from "./wartime.js";
+import { postwarTick } from "./postwar.js";
 import { statecraftTick, cabinetGate } from "./statecraft.js";
 import { modPct } from "./spirits.js";
+import { REVIEW_CN } from "../data/review_cn.js";
 
 const STAT_KEYS = ["gdp", "budget", "stability", "approval", "legitimacy", "trade", "readiness"];
 /** 數值回歸：每季把極端值往中間拉（每季套用 REGRESSION_PASSES 次）。高於 70 −1、高於 85 −2；低於 30 +1、低於 15 +2。 */
@@ -51,7 +56,7 @@ export function fiscalFlow(c) {
   const income = Math.round(revenueRows(c).reduce((a, r) => a + r[2], 0) * (1 + modPct(c, "income") / 100)); // 精神、法律、閣員的收入修正
   const capUpkeep = Math.round(Math.max(0, Object.entries(c.cap ?? {}).reduce((x, [k, v]) => x + v - (c.capBase?.[k] ?? v), 0)) * 0.5); // 新增裝備的維持費：高於起始等級的部分
   const upkeep = Math.round((c.readiness * 0.03 + c.stability * 0.02) * FISCAL_MULT * (1 + modPct(c, "upkeep") / 100)) + capUpkeep;
-  const interest = Math.round((c.debt ?? 0) * (c.fisc ? ratingOf(c).rate : INTEREST_RATE)) + localInterest(c);
+  const interest = Math.round((c.debt ?? 0) * (c.fisc ? ratingOf(c).rate : INTEREST_RATE) * (c.relief ?? 1)) + localInterest(c); // relief：停火後債權人同意展延的部分（postwar.js）
   return { income, upkeep, interest, net: income - upkeep - interest };
 }
 
@@ -69,17 +74,15 @@ export function holdElection(S, manual = false) {
   return { win, score, message };
 }
 
-/** 中國：每 4 回合（一年）一次黨內人事與路線檢討（取代通用選舉）。依合法性與穩定調整支持度。 */
+/** 中國：每 4 回合（一年）一次黨內人事與路線檢討，形式是年底的民主生活會（取代通用選舉）。依合法性與穩定調整民心；會怎麼開，看平常聽不聽得到真話。 */
 export function partyReview(S) {
   const c = country(S);
-  const score = Math.round(c.legitimacy * 0.5 + c.stability * 0.5);
-  let text;
-  if (score >= 60) { applyEffects(S, { approval: 2, legitimacy: 1 }); text = "現行路線獲得確認，人事大致延續。"; }
-  else if (score >= 40) { applyEffects(S, { approval: -1 }); text = "路線小幅修正，部分職務調整。"; }
-  else { applyEffects(S, { approval: -4, stability: -2 }); text = "路線受到質疑，多個關鍵職務更換。"; }
-  addLog(S, `黨內人事與路線檢討：${text}（內部評估 ${score}）`);
-  reportResult(S, { title: "黨內人事與路線檢討", lead: text, rows: [["內部評估", `${score}／100`], ["合法性", c.legitimacy], ["社會穩定", c.stability]], gap: "",
-    impact: score >= 60 ? "路線確認，支持度上升。" : score >= 40 ? "小幅調整，支持度微降。" : "路線受質疑，支持度與穩定下滑。", next: score >= 60 ? ["延續現行路線"] : ["加強經濟與穩定", "考慮調整對台路線"] });
+  const score = Math.round(c.legitimacy * 0.5 + c.stability * 0.5), band = score >= 60 ? "ok" : score >= 40 ? "mid" : "bad";
+  const lines = REVIEW_CN[band][(S.cn?.V ?? 50) >= 50 ? "open" : "shut"], text = lines[((S.cn?.mix ?? 0) + S.year) % lines.length]; // 每年換一句，順序依開局種子
+  applyEffects(S, { ok: { approval: 2, legitimacy: 1 }, mid: { approval: -1 }, bad: { approval: -4, stability: -2 } }[band]);
+  addLog(S, `黨內人事與路線檢討｜民主生活會：${text}（內部評估 ${score}）`);
+  reportResult(S, { title: "黨內人事與路線檢討", lead: text, rows: [["內部評估", `${score}／100`], ["政權合法性", c.legitimacy], ["社會穩定", c.stability]], gap: "",
+    impact: { ok: "民心與合法性小升。", mid: "民心微降。", bad: "民心與穩定下滑。" }[band], next: score >= 60 ? ["照現在的路線走"] : ["先把日子過穩：經濟、薪水、醫院", "重新想一想對台的路線"] });
   return { score, text };
 }
 
@@ -94,18 +97,19 @@ export function endTurn(S) {
   if (S.gameOver) return fail("遊戲已結束。");
   if (S.pendingEvent) return fail("請先處理本回合事件。");
   S.results = []; // 上季的選舉結果簽呈已由畫面顯示過
-  const over = () => ok({ event: null, gameOver: S.gameOver });
+  const c = country(S);
+  let bal = c.budget;
+  const over = () => { bookBudget(S, "本季其他收支", bal); return ok({ event: null, gameOver: S.gameOver }); }; // 這一季就結束的局，財政明細也記完整
   if (checkTimeLimit(S)) return over();
+  closeSeason(S);
 
   S.turn++;
   S.month += MONTHS_PER_TURN;
   if (S.month > 12) { S.month -= 12; S.year++; }
   S.ap = AP_PER_TURN;
-  const c = country(S);
 
   // 財政收支
   const f = fiscalFlow(c);
-  let bal = c.budget;
   applyEffects(S, { budget: f.net });
   bal = bookBudget(S, "稅收與固定支出", bal);
   const arms = S.player === "taiwan" ? armsUpkeep(c) : 0;
@@ -168,19 +172,24 @@ export function endTurn(S) {
     }
   }
   extremeTick(S);
+  bal = bookBudget(S, "地方配合與其他", bal); // 先記帳再看結局：這一季就結束的局，財政明細也要對得上
   if (S.gameOver || checkStreakEndings(S)) return over();
-  bal = bookBudget(S, "地方配合與其他", bal);
   intelTick(S);
   bal = bookBudget(S, "情報經費", bal);
   advanceWorld(S);
   advanceStory(S);
   mainlineTick(S); // 主線章節與內閣介入
   bal = bookBudget(S, "國際與政局變動", bal);
+  const phase = S.phase;
   storyTick(S); // 主軸 v2（台灣）：四幕加壓、開戰窗口、選前案件、美國角色
+  cnTick(S); // 中國開局：會議室、老百姓與對面那一邊
   if (S.gameOver) return over();
   bal = bookBudget(S, "先前決定的後續", bal);
   if (wartimeTick(S) || S.gameOver) return over();
+  if (S.story && S.phase === "blockade" && phase !== "blockade") sceneTick(S, !!S.wartime?.warStart); // 這一季船圍上來：平常的場次收回去，換成圍海的
   bal = bookBudget(S, "戰時支出", bal);
+  postwarTick(S); // 停火後：一季一季補回戰爭造成的缺口
+  bal = bookBudget(S, "重建援助與專款", bal);
   if (S.player === "taiwan" && S.phase === "war" && !S.wartime.fund) { S.wartime.fund = S.turn; c.budget = clamp(c.budget + WAR_FUND); bookBudget(S, "動用國安準備金（一次）", bal); }
   S.ap = AP_PER_TURN + warApBonus(S);
 
@@ -189,6 +198,8 @@ export function endTurn(S) {
   const ladder = LADDER_ENTRY[S.player] ?? LADDER_DEFAULT;
   if (S.streaks.highTension === LADDER_STREAK && passesCommonFilters(S, EVENT_MAP[ladder])) scheduleEvent(S, ladder, 0); // 尊重冷卻：緊張度上下震盪時不會每季重排
 
+  cnSceneTick(S); // 中國開局：這一季的場次，照現在是平時、圍海還是打仗來排
+  serialTick(S); // 那一頭：海峽另一邊的人這一季在做什麼（只給畫面看）
   const event = pickEvent(S);
   if (event) {
     S.pendingEvent = event.id;

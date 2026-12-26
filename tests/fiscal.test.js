@@ -34,6 +34,21 @@ test("特別稅要送立法院，三讀通過後才開徵；審議中不能再�
   assert.equal(actionStatus(S, "fin_special_tax").ok, false);
 });
 
+test("自己做的決定，後果等得到：漲電價有人上街，接援助附一張清單，加關稅有人反制，多賣地房市往下", () => {
+  for (const [player, action, id] of [["taiwan", "fin_utility_price", "fin_utility_backlash"], ["taiwan", "fin_arms_offset", "fin_aid_strings"], ["china", "fin_tariff", "fin_tariff_retaliation"], ["china", "fin_land_property", "fin_property_slump"]]) {
+    let hit = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const S = createGame({ seed, player }), c = country(S);
+      for (let i = 0; i < 9 && !S.gameOver; i++) {
+        c.budget = Math.max(c.budget, 50); if (i === 1) assert.ok(performAction(S, action).ok, action);
+        endTurn(S);
+        for (let g = 0; S.pendingEvent && g < 14; g++) { if (S.pendingEvent === id) hit++; resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }
+      }
+      assert.equal(hit >= seed - 1, true, `${id} 前 ${seed} 局只來了 ${hit} 次`);
+    }
+  }
+});
+
 test("債務越高評等越低、利率越高；互換協議降低利率", () => {
   const c = { gdp: 50, budget: 40, debt: 10, fisc: {} };
   const a = fiscView(c).rate;

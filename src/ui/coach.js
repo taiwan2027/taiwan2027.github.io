@@ -12,12 +12,13 @@ export function coachSteps(S) {
   const china = S.player === "china", opp = !china && roleOf(S) !== "president";
   const end = { title: "結束本季", text: "行動點不用花完。按這裡就過三個月，接著看事件。", tab: "overview", targets: ["#nextTurn"] };
   const event = { title: "事件要你決定", text: "電報會送到這裡。每個選項下面都寫著影響，先看再選。", tab: "overview", targets: ["#eventBox"] };
-  const stats = { title: "四個要顧的數字", text: opp ? "財政、穩定、支持和緊張。你在野，這些由政府決定。" : "財政、穩定、支持低於 35 就危險。緊張越低越好。", tab: "overview", targets: ["#leftSum", "#leftBox"] };
+  const stats = { title: "四個要顧的數字", text: opp ? "財政、穩定、支持和緊張。你在野，這些由政府決定。" : china ? "財政、穩定、民心低於 35 就危險。民心是報上來的，不一定準。" : "財政、穩定、支持低於 35 就危險。緊張越低越好。", tab: "overview", targets: ["#leftSum", "#leftBox"] };
   const act = (tab, section, text) => ({ title: "行動點數與行動", text, tab, section, targets: [`#tab-${tab} .act:not(:disabled)`, `#tab-${tab} .act`, `#tabs [data-id="${tab}"]`] });
   if (china) return [
-    { title: "你的目標", text: "這張卡寫著本章的目標，和還剩幾季。", tab: "overview", targets: ["#mainCard"] },
+    { title: "你的目標", text: "這張卡寫著本章要做到的事，還有會議室裡的真話和急迫感。", tab: "overview", targets: ["#mainCard"] },
+    { title: "會議室的人", text: "每個人都記得你做過的一件事。換掉主管，說話的人也會換。", tab: "overview", targets: ["#people"] },
     stats, act("foreign", null, "每季有 6 點。按鈕上寫著要花幾點、會改變什麼。"), event,
-    { title: "黨內人事檢討", text: "每隔幾年檢討一次。剩兩季時，這裡會提醒你。", tab: "overview", targets: ["#ovTodo"] }, end,
+    { title: "年底的民主生活會", text: "每年檢討一次人事和路線。剩兩季時，這裡會提醒你。", tab: "overview", targets: ["#ovTodo"] }, end,
   ];
   const windows = { title: "選舉與開戰窗口", text: "開戰窗口的時間寫在這裡。選舉剩兩季時，待辦會提醒。", tab: "overview", targets: ["#warWindow", "#storyCard"] };
   if (opp) return [

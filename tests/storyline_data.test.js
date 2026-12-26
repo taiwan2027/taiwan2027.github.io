@@ -15,6 +15,7 @@ test("主線時間軸：2027–2040，依時間排序，選舉節點都標待查
     assert.equal(m.verify, true);
     assert.ok(m.headline.length >= 8 && m.headline.length <= 60, m.headline);
     assert.ok(!BANNED.test(m.headline), m.headline);
+    if (m.hot) assert.ok(m.hot.length >= 8 && m.hot.length <= 60 && !BANNED.test(m.hot), m.hot);
   }
   const has = (y, qq, re) => TIMELINE.some((m) => m.year === y && m.quarter === qq && re.test(m.headline));
   assert.ok(has(2027, 4, /代表大會|二十一大/), "2027Q4 中共黨代表大會");

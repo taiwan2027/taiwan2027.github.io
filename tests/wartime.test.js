@@ -83,7 +83,8 @@ test("戰爭結局：持續拒絕停火、不設姿態 → 以四種結局之一
     for (const player of ["taiwan", "china"]) {
       const S = createGame({ seed, player });
       S.tension = 95; S.phase = "crisis"; startWar(S, "player");
-      for (let i = 0; i < 30 && !S.gameOver; i++) { S.tension = 100; step(S, (ev, v) => /拒絕/.test(v.label)); }
+      const no = (ev, v) => /拒絕/.test(WAR.find((e) => e.id === ev.id)?.choices[v.index]?.label ?? ""); // 中國開局的說法不同，看原事件的同一個選項
+      for (let i = 0; i < 30 && !S.gameOver; i++) { S.tension = 100; step(S, no); }
       if (S.gameOver && !S.gameOver.continuable) { ids.add(S.gameOver.id); assert.ok(S.gameOver.recapList.length > 0); }
     }
   }

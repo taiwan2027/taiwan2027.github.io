@@ -47,7 +47,7 @@ test("每次選舉都送出結果簽呈（台灣：總統、立委、縣市；�
       if (S.gameOver) { if (!continueAsNewPresident(S).ok && !(S.gameOver?.continuable && continueAfterTerm(S).ok)) break; } // 敗選就轉任黨團繼續
       endTurn(S);
       for (const r of S.results ?? []) { seen.add(r.title); assert.ok(r.rows.length && r.impact && r.next.length, r.title); }
-      for (let g = 0; S.pendingEvent && g < 6; g++) resolveEvent(S, 0);
+      for (let g = 0; S.pendingEvent && g < 12; g++) resolveEvent(S, 0);
     }
     }
     for (const t of want) assert.ok(seen.has(t), `${player} 缺 ${t}：${[...seen]}`);

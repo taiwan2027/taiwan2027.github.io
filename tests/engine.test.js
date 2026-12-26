@@ -24,7 +24,7 @@ function play(S, n, pickChoice = () => 0) {
     if (S.gameOver?.continuable) assert.ok(continueAfterTerm(S).ok); // 任期結束後繼續（敗選轉任黨團）
     if (S.gameOver) break; // 戰爭等真正的結局：這一局到此為止
     assert.ok(endTurn(S).ok);
-    for (let guard = 0; S.pendingEvent && guard < 6; guard++) assert.ok(resolveEvent(S, chooseAvailable(S, pickChoice(i))).ok); // 立即連鎖的事件也要處理完
+    for (let guard = 0; S.pendingEvent && guard < 12; guard++) assert.ok(resolveEvent(S, chooseAvailable(S, pickChoice(i))).ok); // 立即連鎖的事件也要處理完
   }
 }
 

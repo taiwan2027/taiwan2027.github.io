@@ -62,7 +62,7 @@ export const STORY_EVENTS = [
     ch("依法審查、不禁止", { C: 1, U: -1, v: { exch: 1 } }, { hold: -0.05 }),
     ch("公開反對並修法限制", { U: -2, C: -2, W: 1, v: { auto: 1, exch: -1 } }, { hold: 0.1 }),
     ch("邀在野黨會前溝通，劃出共同底線（需政治資本 ≥ 3）", { U: 2, pc: -3 }, { hold: 0.15, requires: [{ stat: "pc", gte: 3 }], requiresText: "需要政治資本 ≥ 3" }),
-  ], { failFlags: ["cn_accountability"] }),
+  ], { cond: [{ stat: "month", lte: 6 }], failFlags: ["cn_accountability"] }), // 論壇在六月開，邀請函上半年寄
   pr("sv_m1_07", 1, "carrot", "惠台措施與融合發展", "連續兩次加壓沒有效果後，對岸改用胡蘿蔔：台灣青年就業補貼、台商優惠，但要求「承認前提」才適用。", [
     ch("不干預個人選擇", { U: -1, v: { exch: 1, youth: -1 } }, { hold: -0.05 }),
     ch("推出對應的國內方案", { fin: -2, U: 2, v: { youth: 1 } }, { hold: 0.1 }),

@@ -11,6 +11,7 @@ export const POLITICS_PAGES = [
 ];
 
 export const GROUPS = [
+  { id: "rebuild", tab: "domestic", label: "戰後重建" },
   { id: "gov_policy", tab: "domestic", label: "施政" },
   { id: "fiscal", tab: "domestic", label: "財政" },
   { id: "society", tab: "domestic", label: "社會與媒體" },

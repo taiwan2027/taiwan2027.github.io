@@ -36,6 +36,15 @@ export const LAWS = {
   },
 };
 
+/** 中國開局：同樣的級別與數值，名稱與說明照當地的制度寫。 */
+const TEXT_CN = {
+  mobilization: [["平時兵役", "義務兵和軍士為主，民兵只做登記。"], ["民兵整組", "民兵每年點驗，沿海的漁船也要登記（基準）。"], ["部分動員", "延後退伍，徵用部分民船和貨車。"], ["全面動員", "工廠改做軍需，學校和醫院排班，經濟與生活全面讓位。"]],
+  economy: [["市場主導", "放手讓民營企業做，成長快，起伏也大。"], ["混合經濟", "市場為主，關鍵產業由國企帶頭。"], ["國家主導", "國家集中資源，指定要做的產業（基準）。"], ["戰時經濟", "民生讓位給軍需和關鍵物資。"]],
+  trade: [["關起門來", "大幅限制進出口，外面的壓力影響不大，經濟也會萎縮。"], ["有限開放", "關鍵領域管制進出口，資金出入要審（基準）。"], ["縮短負面清單", "多數領域開放，外商可以獨資。"], ["全面開放", "幾乎零關稅，資金自由出入；成長快，也更容易被外面牽動。"]],
+};
+const LAWS_CN = Object.fromEntries(Object.entries(LAWS).map(([k, d]) => [k, { ...d, levels: d.levels.map((l, i) => ({ ...l, name: TEXT_CN[k][i][0], desc: TEXT_CN[k][i][1] })) }]));
+export const lawsOf = (S) => (S.player === "china" ? LAWS_CN : LAWS);
+
 export const LAW_START = {
   taiwan: { mobilization: 1, economy: 1, trade: 2 },
   china: { mobilization: 1, economy: 2, trade: 1 },

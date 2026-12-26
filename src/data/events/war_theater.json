@@ -1049,14 +1049,26 @@
           "budget": 3,
           "gdp": 2,
           "stability": 1
-        }
+        },
+        "acts": [
+          {
+            "type": "rebuildPlan",
+            "plan": "act"
+          }
+        ]
       },
       {
         "label": "優先能源與通訊",
         "effects": {
           "budget": -3,
           "gdp": 3
-        }
+        },
+        "acts": [
+          {
+            "type": "rebuildPlan",
+            "plan": "fast"
+          }
+        ]
       },
       {
         "label": "引入國際重建基金",
@@ -1064,7 +1076,13 @@
           "gdp": 2,
           "relations.usa": 2,
           "approval": -1
-        }
+        },
+        "acts": [
+          {
+            "type": "rebuildPlan",
+            "plan": "fund"
+          }
+        ]
       }
     ],
     "conditions": [
@@ -1551,7 +1569,7 @@
     ],
     "cooldown": 9,
     "title": "朝野的戰時共識",
-    "text": "{warReport}戰事拖到第二年，在野黨開始公開質疑戰時預算與緊急權。有人說「現在不是吵架的時候」，也有人說「戰時更要有人監督」。",
+    "text": "{warReport}仗打久了，在野黨開始公開質疑戰時預算與緊急權。有人說「現在不是吵架的時候」，也有人說「戰時更要有人監督」。",
     "choices": [
       {
         "label": "邀請朝野組成國安諮詢小組，公開報告",

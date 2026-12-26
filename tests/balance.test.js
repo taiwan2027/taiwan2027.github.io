@@ -167,10 +167,12 @@ test("局勢平穩時，行事曆事件只寫進情報摘要；alwaysAsk 或 bri
   T.countries.taiwan.mem.flags.ladder_accommodated = 1;
   T.tension = 30;
   assert.equal(isBriefOnly(T, EVENT_MAP.signal_two_sessions), false);
-  // 中國自己的重要會議不會被略過
+  // 中國自己的重要會議：寫了新戲的那幾年要開會決定，其餘年份寫成一行紀錄（src/data/events/cn_view_main.js）
   const C = game(12, "china");
-  C.tension = 20;
+  C.tension = 20; C.year = 2028;
   assert.equal(isBriefOnly(C, EVENT_MAP.cn_two_sessions), false);
+  C.year = 2029;
+  assert.equal(isBriefOnly(C, EVENT_MAP.cn_two_sessions), true);
   assert.equal(isBriefOnly(C, EVENT_MAP.cn_beidaihe), true);
 });
 
@@ -190,8 +192,8 @@ test("緊張度一季 ≥ 60 → 排入升級階梯（台灣：行政施壓；�
     for (let i = 0; i < 1 && got === null; i++) {
       S.tension = LADDER_TENSION + 5;
       assert.ok(endTurn(S).ok);
+      while (S.pendingEvent && S.pendingEvent !== id) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((x) => x.available).index); // 同一季可能排在章節的開場之後
       if (S.pendingEvent === id) got = i;
-      while (S.pendingEvent && S.pendingEvent !== id) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((x) => x.available).index);
     }
     assert.equal(got, 0, `${player}：高緊張的那一季觸發 ${id}`);
   }

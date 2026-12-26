@@ -108,7 +108,7 @@ export function goalsTick(S) {
   askJoint(S); // 封鎖，或開戰後才轉為在野
 
   // 選後結算：新國會或新總統就職的這一季
-  if (newTerm || p.ly.termNo !== g.lyTerm) { g.lyTerm = p.ly.termNo; settle(S); }
+  if (newTerm || p.ly.termNo !== g.lyTerm) { const soon = !newTerm && !!pr.pending; g.lyTerm = p.ly.termNo; settle(S, soon); } // 總統再過一季才就職：那時一起結算，不連開兩張
 }
 
 /** 本黨是不是國會的關鍵票：在聯合政府裡，而且沒有本黨就不過半。 */
@@ -119,8 +119,9 @@ function keyVote(S) {
   return total >= T.reconsiderMaintain && total - (seats[pid] ?? 0) < T.reconsiderMaintain;
 }
 
-function settle(S) {
+function settle(S, soon = false) {
   if (S.goals.party === "ca" && blueRecord(S).every(([, okd]) => okd)) mark(S, "record");
+  if (soon) return;
   const v = goalsView(S);
   addLog(S, `選後目標結算（${v.title}）：${tally(v)}。`);
   reportResult(S, { title: `選後目標結算：${v.title}`, lead: tally(v), rows: v.rows.map((r) => [r.label, `${r.prov ? "◐ 達成（暫計）" : r.done ? "✓ 達成" : "○ 未達成"}｜${r.now}`]), gap: "",

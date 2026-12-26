@@ -23,6 +23,10 @@ export const STAT_LABELS = {
   "ally.japan.commit": "日本承諾強度", "ally.japan.treaty": "對日安全安排", "ally.japan.arms": "日本裝備合作", "ally.japan.sanction": "日本制裁", "ally.japan.pressure": "日本國內壓力",
 };
 
+/** 北京那張桌子的說法：民心是報上來的，財政是中央的。沒有寫的照 STAT_LABELS。 */
+const STAT_CN = { budget: "中央財政", approval: "民心", legitimacy: "政權合法性", trade: "對外貿易" };
+export const statLabel = (S, k) => (S.player === "china" ? STAT_CN[k] : null) ?? STAT_LABELS[k];
+
 export const CATEGORY_LABELS = {
   military: "軍事與戰備",
   economy: "經濟",

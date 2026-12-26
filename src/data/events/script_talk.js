@@ -35,7 +35,7 @@ export const TALK_SCRIPT = [
   ], "foreign", [
     { if: [...ca, { seen: "tk_phrase" }], text: "這一次，發言人說的是「後半句」。你一直說的那半句，他說不算。\n\n幕僚長：「{you}，前半句他們要，後半句我們要。一句話撐了三十幾年，靠的是沒有人把它念完。」" },
     { if: ca, text: "對岸捎來一封信，問候的話三行，前提一行。\n\n幕僚長：「{you}，回信要用哪一個詞？用舊的，外面罵我們。用新的，他們退件。」" },
-    { if: [...xs, { seen: "tk_phrase" }], text: "記者把你三年前的說法和上個月的說法印在同一張紙上。對岸的學者也印了一張。\n\n記者問：「{you}，哪一張是您的？」" },
+    { if: [...xs, { seen: "tk_phrase" }], text: "記者把你以前的說法和上個月的說法印在同一張紙上。對岸的學者也印了一張。\n\n記者問：「{you}，哪一張是您的？」" },
     { if: xs, text: "對岸的學者稱讚你務實，然後問了一個問題：「務實的人，願不願意把關係說清楚？」\n\n幕僚長：「{you}，兩大黨都等著看您說哪一個字。」" },
     { if: [{ role: "caucus" }], text: "對岸的發言人說，只要換一個詞，很多事都可以恢復。他沒有說是哪些事。\n\n幕僚長把三個詞寫在紙上，每一個都念了一遍。" },
   ]),
@@ -49,12 +49,12 @@ export const TALK_SCRIPT = [
   ]),
   both("tk_sign", "只差一個日期", "那份文件談了很多年，每一次只改幾個字。現在桌上這一份，條文都談好了，只有日期是空的。\n\n嚴可欣：「前面每一條都是你們同意過的。我只是把它們放在一起。」", [
     c("把文件推回去，前面答應的也重談", "嚴可欣把文件收進公事包。她說，下一次來的人可能不是她。", { "story.push": -28, tension: 8, "relations.china": -8, gdp: -2, approval: 1 }, L(2, "幾條航線停了，幾張訂單取消。你把那些年答應過的事一件一件列出來，列了四頁。", { "story.W": 4, trade: -2 }), { acts: dep(-8) }),
-    c("再拖一年", "你說還要問過國會。她說沒關係，她可以等，然後把椅子往前拉了一點。", { "story.push": -8, legitimacy: -3, approval: -2 }, L(4, "一年到了。她沒有打電話，只寄來一本新的日曆。", { "story.push": 4 }), { acts: dep(2), step: true }),
+    c("再拖一年", "你說還要問過國會。她說沒關係，她可以等，然後把椅子往前拉了一點。", { "story.push": -8, legitimacy: -3, approval: -2 }, L(4, "一年到了。嚴可欣沒有打電話，只寄來一本新的日曆。", { "story.push": 4 }), { acts: dep(2), step: true }),
     c("簽下框架", "", { "story.push": 5, tension: -6, legitimacy: -6 }, L(1, "隔天早上，海面上一艘船都沒有。漁民說，好久沒有這麼安靜。", { stability: -2 }), { acts: [{ type: "signFrame" }], step: true, marks: ["tacit"] }),
   ], "yan"),
   ev("tk_exit", "diplomacy", "你們打算怎麼收場", "盟友的特使沒有帶幕僚。\n\n莉莎・韓森：「你們每一次都站得很直。我們國會想知道，站完以後呢？」\n\n她說她不是來勸你退。她要帶一個答案回去。", [
     c("給一個收場的辦法，也讓對岸知道", "你在便條紙上寫了三行。她抄了一份，原稿留給你。國內有人說，你早就該寫，也有人說，你不該寫。", { "ally.usa.commit": 5, tension: -3, approval: -2 }, L(2, "特使說，那三行字在她們國會念過兩次。第二次沒有人插嘴。", { "relations.usa": 2 }), { step: true, marks: ["steps"] }),
     c("說等對岸先停，我們就停", "她記下來，在後面加了一個問號。", { "ally.usa.commit": -2, legitimacy: 1 }, L(2, "下一批貨的交期往後移了一季。信上寫的理由是產線。", { readiness: -1 })),
-    c("說我們不需要收場，需要的是你們", "她把筆收起來。車門關上以前她說，這句話她會照原話轉達。", { approval: 2, "ally.usa.commit": -7, "ally.japan.commit": -3 }, L(2, "她真的照原話轉達了。", { "relations.usa": -2 }), { marks: ["nail"] }),
+    c("說我們不需要收場，需要的是你們", "她把筆收起來。車門關上以前她說，這句話她會照原話轉達。", { approval: 2, "ally.usa.commit": -7, "ally.japan.commit": -3 }, L(2, "韓森真的照原話轉達了。", { "relations.usa": -2 }), { marks: ["nail"] }),
   ], { who: "arc_lisa", roles: ["president"] }),
 ].map((e) => ({ ...e, conditions: [...(e.conditions ?? []), { phase: ["peace", "crisis"] }] })); // 排進來之後開戰或封鎖，這一場就不演

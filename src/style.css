@@ -287,6 +287,8 @@ footer{max-width:1560px;margin:0 auto;padding:14px max(1.2vw,12px) 26px;border-t
 .extreme>summary{cursor:pointer;color:var(--red);font-family:var(--kai);font-size:17px}
 .exrow{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin:8px 0}
 .todo p{margin:4px 0}
+/* 總覽最上面一列：待辦與「那一頭」並排，窄的時候上下疊 */
+.toprow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 12px}
 .grid2.top{align-items:start}.grid2.top>.grp{margin-top:0}.grid2.top>.card{margin-top:0}
 .aphint{color:var(--red);font-family:var(--kai);font-size:14px;max-width:9em;line-height:1.2}
 .aphint:empty{display:none}
@@ -315,6 +317,7 @@ table.fisc .up{color:var(--blue)}table.fisc .down{color:var(--red)}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px;margin-top:8px}
 .person{display:flex;gap:10px;align-items:flex-start}.person svg{flex:none}.person p{margin:2px 0 0}
 .person.guest{border-left:2px solid var(--red);padding-left:8px}
+.person.out svg{filter:grayscale(1);opacity:.55}.person.out strong{color:var(--muted)}
 .slip{position:relative;border:1px solid var(--rule);border-left:3px double var(--red);background:var(--paper);padding:8px 64px 8px 12px;margin:8px 0;font-family:var(--kai)}
 .slip p{margin:2px 0 0}.sliptext{font-family:var(--sans);white-space:pre-line}
 .slipseal{position:absolute;right:12px;top:10px;border:1.5px solid var(--red);color:var(--red);padding:0 6px;transform:rotate(-4deg)}

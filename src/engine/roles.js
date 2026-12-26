@@ -6,7 +6,10 @@ export const roleOf = (S) => (S.player === "taiwan" ? S.role ?? "president" : "l
 export const can = (S, power) => ROLES[roleOf(S)].powers.includes(power);
 /** 你帶黨團，總統是同黨的人（任滿交棒之後）：不是在野。 */
 export const ownGov = (S) => roleOf(S) === "caucus" && !!S.goals && S.politics?.presidentParty === S.goals.party;
-export const roleLabel = (S) => (ownGov(S) ? "立法院黨團領袖（執政黨）" : roleOf(S) === "caucus" && S.goals?.chair ? "黨主席（在野）" : ROLES[roleOf(S)].label);
+/** 你的黨有人坐在別人的內閣裡：不是總統的黨，也不算在野。 */
+export const partnerOf = (S) => roleOf(S) === "caucus" && !!S.politics?.coalition?.partners.includes(S.caucus?.party);
+export const chairLabel = (S) => (partnerOf(S) ? "黨主席（聯合政府）" : "黨主席（在野）");
+export const roleLabel = (S) => (ownGov(S) ? "立法院黨團領袖（執政黨）" : roleOf(S) === "caucus" && S.goals?.chair ? chairLabel(S) : ROLES[roleOf(S)].label);
 
 /** 行動 → 權限。 */
 export function powerOf(def) {

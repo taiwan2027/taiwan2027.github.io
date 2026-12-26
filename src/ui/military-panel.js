@@ -27,6 +27,6 @@ export function militaryPanel(S, ui) {
 
   const procure = `<table class="fisc">${militaryBrief(S).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table>`;
   const F = FORCES[S.player], list = (l) => l.map(([k, n]) => `${k} ${n}`).join("、");
-  const ref = F ? `<details class="card small"><summary>基礎軍力表（公開資料概估，${FORCES_META.asOf}，待查證）</summary><p>${F.personnel}</p><p>海軍：${list(F.navy)}</p><p>空軍：${list(F.air)}</p><p>防空：${list(F.airDefense)}</p><p>其他：${list(F.other)}</p></details>` : "";
+  const ref = F ? `<details class="card small"><summary>基礎軍力表（公開資料概估，${FORCES_META.asOf}）</summary><p>${F.personnel}</p><p>海軍：${list(F.navy)}</p><p>空軍：${list(F.air)}</p><p>防空：${list(F.airDefense)}</p><p>其他：${list(F.other)}</p><p>${FORCES_META.note}</p></details>` : "";
   return { overview, deploy, procure, ref };
 }

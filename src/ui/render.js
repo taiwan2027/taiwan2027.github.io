@@ -8,14 +8,18 @@ import { country, pollValue, AP_PER_TURN, fiscalFlow, quarterOf, referendumView 
 import { renderCivic } from "./politics-panel.js";
 import { militaryPanel } from "./military-panel.js";
 import { intelSection } from "./p2-panel.js";
-import { groupsHtml, groupIds, tabNote, more } from "./groups-view.js";
+import { groupsHtml, rebuildCard, groupIds, tabNote, more } from "./groups-view.js";
 import { mountMap, updateUnits } from "./map.js";
 import { PLAYABLE } from "../data/playable.js";
 import { UI_TABS } from "../data/ui-groups.js";
 import { stampBox } from "./ink.js";
 import { mainlineView } from "../engine/mainline.js";
 import { keepersView, EVENT_MAP } from "../engine/index.js";
-import { CAST, GUESTS, guestOf, portraitSvg } from "./portrait.js";
+import { CAST, GUESTS, guestOf, portraitSvg, cnFace } from "./portrait.js";
+import { cnView } from "../engine/cnstory.js";
+import { serialView } from "../engine/serial.js";
+import { cnUi, uiWord } from "../data/ui-china.js";
+import { CN_CAST } from "../data/looks.js";
 import { cabinetGate, cabinetMissing, cabFree } from "../engine/statecraft.js";
 import { reefGuests } from "../engine/reef.js";
 import { storyView } from "../engine/story.js";
@@ -30,7 +34,7 @@ const $ = (id) => document.getElementById(id);
 const csLine = (S) => {
   const cs = S.crossStrait; if (!cs) return "";
   const mood = cs.attitude >= 65 ? "緩和" : cs.attitude >= 45 ? "觀望" : cs.attitude >= 25 ? "施壓" : "敵對";
-  const who = S.player === "china" ? "你的對台態度" : "對岸對你的態度";
+  const who = S.player === "china" ? "你最近對台灣的姿態" : "對岸對你的態度";
   return `<p><span class="tag">兩岸</span> ${who}：${mood}（${cs.attitude}）${cs.response && S.turn - cs.turn <= 1 ? `｜最新回應：${cs.response}` : ""}</p>`;
 };
 const br = (t) => String(t).replace(/\n/g, "<br>");
@@ -57,10 +61,10 @@ function todoItems(S, c, wv) {
   const out = [], ff = fiscalFlow(c);
   if (S.pendingEvent) out.push(["待決", "有一份電報等你批示。"]);
   if (["blockade", "war"].includes(wv.phase)) out.push(["戰時", `${wv.phaseLabel}：補給 ${wv.supply}、民心 ${wv.will}；到「軍事」調度兵力。`]);
-  else if (S.tension >= 70) out.push(["風險", `台海緊張 ${S.tension}，封鎖風險升高；可考慮「外交與兩岸」的危機溝通。`]);
+  else if (S.tension >= 70) out.push(["風險", `台海緊張 ${S.tension}，封鎖風險升高；可考慮${S.player === "china" ? "「外交與對台」的熱線與降溫" : "「外交與兩岸」的危機溝通"}。`]);
   if (c.budget <= 15 || ff.net < -3) out.push(["財政", `財政能力 ${c.budget}、本季淨額 ${ff.net >= 0 ? "+" : ""}${ff.net}；到「內政／財政」處理。`]);
   else { const fv = fiscView(c); if (fv.ratingIndex >= 2 || fv.localDebt >= 60) out.push(["財政", fv.localDebt >= 60 ? `地方債務 ${fv.localDebt}，違約風險升高。` : `信用評等 ${fv.rating}，借款利率 ${Math.round(fv.rate * 1000) / 10}%。`]); }
-  if (S.electionIn <= 2) out.push(["選舉", S.player === "china" ? `距離黨內人事檢討 ${S.electionIn} 季。` : `距離全國性選舉 ${S.electionIn} 季。`]);
+  if (S.electionIn <= 2) out.push(S.player === "china" ? ["人事", `距離年底的民主生活會 ${S.electionIn} 季。`] : ["選舉", `距離全國性選舉 ${S.electionIn} 季。`]);
   const soon = (S.delayed ?? []).filter((d) => d.due - S.turn <= 1);
   if (soon.length) out.push(["到期", `下季生效：${soon.map((d) => d.log).slice(0, 2).join("；")}`]);
   const ref = S.player === "taiwan" ? referendumView(S).proposals.find((p) => p.stage === "announced" && p.monthsToVote != null && p.monthsToVote <= 3) : null;
@@ -79,10 +83,10 @@ const domesticHtml = (S, ui, c) => {
     fv.special ? `特別稅剩 ${fv.special} 季` : "", fv.swap ? `互換協議剩 ${fv.swap} 季` : ""].filter(Boolean);
   const fisc = `<div class="card"><table class="fisc"><tr><th colspan="3">收入 ${ff.income}</th></tr>${rev}
     <tr><td>固定支出</td><td>−${ff.upkeep}</td><td class="small">戰備與社會維持</td></tr><tr><td>利息</td><td>−${ff.interest}</td><td class="small">公債${fv.localDebt ? "與地方債" : ""}</td></tr>
-    <tr><th>本季淨額</th><th>${ff.net >= 0 ? "+" : ""}${ff.net}</th><td class="small">財政 ≤ 5 時支持率與穩定下滑</td></tr></table>
+    <tr><th>本季淨額</th><th>${ff.net >= 0 ? "+" : ""}${ff.net}</th><td class="small">財政 ≤ 5 時${uiWord(S, "approval", null) ?? "支持率"}與穩定下滑</td></tr></table>
     <p class="small">${risk.join("｜")}</p>
     ${pend.length ? `<p class="small">待生效：${pend.join("；")}</p>` : ""}</div>`;
-  return groupsHtml(S, ui, groupIds("domestic"), { fiscal: fisc, supply: supplyCard(S) });
+  return groupsHtml(S, ui, groupIds("domestic"), { rebuild: rebuildCard(S), fiscal: fisc, supply: supplyCard(S) });
 };
 
 const foreignHtml = (S, ui, c) =>
@@ -114,11 +118,9 @@ export function render(S, ui) {
   const sty = styleOf(S);
   $("roleBadge").textContent = (S.player === "taiwan" && roleOf(S) !== "president" ? `台灣・${roleLabel(S)}` : PLAYABLE.find((p) => p.id === S.player)?.title ?? c.name) + (sty && roleOf(S) === "president" ? `｜${sty.title}` : ""); // 角色選定後不能更換
   const sub = document.querySelector(".mast .sub");
-  if (sub) sub.firstChild.textContent = sty && roleOf(S) === "president" ? `${sty.title}・季度決策卷宗　` : "國家安全會議・季度決策卷宗　";
+  if (sub) sub.firstChild.textContent = sty && roleOf(S) === "president" ? `${sty.title}・季度決策卷宗　` : cnUi(S)?.sub ?? "國家安全會議・季度決策卷宗　";
   $("countryStats").innerHTML =
-    stat(c, "經濟韌性", "gdp") + stat(c, "財政能力", "budget") + fiscWhy(S, ui) + stat(c, "社會穩定", "stability") +
-    stat({ approval: approvalShown }, "政府支持率（民調）", "approval") + stat(c, "民主／政權合法性", "legitimacy") +
-    stat(c, "貿易連結", "trade") + stat(c, "整體戰備", "readiness");
+    ["gdp", "budget", "stability", "approval", "legitimacy", "trade", "readiness"].map((k) => stat(k === "approval" ? { approval: approvalShown } : c, uiWord(S, "stat", k), k) + (k === "budget" ? fiscWhy(S, ui) : "")).join("");
 
   $("tensionText").textContent = `${S.tension} / 100`;
   $("tensionBar").style.width = S.tension + "%";
@@ -129,11 +131,11 @@ export function render(S, ui) {
   $("crisisText").textContent = phaseText;
   $("crisisText").classList.toggle("down", ["blockade", "war"].includes(wv.phase));
   $("warBox").innerHTML = wv.active ? `<p class="small">補給 ${wv.supply}｜民心 ${wv.will}｜國際支持 ${wv.intl}（完整量表見「總覽」）</p>` : "";
-  $("leftSum").textContent = `財政 ${c.budget}｜穩定 ${c.stability}｜支持 ${approvalShown}｜緊張 ${S.tension}｜${phaseText}`; // 手機版收合時的摘要列
+  $("leftSum").textContent = `財政 ${c.budget}｜穩定 ${c.stability}｜${uiWord(S, "approval", null) ?? "支持"} ${approvalShown}｜緊張 ${S.tension}｜${phaseText}`; // 手機版收合時的摘要列
   $("nextTurn").disabled = !!S.pendingEvent || !!S.gameOver;
 
   // 分頁
-  document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.id === ui.tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll("#tabs button").forEach((b) => { b.textContent = uiWord(S, "tabs", b.dataset.id) ?? UI_TABS.find(([t]) => t === b.dataset.id)[1]; const on = b.dataset.id === ui.tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
   UI_TABS.forEach(([t]) => ($("tab-" + t).hidden = t !== ui.tab));
   const note = (tab) => { const n = tabNote(S, tab); return n ? `<div class="notice">${n}</div>` : ""; };
 
@@ -141,7 +143,7 @@ export function render(S, ui) {
   mountMap();
   updateUnits(c.units, ui.selectedUnit); // 依經緯度定位，點選行為由 main.js 的 data-act="unit" 事件委派處理
   const todo = todoItems(S, c, wv);
-  $("ovTodo").innerHTML = `<div class="card todo"><strong>本季待辦與風險</strong>${todo.length ? todo.map(([k, t]) => `<p><span class="tag">${k}</span>${t}</p>`).join("") : `<p class="small">目前沒有急迫事項。</p>`}</div>`;
+  $("ovTodo").innerHTML = `<div class="toprow"><div class="card todo"><strong>本季待辦與風險</strong>${todo.length ? todo.map(([k, t]) => `<p><span class="tag">${k}</span>${t}</p>`).join("") : `<p class="small">目前沒有急迫事項。</p>`}</div>${farCard(S)}</div>`;
   $("ovWar").innerHTML = warSummaryCard(S);
   const b = briefView(S), heads = S.sim?.headlines ?? [];
   $("briefBox").innerHTML = goalCard(S, ui) + peopleCard(S) + mainlineCard(S, ui) + (heads.length ? `<strong>本季頭條</strong>${heads.map((h) => `<p class="head">${h}</p>`).join("")}` : "") +
@@ -182,7 +184,7 @@ function trendCard(S) {
   if (h.length < 3) return "";
   const W = 260, H = 90, x = (i) => (i / (h.length - 1)) * (W - 4) + 2, y = (v) => H - 2 - (Math.max(0, Math.min(100, v)) / 100) * (H - 4);
   const lines = TREND.filter(([k]) => h.some((r) => typeof r[k] === "number")).map(([k, , col]) => `<polyline fill="none" stroke="${col}" stroke-width="1.6" points="${h.map((r, i) => (typeof r[k] === "number" ? `${x(i).toFixed(1)},${y(r[k]).toFixed(1)}` : "")).filter(Boolean).join(" ")}"/>`).join("");
-  const legend = TREND.filter(([k]) => typeof h[h.length - 1][k] === "number").map(([k, n, col]) => `<span style="color:${col}">■</span> ${n} ${Math.round(h[h.length - 1][k])}`).join("　");
+  const legend = TREND.filter(([k]) => typeof h[h.length - 1][k] === "number").map(([k, n, col]) => `<span style="color:${col}">■</span> ${k === "approval" ? uiWord(S, "approval", null) ?? n : n} ${Math.round(h[h.length - 1][k])}`).join("　");
   return `<div class="card"><strong>數值走勢（近 ${h.length} 季）</strong><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="數值走勢圖"><rect width="${W}" height="${H}" fill="none" stroke="currentColor" opacity=".15"/>${lines}</svg><p class="small">${legend}</p></div>`;
 }
 
@@ -196,6 +198,12 @@ function goalCard(S, ui) {
     ${more(ui, "goalhow", `${v.rows.filter((r) => !r.done).map((r) => `<p>${r.label}：${r.how}。</p>`).join("")}<p>選舉後結算，達成就永久保留；標「暫計」的到結局才定案。被迫統一、封鎖屈服、政府崩解、戰敗或停止選舉，都不算贏。</p>`, "怎麼達成")}</div>` : "";
 }
 
+/** 那一頭：海峽另一邊的人這一季在做什麼；由你上一季的決定帶出來的，註明是哪一件事。 */
+function farCard(S) {
+  const v = serialView(S);
+  return v.length ? `<div class="card" id="farCard"><strong>那一頭</strong>${v.map((x) => `<p><span class="tag">${x.at}</span>${x.text}${x.by ? `<br><span class="small">上一季的〈${x.by}〉，傳到了這裡。</span>` : ""}</p>`).join("")}</div>` : "";
+}
+
 /** 固定六位主角各一句話；客人只在有戲的那一季多一張訪客卡。 */
 function peopleCard(S) {
   const v = keepersView(S);
@@ -203,13 +211,38 @@ function peopleCard(S) {
   const seen = S.countries[S.player].mem.seen, now = Object.keys(seen).filter((id) => seen[id].turn === S.turn && !seen[id].brief).concat(S.pendingEvent ?? []);
   const reef = now.find((id) => ["sv_m3_01", "opp_m3_reef"].includes(id));
   const guests = [...new Set([...now.map((id) => guestOf(EVENT_MAP[id], S)), ...(reef ? reefGuests(S, reef === "opp_m3_reef").map((k) => GUESTS[k]) : [])].filter(Boolean))];
+  if (S.player === "china") return roomCard(S, v, now);
   const cell = (p, line, tag = "") => `<div class="person${tag ? " guest" : ""}">${portraitSvg(p.look, 44, p.name)}<div>${tag ? `<span class="tag">${tag}</span>` : ""}<strong>${p.name}</strong><p class="small">${line}</p></div></div>`;
   return `<div class="card"><strong>走進辦公室的人</strong><div class="people" id="people">${v.map((k) => cell(k.who ?? CAST[k.id], k.line)).join("")}${guests.map((g) => cell(g, g.role, "訪客")).join("")}</div></div>`;
+}
+
+/** 中國開局：會議室裡的六個人怎麼看你，和這一季遇到的人（老百姓、對岸的人），最多三位。 */
+function roomCard(S, rows, now) {
+  const evs = now.map((id) => EVENT_MAP[id]).filter((e) => e?.cn), six = new Set(rows.map((r) => r.id));
+  const met = [...new Set(evs.flatMap((e) => [e.who, e.guest]))].filter((w) => CN_CAST[w] && !six.has(w) && w !== "aide").slice(0, 3);
+  const cell = (p, line, cls = "", tag = "") => `<div class="person${cls}">${portraitSvg(p.look, 44, p.name)}<div>${tag ? `<span class="tag">${tag}</span>` : ""}<strong>${p.name}</strong><p class="small">${line}</p></div></div>`;
+  return `<div class="card"><strong>他們怎麼看你</strong><div class="people" id="people">${rows.map((r) => (r.out ? cell({ ...CN_CAST[r.id], look: CN_CAST[r.id].look ?? cnFace({ ...S, cn: null }, r.id).look }, r.line, " out", "已離開") : cell(cnFace(S, r.id), r.line))).join("")}${met.map((w) => cell(cnFace(S, w), CN_CAST[w].role, " guest", "這一季")).join("")}</div></div>`;
+}
+
+/** 中國開局的主線卡：會議室的四章、真話與急迫感、對面由誰執政、前情提要、部門主管。 */
+function roomStory(S) {
+  const v = mainlineView(S), r = cnView(S), pct = v.progress == null ? 0 : Math.max(0, Math.min(100, Math.round((v.progress / v.target) * 100)));
+  const done = Object.entries(v.results).map(([n, ok]) => `第${n}章${ok ? "✓" : "✗"}`).join("　");
+  return `<div class="card" id="mainCard"><strong>會議室｜第 ${v.chapter} 章：${v.title}</strong>
+    <p class="small">${v.goal}${v.path ? `（選的路：${v.path}）` : ""}${done ? `｜${done}` : ""}</p>
+    ${v.axisLabel ? `<div class="metric"><span>本章目標：${v.axisLabel}累積</span><strong>${v.progress}／${v.target}｜剩 ${v.turnsLeft} 季</strong></div><div class="bar"><span style="width:${pct}%"></span></div>` : `<p class="small">到 2040 年底，還有 ${v.turnsLeft} 季。</p>`}
+    <div class="metric"><span>聽得到多少真話</span><strong>${r.V}</strong></div><div class="bar"><span style="width:${r.V}%"></span></div><p class="small">${r.vText}。</p>
+    <div class="metric"><span>想在今年動手的急迫感</span><strong>${r.W}</strong></div><div class="bar${r.W >= 65 ? " hot" : ""}"><span style="width:${r.W}%"></span></div><p class="small">${r.wText}。</p>
+    <p class="small">對面：${r.twText}</p>
+    <p class="small">${v.axes.map((a) => `${a.label} ${a.value}`).join("｜")}</p>
+    ${v.recap.length ? `<p class="small"><strong>前情提要</strong></p>${v.recap.map((x) => `<p class="small">${x.text}</p>`).join("")}` : ""}
+    ${v.cabinet.length ? `<p class="small">部門主管對你的信任：${v.cabinet.map((m) => `${m.name} ${m.mood}`).join("、")}</p>` : ""}</div>`;
 }
 
 /** 主線卡：章節、目標進度、四條主線軸、前情提要、閣員信任度。 */
 function mainlineCard(S, ui) {
   if (S.story) return storyCard(S, ui) + trendCard(S);
+  if (S.player === "china") return roomStory(S) + trendCard(S);
   const v = mainlineView(S), pct = v.progress == null ? 0 : Math.max(0, Math.min(100, Math.round((v.progress / v.target) * 100)));
   const done = Object.entries(v.results).map(([n, ok]) => `第${n}章${ok ? "✓" : "✗"}`).join("　");
   return `<div class="card" id="mainCard"><strong>主線「十年局」第 ${v.chapter} 章：${v.title}</strong>

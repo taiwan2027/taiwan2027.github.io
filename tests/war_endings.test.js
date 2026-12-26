@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { govTruceChance, EVENT_MAP } from "../src/engine/events.js";
-import { warConditions, RUIN } from "../src/engine/warcommand.js";
+import { warConditions, RUIN, OUSTED } from "../src/engine/warcommand.js";
 
 /** 推到「對方持續力已見底一季、再一季就分出結果」的狀態。 */
 const brink = (seed, { player = "taiwan", stat = 70, streak = 0, turn = CN_PRESSURE.turn } = {}) => {
@@ -67,6 +67,16 @@ test("壓力計數：連續才累積、中斷歸零；進存檔；沒有這個�
 
 test("中國玩家：對方持續力見底仍是以武力完成統一", () => {
   assert.equal(outcome(brink(7, { player: "china" })), "war_annexation_coercion");
+});
+
+test("中國玩家打到見底：黨內還說得動話是換主位，說不動才是各地自己停；一路失利會磨掉合法性", () => {
+  const down = (legitimacy) => { const S = brink(7, { player: "china" }); Object.assign(S.wartime, { enemy: 60, enemyZero: 0, will: 0, supply: 0, zero: 1, lossStreak: 0 }); country(S).legitimacy = legitimacy; return outcome(S); };
+  assert.equal(down(OUSTED.party + 10), "cn_war_leadership_change");
+  assert.equal(down(OUSTED.party - 10), "war_regime_collapse_cn");
+  const S = brink(8, { player: "china" }), c = country(S), was = 70;
+  Object.assign(S.wartime, { enemy: 90, enemyZero: 0, will: 60, supply: 9, lossStreak: 2 }); Object.assign(c, { legitimacy: was, approval: 20, gdp: 5, stability: 5 });
+  wartimeTick(S);
+  assert.ok(c.legitimacy < was, `合法性 ${c.legitimacy}`);
 });
 
 test("條件表：台灣看到停火求和與政權動盪的差別，中國玩家的說明不變", () => {
@@ -127,8 +137,9 @@ test("隨機玩法的開戰局：求和多於政權崩潰，兩者比例落在�
     execFileSync(process.execPath, ["tools/war-endings.mjs", "300"], { env: { ...process.env, STRATEGY: "random", JSON: out }, stdio: "ignore" });
     const W = JSON.parse(readFileSync(out, "utf8")).filter((x) => x.war), r = (f) => W.filter(f).length / W.length;
     const sue = r((x) => x.id === "war_rival_sues_for_peace"), col = r((x) => x.id === "war_regime_collapse_rival"), late = r((x) => x.id === "frozen_stalemate"), msg = JSON.stringify({ sue, col, late });
-    assert.ok(sue > col && sue >= 0.16 && sue <= 0.25, msg); assert.ok(col >= 0.11 && col <= 0.19, msg); assert.ok(late <= 0.34, msg);
-    const xs = W.filter((x) => x.party === "xs"), truce = xs.filter((x) => x.ceasefires).length / xs.length; // 白色隨機玩法從未執政：停火都是在野時由政府接受
+    assert.ok(sue > col && sue >= 0.16 && sue <= 0.25, msg); assert.ok(col >= 0.11 && col <= 0.19, msg); assert.ok(late <= 0.39, msg); // 3,000 局的平均是 34～36%；這裡只有五百多局開戰，誤差約 ±4 個百分點
+    execFileSync(process.execPath, ["tools/war-endings.mjs", "1200"], { env: { ...process.env, STRATEGY: "random", PARTY: "xs", JSON: out }, stdio: "ignore" }); // 停火少見，要大一點的樣本才量得準
+    const xs = JSON.parse(readFileSync(out, "utf8")).filter((x) => x.war), truce = xs.filter((x) => x.ceasefires).length / xs.length; // 白色隨機玩法從未執政：停火都是在野時由政府接受
     assert.ok(truce >= 0.03, `在野停火 ${truce}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

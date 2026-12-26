@@ -9,6 +9,8 @@ import { scheduleEvent } from "./events.js";
 import { T } from "./constitution.js";
 import { alignment, removePresident } from "./politics.js";
 import { startWar, WAR_OPEN_TENSION } from "./wartime.js";
+import { cnText } from "./cnending.js";
+import { cnOf } from "./cnstory.js";
 
 const rnd = (S) => nextFloatOf(S.sim);
 const tw = (S) => S.countries.taiwan;
@@ -83,9 +85,9 @@ export const EXTREME = {
     title: "黨內權力鬥爭與人事清洗", who: "china",
     thresholds: (S) => {
       const c = country(S);
-      return [chk("制度合法性", c.legitimacy, "≥ 55", c.legitimacy >= 55), chk("社會穩定", c.stability, "≥ 50", c.stability >= 50), chk("政府支持率", c.approval, "≥ 50", c.approval >= 50)];
+      return [chk("制度合法性", c.legitimacy, "≥ 55", c.legitimacy >= 55), chk("社會穩定", c.stability, "≥ 50", c.stability >= 50), chk("民心", c.approval, "≥ 50", c.approval >= 50)];
     },
-    consequences: ["成功：權力集中、路線統一，但穩定與經濟短期受損", "失敗：黨內反撲，可能導致領導層更替（結局）"],
+    consequences: ["成功：權力集中、路線統一，但穩定與經濟短期受損，敢說壞消息的人變少", "失敗：黨內反撲，可能導致領導層更替（結局）"],
     success: 0.75, failBase: 0.3,
   },
   cn_regime_pressure: {
@@ -94,8 +96,8 @@ export const EXTREME = {
       const t = tw(S);
       return [chk("對岸政府支持率", t.approval, "< 40", t.approval < 40), chk("影響力布局等級", S.infil?.level ?? 0, "≥ 40", (S.infil?.level ?? 0) >= 40), chk("區域緊張度", S.tension, "≥ 60", S.tension >= 60)];
     },
-    consequences: ["以經濟施壓、制裁與政治動員（抽象）促成對岸政局更替", "成功：對岸新政府調整兩岸政策，關係大幅改善", "失敗：對岸社會團結反彈，國際批評與制裁"],
-    success: 0.55, failBase: 0.1,
+    consequences: ["以經濟施壓、制裁與政治動員（抽象）影響對岸政局；選票還是在對岸的人手上", "成功：對岸要求對話的聲音變大，四年內的大選換人機會上升", "失敗：對岸社會團結反彈，下一次大選更偏向強硬回應的一方，國際批評與制裁"],
+    success: 0.3, failBase: 0.1,
   },
   declare_unification: {
     title: "宣布完成統一", who: "china",
@@ -114,7 +116,7 @@ export const EXTREME = {
     anyOf: [[0, 1], [2, 3, 4], [5, 6]],
     paths: ["談判", "威嚇", "內部演變"],
     consequences: ["國際強烈反應與經濟制裁，貿易與經濟重挫", "台灣社會強烈抗拒，治理與整合成本長期化", "威嚇路徑失敗會直接導向封鎖或武裝衝突", "成功則以「統一」結局結束，結局呈現代價，不預設任何一方是對的"],
-    success: 0.6, failBase: 0.08,
+    success: 0.5, odds: { 談判: 0.5, 威嚇: 0.15, 內部演變: 0.2 }, failBase: 0.03, // 光靠宣布與威嚇就讓對方接受，民調與兵推都看不到多少機會
   },
 };
 
@@ -130,7 +132,7 @@ export function extremeBrief(S, id) {
   if (!def) return null;
   const checks = def.thresholds(S), path = metPath(def, checks);
   const ratio = checks.filter((c) => c.ok).length / checks.length;
-  const chance = path >= 0 ? def.success : def.failBase * (0.5 + ratio);
+  const chance = path >= 0 ? def.odds?.[def.paths?.[path]] ?? def.success : def.failBase * (0.5 + ratio);
   return { id, title: def.title, checks, met: path >= 0, path: def.paths?.[path] ?? null, chance: Math.round(chance * 100), consequences: def.consequences };
 }
 
@@ -185,32 +187,31 @@ const OUTCOMES = {
     return ok({ toast: "行動失敗：黨團動能大跌。" });
   },
   cn_purge(S, success) {
-    if (success) { applyEffects(S, { legitimacy: 6, stability: -4, approval: 3, gdp: -2 }); addLog(S, "黨內完成大規模人事調整，路線統一。"); return ok({ toast: "權力集中完成。" }); }
-    applyEffects(S, { legitimacy: -15, stability: -12, approval: -6 });
-    if (country(S).legitimacy < 30) endGame(S, "cn_leadership_change", "領導層更替", "黨內權力鬥爭失敗，反對力量聯合，你的路線被推翻，新的領導班子上台。", { recap: true });
+    if (success) { applyEffects(S, { legitimacy: 6, stability: -4, approval: 3, gdp: -2, "cn.V": -10, "cn.W": 4 }); addLog(S, "黨內完成大規模人事調整，路線統一。開會的人都到得很早，沒有人先開口。"); return ok({ toast: "權力集中完成。" }); }
+    applyEffects(S, { legitimacy: -15, stability: -12, approval: -6, "cn.V": -4 });
+    if (country(S).legitimacy < 30) endGame(S, "cn_leadership_change", "領導層更替", cnText(S, "purge"), { recap: true });
     else addLog(S, "人事清洗遭到黨內反撲，權威受損。");
     return ok({ toast: "黨內鬥爭失利。" });
   },
   cn_regime_pressure(S, success) {
     const t = tw(S);
     if (success) {
-      applyEffects(S, { "relations.taiwan": 20, tension: -10, legitimacy: 3 });
-      t.approval = Math.max(0, t.approval - 10);
-      addLog(S, "對岸政局更替，新政府宣布調整兩岸政策。");
-      return ok({ toast: "對岸政局更替。" });
+      applyEffects(S, { "relations.taiwan": 8, tension: -4, legitimacy: 2 });
+      t.approval = Math.max(0, t.approval - 10); cnOf(S).tw.lean = { turn: S.turn, d: 1 };
+      addLog(S, "對岸要求恢復對話的聲音變大，幾位縣市長公開說了同一句話。下一次大選，換人的機會上升。");
+      return ok({ toast: "對岸要求對話的聲音變大。" });
     }
     applyEffects(S, { "relations.taiwan": -15, world: -5, "relations.usa": -8, trade: -4 });
-    t.approval = Math.min(100, t.approval + 8);
-    addLog(S, "施壓引發對岸社會團結反彈，國際批評並宣布制裁。");
+    t.approval = Math.min(100, t.approval + 8); cnOf(S).tw.lean = { turn: S.turn, d: -1 };
+    addLog(S, "施壓引發對岸社會團結反彈，國際批評並宣布制裁。原本願意來往的人，這一季也不接電話了。");
     return ok({ toast: "施壓失敗：對岸團結、國際制裁。" });
   },
   declare_unification(S, success, b) {
     const path = b.path ?? "威嚇";
     if (success) {
-      const cost = { 談判: "國際社會在震驚後逐步接受，但台灣社會的抗拒與人才外流長期存在。", 威嚇: "以威嚇完成的統一帶來全面經濟制裁、國際孤立與長期維穩成本。", 內部演變: "對岸政局在內部演變中轉向，但正當性爭議與社會撕裂持續多年。" }[path];
       applyEffects(S, { world: -15, trade: -15, gdp: -10 });
       endGame(S, `annexation_${{ 談判: "negotiated", 威嚇: "coercion", 內部演變: "internal" }[path]}`, "宣布完成統一",
-        `你以「${path}」路徑宣布完成統一。${cost}治理整合、經濟制裁與國際關係的代價，將由此後數十年承擔。`, { recap: true });
+        cnText(S, { 談判: "negotiated", 威嚇: "coerced", 內部演變: "internal" }[path]), { recap: true });
       return ok();
     }
     if (path === "威嚇" || !b.met) {

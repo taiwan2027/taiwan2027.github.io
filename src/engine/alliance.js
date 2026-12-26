@@ -11,6 +11,8 @@ import { ALLIES, AI_FOCUS, ALLY_START, TREATY, ARMS, SANCTION } from "../data/al
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const LIMIT = { commit: [0, 100], treaty: [0, 3], arms: [0, 3], sanction: [0, 3], pressure: [0, 100] };
 const TREATY_P = [0.15, 0.3, 0.55, 0.85];
+/** 中國開局：從封鎖變成開戰，盟友直接介入的機會是平常的幾倍。 */
+const OPEN_WAR = 1.7;
 
 export function initAlliance(S) {
   const c = S.countries[S.player];
@@ -61,6 +63,11 @@ export function allianceTick(S, c) {
         const r = nextFloatOf(S.hoi), pd = (a.commit / 100) * TREATY_P[a.treaty];
         a.support = { war: S.wartime.startTurn, kind: r < pd ? "direct" : r < a.commit / 100 ? "indirect" : "none" };
         addLog(S, `${ALLIES[who]}的決定：${{ direct: "直接介入支援", indirect: "提供間接支援（情報、物資、外交）", none: "保持觀望" }[a.support.kind]}${cn ? "（支援對象為台灣）" : ""}。`);
+      }
+      if (cn && S.phase === "war" && !a.support.again) { // 中國開局：封鎖時還在觀望的，開戰那一天會再決定一次，只會更進一步
+        a.support.again = true;
+        const r = nextFloatOf(S.hoi), kind = r < Math.min(0.75, (a.commit / 100) * TREATY_P[a.treaty] * OPEN_WAR) ? "direct" : r < a.commit / 100 ? "indirect" : "none", rank = { none: 0, indirect: 1, direct: 2 };
+        if (rank[kind] > rank[a.support.kind]) { a.support.kind = kind; addLog(S, `開戰以後，${ALLIES[who]}重新決定：${kind === "direct" ? "直接介入支援台灣" : "提供台灣間接支援（情報、物資、外交）"}。`); }
       }
       const w = S.wartime, k = w.provoked && w.warTurns < PROVOKED.aid ? (a.support.kind === "none" ? "none" : w.warTurns ? "indirect" : "none") : a.support.kind; // 台灣長期強硬升級出來的仗：援助晚一季才到，前幾季只有間接支援
       if (cn) { w.enemy = clampN(w.enemy + (k === "direct" ? 3 : k === "indirect" ? 1 : 0), 0, 100); w.intl = clampN(w.intl - (k === "direct" ? 2 : k === "indirect" ? 1 : 0), 0, 100); }

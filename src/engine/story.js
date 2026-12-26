@@ -6,9 +6,9 @@ import { openBeats } from "./narrative.js";
 import { SIDE_HOLD, SIDE_HOLD_P } from "../data/narrative.js";
 import { initSides, sideTick, sideBonus, intelSteady } from "./sidelines.js";
 import { STORY_EVENTS } from "../data/events/story.js";
-import { country, mem, addLog, applyEffects, recordChoice, quarterOf } from "./state.js";
+import { country, mem, addLog, quote, applyEffects, recordChoice, quarterOf } from "./state.js";
 import { nextFloatOf, subSeed } from "./rng.js";
-import { scheduleEvent, checkAll, EVENT_MAP } from "./events.js";
+import { scheduleEvent, lately, checkAll, EVENT_MAP } from "./events.js";
 import { startWar, warAlert } from "./wartime.js";
 import { endGame } from "./endings.js";
 import { intelMargin, confidenceOf } from "./intel.js";
@@ -28,6 +28,23 @@ const PRESSURE_POOL = [...STORY_EVENTS, ...LATE_EVENTS];
 const clampN = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(v)));
 const rnd = (s) => nextFloatOf(s);
 export const ACTS = { 1: "第一幕：灰色地帶", 2: "第二幕：軍演與準封鎖", 3: "第三幕：危機邊緣", 4: "第四幕：戰爭" };
+/** 畫面上的幕名：停火以後，不再叫「戰爭」；停火後船又圍上來，也不是。 */
+const actName = (S) => (S.story.act === 4 && S.wartime?.truceAt != null && S.phase !== "war" ? (S.phase === "blockade" ? "停火之後，船又圍上來" : "停火之後") : ACTS[S.story.act]);
+/** 在野時，政府替你答了一題：幕僚長在小簿子上記一筆（2039 年〈小簿子〉會翻出來），每次寫法不同。 */
+const NOTED = [
+  "幕僚長問你：「主席，這一題如果是我們，要怎麼答？」你沒有回答，他在小簿子上記了一筆。",
+  "幕僚長這次沒有問，只把小簿子翻開，寫了日期和題目。答案那一格空著。",
+  "幕僚長念完，等了四秒。你說再想想，他又記了一筆。",
+  "你說：「先看他們怎麼做。」幕僚長把這一句也寫進小簿子，旁邊畫了一個圈。",
+  "幕僚長問：「我們的答案呢？」會議室裡沒有人接話。小簿子又多了一行。",
+  "幕僚長把上一題和這一題放在一起：「其實是同一題。」你還是沒有回答。",
+  "你講了三個開頭，沒有一個講完。幕僚長都沒有記，只寫了題目。",
+  "幕僚長換了一枝筆，題目寫得比上次整齊。答案那一格還是空的。",
+  "這一題你想了一個晚上。第二天新聞已經換了，小簿子上那一格還是空的。",
+  "幕僚長：「記者今天沒有問，我替他們問。」你笑了一下，沒有回答。他記下來了。",
+  "幕僚長翻到小簿子的第一頁：「這一題，以前來過。」你說你記得，還是沒有答。",
+  "你正要開口，電話響了。掛掉以後，誰也沒有再提這一題。幕僚長記了一筆。",
+];
 export const GROUPS = { auto: "自主優先", mid: "中間維持現狀", exch: "交流務實", econ: "經濟利益群體", youth: "青年首投族" };
 const GROUP_W = { auto: 0.2, mid: 0.35, exch: 0.15, econ: 0.15, youth: 0.15 };
 /** 各黨的基本盤：選項讓基本盤不滿時，本黨認同（黨內團結）跟著下降。 */
@@ -65,9 +82,9 @@ const TIMELINE = {
 /** 選前案件：台灣選舉前兩季、美國選舉前一季、中共重要會議前一季。 */
 const TW_CASE_Q = ["2027-3", "2027-4", "2030-2", "2030-3", "2031-3", "2031-4", "2034-2", "2034-3", "2035-3", "2035-4", "2038-2", "2038-3", "2039-3", "2039-4"];
 const US_CASE_Q = ["2028-3", "2030-3", "2032-3", "2034-3", "2036-3", "2038-3", "2040-3"];
-const CN_CASE_Q = { "2027-3": ["sv_c01"], "2032-3": ["sv_c01", "sv_c03"], "2032-2": ["sv_c03"], "2037-2": ["sv_c03"], "2037-3": ["sv_c01"] };
+const CN_CASE_Q = { "2027-3": ["sv_c01"], "2032-3": ["sv_c01"], "2032-4": ["sv_c03"], "2037-3": ["sv_c01"], "2037-4": ["sv_c03"] };
 const TW_CASES = ["sv_e01", "sv_e02", "sv_e03", "sv_e04", "sv_e05", "sv_e06", "sv_e07", "sv_e08", "sv_e09", "sv_e10", "sv_e12"];
-/** 只在選前最後一季才說得通的案件（投票前幾天、幾週），與只有總統大選才有的案件。 */
+/** 只在選前最後一季才說得通的案件（投票前幾天、幾週；縣市長在十一月底投票，第三季還太早，所以只在總統大選前演），與只有總統大選才有的案件。 */
 const LAST_Q = ["sv_e05", "sv_e08"], PRES_ONLY = ["sv_e06", "sv_e10"];
 /** 選前案件過了那兩季就不再演（投票已經結束）。 */
 export const caseStale = (S, id) => (TW_CASES.includes(id) || id === "sv_e11") && !TW_CASE_Q.includes(`${S.year}-${quarterOf(S.month)}`);
@@ -89,6 +106,7 @@ export function initStory(S, seed) {
     windows: {}, resolved: false, shifted: false, calm: 0, lowP: 0, streak: { surr: 0, collapse: 0 }, stepTurn: -1, busy: false, log: [],
     us: { type, deal: US_TYPES[type].deal, room: 55, next: null }, voters: null, vparty: null, vstart: 0 };
   S.story.sides = initSides(() => rnd(r)); // 六大支線抽三條
+  S.story.mix = subSeed(seed, "opp_mix"); // 在野補充場次的出場順序
   S.story.trial = drawTrial(seed); S.story.seat = drawSeat(seed); S.story.km = drawKm(seed);
   country(S).allies && (country(S).allies.usa.commit = US_TYPES[type].cred);
 }
@@ -146,7 +164,8 @@ const push = (list, id, cap = STORY_MAX_PER_Q) => { if (EVENT_MAP[id] && !list.i
 const note = (S, text) => { addLog(S, text); const s = S.story; s.log.push({ turn: S.turn, text }); s.log = s.log.slice(-8); };
 
 function pickPressure(S, s, act) {
-  const pool = PRESSURE_POOL.filter((e) => e.story?.act === act && !s.recent.includes(e.id) && checkAll(S, e.story.cond ?? []));
+  const wait = new Set(mem(S).queue.map((q) => q.event)); // 上一季排不進來、還在等的那一件，不會這一季又抽到
+  const pool = PRESSURE_POOL.filter((e) => e.story?.act === act && !s.recent.includes(e.id) && !wait.has(e.id) && checkAll(S, e.story.cond ?? []));
   const ws = pool.map((e) => (e.id === "sv_m1_07" ? (s.failStreak >= 2 ? 40 : 0) : e.story.w) * (1 + 0.3 * (s.success[e.story.kind] ?? 0)) * 0.35 ** (s.used?.[e.id] ?? 0) * (e.story.from && S.year < e.story.from ? 0 : 1)); // 用過的手段較少重複；後期手段到年份才出現
   let x = rnd(s) * ws.reduce((a, b) => a + b, 0);
   return pool.find((_, i) => (x -= ws[i]) < 0)?.id ?? null;
@@ -158,9 +177,9 @@ function autoPressure(S, s, id) {
   const { c } = govStance(S, id, true); // 急迫感高時，政府會選擇給台階
   const text = resolvePressure(S, s, ev, ev.choices[c]);
   if (s.markNow) { const row = lastRow(S, id, "gov"); if (row) row.marks = [...row.marks, ...s.markNow]; delete s.markNow; }
-  note(S, `對岸加壓「${ev.title}」：${text}`);
+  note(S, `對岸加壓${quote(ev.title)}：${text}`);
   moodNote(S, ev.title, 5);
-  if (roleOf(S) === "caucus" && UNANSWERED.includes(id)) { s.unanswered = (s.unanswered ?? 0) + 1; addLog(S, `${ev.title}：政府選了「${plain(ev.choices[c].label)}」。幕僚長問你：「主席，這一題如果是我們，要怎麼答？」你沒有回答，他在小簿子上記了一筆。`); }
+  if (roleOf(S) === "caucus" && UNANSWERED.includes(id)) { s.unanswered = (s.unanswered ?? 0) + 1; addLog(S, `${ev.title}：政府選了${quote(plain(ev.choices[c].label))}。${NOTED[(s.unanswered - 1) % NOTED.length]}`); }
 }
 
 /** 加壓成敗：成功率 = 基礎值 − 拒止 − 盟友 − 團結 ± 溝通 − 選項的抵擋力道。 */
@@ -225,11 +244,11 @@ function usTick(S, s, key, q, list) {
   // 每年第二季開條件；交易意願高時可能把台灣放上談判桌；國內事件
   if (q === 2) push(list, tt.cond[Math.floor(rnd(s) * tt.cond.length)]);
   if (u.deal >= 55 && rnd(s) < 0.2 && S.turn - (s.aTurn ?? -99) >= 6) { s.aTurn = S.turn; push(list, ["sv_a01", "sv_a02", "sv_a03"][Math.floor(rnd(s) * 3)]); }
-  const r = rnd(s);
-  if (q === 4 && r < 0.25) { push(list, "sv_d_shutdown"); u.room = clampN(u.room - 5); }
-  else if (r > 0.94) { push(list, "sv_d_debt"); u.room = clampN(u.room - 5); }
-  else if (r > 0.88) { push(list, "sv_d_theater"); s.W = clampN(s.W + 2); }
-  else if (r > (S.year % 2 === 0 ? 0.74 : 0.8)) push(list, "sv_d_bill");
+  const r = rnd(s), news = (id) => { if (!lately(S, id)) push(list, id); }; // 華府的同一種消息，一年內不連著來
+  if (q === 4 && r < 0.25) { news("sv_d_shutdown"); u.room = clampN(u.room - 5); }
+  else if (r > 0.94) { news("sv_d_debt"); u.room = clampN(u.room - 5); }
+  else if (r > 0.88) { news("sv_d_theater"); s.W = clampN(s.W + 2); }
+  else if (r > (S.year % 2 === 0 ? 0.74 : 0.8)) news("sv_d_bill");
 }
 
 /** 開戰判定：窗口季 P ≥ 65 才計算；窗口外 P ≥ 85 且 W ≥ 80 才計算且 ×0.1；2028 Q4 以前不開戰。 */
@@ -315,13 +334,14 @@ export function storyTick(S) {
   const lv = levels(S), prev = s.act;
   let act = atWar ? 4 : s.P >= 50 ? 3 : s.P >= 25 ? 2 : 1;
   if (!atWar && prev === 3 && act < 3 && lv.C < 50) act = 3;
+  if (!atWar && prev < 4 && act < prev && S.turn - (s.actSince ?? 0) < 3 && s.P >= (prev === 3 ? 44 : 19)) act = prev; // 才剛換幕，壓力只退回門檻下一點點，不算降溫，免得每一季換一幕
   if (act !== prev) {
     const again = act > prev && act <= s.maxAct; // 降溫後再升級：幕次的開場事件已演過，改演「降溫沒有守住」
     s.act = act; s.actSince = S.turn; s.maxAct = Math.max(s.maxAct, act);
     if (again && act < 4) push(list, "sl_reescalate");
     else if (act === 2 && prev === 1) { push(list, "sv_m1_99"); s.forceNext = "sv_m2_01"; }
     else if (act === 3 && prev < 3) { push(list, "sv_m2_99"); s.forceNext = "sv_m3_02"; }
-    note(S, `主軸進入${ACTS[act]}（統一壓力 ${s.P}）。`);
+    note(S, `主軸${act < prev ? "退回" : "進入"}${ACTS[act]}（統一壓力 ${s.P}）。`);
     if (act < prev && act < 4) recordChoice(S, `局勢降溫，回到${ACTS[act]}`);
   }
   for (const id of TIMELINE[key] ?? []) push(list, id);
@@ -337,7 +357,7 @@ export function storyTick(S) {
   if (!atWar && nw && qi + 1 === nw.from && s.windows[nw.key]?.state !== "closed") push(list, "sv_window_warn");
   // 選前案件（一季最多 2 件，與其他主線事件合計不超過上限）
   const cases = [];
-  if (TW_CASE_Q.includes(key)) { const pres = S.year % 4 === 3, last = q === (pres ? 4 : 3), seen = mem(S).seen;
+  if (TW_CASE_Q.includes(key)) { const pres = S.year % 4 === 3, last = pres && q === 4, seen = mem(S).seen;
     const ok = TW_CASES.filter((id) => (last || !LAST_Q.includes(id)) && (pres || !PRES_ONLY.includes(id))), fresh = ok.filter((id) => !seen[id]);
     const pool = fresh.length || S.year < 2030 ? fresh : ok.sort((a, b) => seen[a].turn - seen[b].turn).slice(0, 4); // 都演過了：從最久以前的挑
     for (let i = 0; i < 2 && pool.length; i++) cases.push(pool.splice(Math.floor(rnd(s) * pool.length), 1)[0]); }
@@ -365,10 +385,10 @@ export function storyTick(S) {
 
 /** 每年第一季的「前情提要」：去年主軸走到哪、對岸做了什麼、下一個窗口還有多久，讓劇情前後接得起來。 */
 function yearBrief(S, s, qi) {
-  const lastP = s.yearP ?? P_START, d = s.P - lastP, nw = WINDOWS.find((w) => w.to >= qi);
+  const lastP = s.yearP ?? P_START, d = s.P - lastP, nw = WINDOWS.find((w) => w.to >= qi && !["passed", "closed"].includes(s.windows[w.key]?.state));
   const pressed = s.log.filter((x) => x.turn >= S.turn - 4).map((x) => x.text).slice(-3);
   s.yearP = s.P;
-  reportResult(S, { title: `${S.year} 年前情提要`, lead: ACTS[s.act],
+  reportResult(S, { title: `${S.year} 年前情提要`, lead: actName(S),
     rows: [["統一壓力", `${s.P}（去年 ${d >= 0 ? "+" : ""}${d}）`], ["對岸加壓", `累計得手 ${s.wins} 次、受挫 ${s.fails} 次`],
       ["下一個窗口", nw ? (qi >= nw.from ? `${nw.label}（進行中）` : `${nw.label}（還有 ${nw.from - qi} 季）`) : "已無窗口"], ["美國政府", US_TYPES[s.us.type].name], ["劇情線", openBeats(S).map((x) => `${x.thread.name}：${x.beat.why}`).join("；") || "暫無新節點"]],
     gap: "", impact: pressed.length ? pressed.join(" ") : "去年主軸沒有大變化。",
@@ -392,7 +412,7 @@ export function storyView(S) {
   const seen = (v) => (conf === "高" ? `${band(v)}（${v}）` : conf === "中" ? `${band(v)}（可信度中）` : "不明（情報不足）");
   const cur = windowAt(qi), next = WINDOWS.find((w) => w.from > qi);
   return {
-    act: s.act, actTitle: ACTS[s.act], P: s.P, W: seen(s.W), M: seen(s.M), levels: lv, conf,
+    act: s.act, actTitle: actName(S), P: s.P, W: seen(s.W), M: seen(s.M), levels: lv, conf,
     warWin: cur ? { label: cur.label, now: true, state: s.windows[cur.key]?.state ?? "open", chance: qi < FIRST_WAR_Q ? 0 : warChance(S, qi) } : null,
     nextWindow: next ? { label: next.label, in: next.from - qi } : null,
     us: { type: US_TYPES[s.us.type].name, hint: US_TYPES[s.us.type].hint, cred: seen(lv.cred), deal: band(s.us.deal), room: band(s.us.room), next: s.us.next ? "新政府交接中" : "" },

@@ -42,7 +42,7 @@ test("各黨事件池不同：只會遇到本黨專屬事件", () => {
       const S = govern(seed, p);
       for (let i = 0; i < 28 && !S.gameOver; i++) {
         endTurn(S);
-        for (let g = 0; S.pendingEvent && g < 6; g++) { seen.add(S.pendingEvent); resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }
+        for (let g = 0; S.pendingEvent && g < 12; g++) { seen.add(S.pendingEvent); resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }
       }
     }
     const own = [...seen].map((id) => EVENTS.find((e) => e.id === id)).filter((e) => e.party);

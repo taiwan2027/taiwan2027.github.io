@@ -6,6 +6,7 @@ import {
 import { EVENTS } from "../src/data/events/index.js";
 import { validateEvents } from "../src/engine/validate.js";
 import { COUNTRIES } from "../src/data/countries.js";
+import { SIDELINES } from "../src/data/sidelines.js";
 import { mem } from "../src/engine/state.js";
 import { eventWeight } from "../src/engine/events.js";
 import {
@@ -408,13 +409,15 @@ test("長期模擬：四個國家各跑數百回合，新事件大多會出現�
         const r = endTurn(S);
         assert.ok(r.ok, `endTurn 失敗：${r.message}`);
         // 憲政系統的事件可能接連排入（例如不信任案 → 結果），所以處理到沒有待決事件為止
-        for (let guard = 0; S.pendingEvent && guard < 6; guard++) { fired.add(S.pendingEvent); assert.ok(resolveEvent(S, choose(S)).ok); }
+        for (let guard = 0; S.pendingEvent && guard < 12; guard++) { fired.add(S.pendingEvent); assert.ok(resolveEvent(S, choose(S)).ok); }
         assert.equal(S.pendingEvent, null, "事件沒有處理完");
         const c = country(S);
         for (const k of ["gdp", "budget", "stability", "approval", "legitimacy", "trade", "readiness"]) assert.ok(c[k] >= 0 && c[k] <= 100);
       }
     }
   }
-  const missing = NEW.filter((e) => !fired.has(e.id)).map((e) => e.id);
-  assert.ok(missing.length / NEW.length <= 0.12, `新事件缺 ${missing.length}/${NEW.length}：${missing.join(", ")}`);
+  // 支線與政權轉換的事件由主軸排入，這裡關掉了主軸（noStory），本來就不會出現：另由 sidelines_data／story 測試驗證
+  const byStory = new Set([...SIDELINES.flatMap((L) => L.nodes.flatMap((n) => [n.id, n.alt?.id, ...(n.passive ?? [])])), "sl_turnover_own"]);
+  const pool = NEW.filter((e) => !byStory.has(e.id) || fired.has(e.id)), missing = pool.filter((e) => !fired.has(e.id)).map((e) => e.id);
+  assert.ok(missing.length / pool.length <= 0.08, `新事件缺 ${missing.length}/${pool.length}：${missing.join(", ")}`);
 });

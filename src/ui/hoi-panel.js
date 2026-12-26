@@ -4,8 +4,9 @@ import { stanceView } from "../engine/stance.js";
 import { country } from "../engine/index.js";
 import { SPIRITS } from "../data/spirits.js";
 import { STAT_LABELS, CATEGORY_LABELS } from "../data/labels.js";
-import { LAWS, lawCost } from "../data/laws.js";
-import { SLOTS, ADVISOR_MAP } from "../data/advisors.js";
+import { lawsOf, lawCost } from "../data/laws.js";
+import { SLOTS, ADVISOR_MAP, slotName } from "../data/advisors.js";
+import { cnUi } from "../data/ui-china.js";
 import { portraitSvg, advisorLook } from "./portrait.js";
 import { lawStatus, appointStatus, advisorsFor, pcGain, PC_MAX, appointPrice, cabFree, cabinetMissing, cabinetGate, dismissPrice, dismissStatus } from "../engine/statecraft.js";
 import { focusStatus, rushStatus, focusTurns, treesFor } from "../engine/focus_tree.js";
@@ -18,8 +19,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&
 const sgn = (d) => (d > 0 ? `+${d}` : `${d}`);
 const LBL = { gdp: "經濟", budget: "財政", stability: "穩定", approval: "支持率", legitimacy: "合法性", trade: "貿易", readiness: "戰備", tension: "緊張", pc: "政治資本" };
 /** 修正來源的一行說明：每季／每年效果、收支 %、事件與行動加成。 */
-export function modText(m) {
-  const name = (k, d) => (k.startsWith("spirit.") ? `${d > 0 ? "取得" : "移除"}「${SPIRITS[k.slice(7)]?.name}」` : k.startsWith("relations.") ? `對${{ usa: "美", japan: "日", china: "中", taiwan: "台" }[k.slice(10)]}關係${sgn(d)}` : `${LBL[k] ?? STAT_LABELS[k] ?? k}${sgn(d)}`);
+export function modText(m, S) {
+  const name = (k, d) => (k.startsWith("spirit.") ? `${d > 0 ? "取得" : "移除"}「${SPIRITS[k.slice(7)]?.name}」` : k.startsWith("relations.") ? `對${{ usa: "美", japan: "日", china: "中", taiwan: "台" }[k.slice(10)]}關係${sgn(d)}` : `${(S?.player === "china" && k === "approval" ? "民心" : LBL[k]) ?? STAT_LABELS[k] ?? k}${sgn(d)}`);
   const fx = (o) => Object.entries(o ?? {}).map(([k, d]) => name(k, d)).join("、");
   return [m.tick && `每季 ${fx(m.tick)}`, m.every4 && `每年 ${fx(m.every4)}`, m.income && `收入 ${sgn(m.income)}%`, m.upkeep && `固定支出 ${sgn(m.upkeep)}%`,
     m.eventMods && `事件：${Object.entries(m.eventMods).map(([k, v]) => `${CATEGORY_LABELS[k] ?? k}${v > 1 ? "↑" : "↓"}`).join("、")}`, m.boost?.length && `強化 ${m.boost.length} 類行動`].filter(Boolean).join("｜") || "沒有加減";
@@ -29,30 +30,30 @@ const btn = (op, id, arg, label, st) => `<button data-pol="hoi" data-op="${op}" 
 /** 總覽：政治資本與國家精神。 */
 export function spiritsCard(S, ui) {
   const c = country(S); if (!c.spirits) return "";
-  const rows = c.spirits.map((s) => { const d = SPIRITS[s.id]; return `<tr><td>${d.name}</td><td class="small">${s.until ? `剩 ${s.until - S.turn} 季` : "長期"}</td><td class="small">${esc(d.desc)}<br>${modText(d)}</td></tr>`; }).join("");
-  return `<div class="card"><strong>政治資本 ${c.pc}／${PC_MAX}（每季 +${pcGain(S, c)}）</strong><p class="small">用來換閣員、改法律、加速國策。</p>${more(ui, "spirits", `<table class="fisc">${rows}</table>`, `國家的長期特性（${c.spirits.length}）`)}</div>`;
+  const rows = c.spirits.map((s) => { const d = SPIRITS[s.id]; return `<tr><td>${d.name}</td><td class="small">${s.until ? `剩 ${s.until - S.turn} 季` : "長期"}</td><td class="small">${esc(d.desc)}<br>${modText(d, S)}</td></tr>`; }).join("");
+  return `<div class="card"><strong>政治資本 ${c.pc}／${PC_MAX}（每季 +${pcGain(S, c)}）</strong><p class="small">用來換${S.player === "china" ? "部門主管" : "閣員"}、改法律、加速國策。</p>${more(ui, "spirits", `<table class="fisc">${rows}</table>`, `國家的長期特性（${c.spirits.length}）`)}</div>`;
 }
 
 /** 政治分頁「法律與閣員」。 */
 export function cabinetPage(S, ui) {
   const c = country(S); if (!c.laws) return "";
-  const laws = Object.entries(LAWS).map(([k, def]) => {
+  const U = cnUi(S), laws = Object.entries(lawsOf(S)).map(([k, def]) => {
     const cur = c.laws[k];
     const lv = def.levels.map((l, i) => `<span class="${i === cur ? "tag" : "small"}">${l.name}</span>`).join(" → ");
     const cd = (S.hoi.lawCd[k] ?? 0) > S.turn ? `｜冷卻至第 ${S.hoi.lawCd[k]} 回合` : "";
-    return `<tr><td>${def.name}</td><td>${lv}<br><span class="small">${esc(def.levels[cur].desc)} ${modText(def.levels[cur])}${cd}</span></td><td>
+    return `<tr><td>${def.name}</td><td>${lv}<br><span class="small">${esc(def.levels[cur].desc)} ${modText(def.levels[cur], S)}${cd}</span></td><td>
       ${cur > 0 ? btn("law", k, cur - 1, `降為「${def.levels[cur - 1].name}」（${lawCost(cur - 1)}）`, lawStatus(S, k, cur - 1)) : ""}
       ${cur < def.levels.length - 1 ? btn("law", k, cur + 1, `升為「${def.levels[cur + 1].name}」（${lawCost(cur + 1)}）`, lawStatus(S, k, cur + 1)) : ""}</td></tr>`;
   }).join("");
   const pool = advisorsFor(S), miss = cabinetMissing(S), total = Object.keys(SLOTS).length, forming = S.player === "taiwan" && S.role !== "caucus" && (cabFree(S) || miss.length > 0);
-  const slots = Object.entries(SLOTS).map(([slot, name]) => {
-    const now = ADVISOR_MAP[c.cabinet[slot]];
-    const cands = pool.filter((a) => a.slot === slot).map((a) => `<p class="small advrow">${portraitSvg(advisorLook(a.id), 44, a.name)}<span><strong>${a.name}</strong>（${a.stance}｜能力 ${"★".repeat(a.ability)}｜忠誠 ${"★".repeat(a.loyalty)}）<br>${modText(a)}${a.unlock ? "｜解鎖專屬行動" : ""}${a.clash.length ? "｜與部分路線衝突" : ""}
+  const slots = Object.keys(SLOTS).map((slot) => {
+    const name = slotName(S, slot), now = ADVISOR_MAP[c.cabinet[slot]];
+    const cands = pool.filter((a) => a.slot === slot).map((a) => `<p class="small advrow">${portraitSvg(advisorLook(a.id), 44, a.name)}<span><strong>${a.name}</strong>（${a.stance}｜能力 ${"★".repeat(a.ability)}｜忠誠 ${"★".repeat(a.loyalty)}）<br>${modText(a, S)}${a.unlock ? "｜解鎖專屬行動" : ""}${a.clash.length ? "｜與部分路線衝突" : ""}
       ${now?.id === a.id ? `<span class="tag">在任</span> ${btn("dismiss", slot, null, dismissPrice(S) ? `免職（${dismissPrice(S)} 政治資本）` : "免職", dismissStatus(S, slot))}` : btn("appoint", a.id, null, `任命（${appointPrice(S, a) ? `${appointPrice(S, a)} 政治資本` : "免費"}）`, appointStatus(S, a.id))}</span></p>`).join("");
     return `<details${(forming ? !now : ui.open?.["cab_" + slot]) ? " open" : ""} data-grp="${forming ? "form" : "cab"}_${slot}"><summary>${now ? portraitSvg(advisorLook(now.id), 22, now.name) : ""} ${name}：${now ? now.name : "出缺"}</summary>${cands}${more(ui, `bio_${slot}`, pool.filter((a) => a.slot === slot).map((a) => `<p class="small">${a.name}：${esc(a.bio)}</p>`).join(""), "人物背景")}</details>`;
   }).join("");
-  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。一次調一級，之後要等 4 季才能再調；有些級別要立法院過半。</p><table class="fisc laws">${laws}</table></div>`;
-  const cabCard = `<div class="card" id="cabinetCard"><strong>內閣與顧問${forming ? `（已選 ${total - miss.length}／${total}）` : ""}</strong>${forming ? `<p><span class="tag">${!miss.length ? "已完成" : cabFree(S) ? "組閣中" : "出缺"}</span> ${miss.length ? cabinetGate(S).message : "內閣已經選完，可以結束本季。"}</p>` : ""}<p class="small">${S.player === "taiwan" ? (cabFree(S) ? "這一季任命免費，之後撤換要花政治資本。" : "撤換要花政治資本，補缺免費。") : cabFree(S) ? "<strong>組閣期：這一季任命不花政治資本，季末仍出缺的職位由黨部推薦補上。</strong>" : "撤換或補缺要花政治資本。"}立場和國家路線衝突、忠誠又低的閣員，可能請辭或洩密。人物皆為虛構。</p>${slots}</div>`;
+  const lawCard = `<div class="card"><strong>三大法律</strong><p class="small">政治資本 ${c.pc}／${PC_MAX}。${U?.law ?? "一次調一級，之後要等 4 季才能再調；有些級別要立法院過半。"}</p><table class="fisc laws">${laws}</table></div>`;
+  const cabCard = `<div class="card" id="cabinetCard"><strong>${U?.cabTitle ?? "內閣與顧問"}${forming ? `（已選 ${total - miss.length}／${total}）` : ""}</strong>${forming ? `<p><span class="tag">${!miss.length ? "已完成" : cabFree(S) ? "組閣中" : "出缺"}</span> ${miss.length ? cabinetGate(S).message : "內閣已經選完，可以結束本季。"}</p>` : ""}<p class="small">${S.player === "taiwan" ? (cabFree(S) ? "這一季任命免費，之後撤換要花政治資本。" : "撤換要花政治資本，補缺免費。") : cabFree(S) ? `<strong>${U.cabFree}</strong>` : ""}${U?.cabHint ?? "立場和國家路線衝突、忠誠又低的閣員，可能請辭或洩密。人物皆為虛構。"}</p>${slots}</div>`;
   return forming ? cabCard + lawCard : lawCard + cabCard; // 組閣期先看到內閣
 }
 
@@ -70,7 +71,7 @@ export function focusPage(S, ui) {
     const act = st.active.find((x) => x.id === f.id), fs = focusStatus(S, f.id);
     const state = st.done.includes(f.id) ? `<span class="tag">已完成</span>` : act ? `<span class="tag">推動中・剩 ${act.left} 季</span> ${btn("rush", f.id, null, `加速（${FOCUS_RUSH_PC}）`, rushStatus(S, f.id))}`
       : btn("focus", f.id, null, `推動（${focusTurns(S, f.id)} 季）`, fs);
-    const gain = [modText({ tick: f.effects }).replace("每季 ", "完成時 "), f.spirit && `精神「${SPIRITS[f.spirit].name}」`, f.unlock && "解鎖行動", f.slots && "推動槽 +1", f.excl && `與「${f.excl.map((e) => FOCUS_MAP[e].name).join("、")}」互斥`].filter((x) => x && x !== "—").join("｜");
+    const gain = [modText({ tick: f.effects }, S).replace("每季 ", "完成時 "), f.spirit && `精神「${SPIRITS[f.spirit].name}」`, f.unlock && "解鎖行動", f.slots && "推動槽 +1", f.excl && `與「${f.excl.map((e) => FOCUS_MAP[e].name).join("、")}」互斥`].filter((x) => x && x !== "—").join("｜");
     return `<tr><td>${f.name}</td><td class="small">${gain}</td><td>${state}</td></tr>`;
   };
   const trees = treesFor(S).map((t) => {

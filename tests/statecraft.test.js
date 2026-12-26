@@ -11,12 +11,12 @@ import { ACTIONS } from "../src/data/actions.js";
 import { applyEffects } from "../src/engine/state.js";
 import { CATEGORY_LABELS } from "../src/data/labels.js";
 
-test("開局有國家精神、法律、空的內閣與政治資本", () => {
+test("開局有國家精神、法律、內閣與政治資本：台灣從空的內閣開始組，中國五個部門一開始就有人", () => {
   for (const player of ["taiwan", "china"]) {
     const c = country(createGame({ seed: 1, player }));
     assert.equal(c.spirits.length, 3);
     assert.equal(Object.keys(c.laws).length, 3);
-    assert.deepEqual(Object.values(c.cabinet), [null, null, null, null, null]);
+    assert.deepEqual(Object.values(c.cabinet), player === "taiwan" ? [null, null, null, null, null] : ["cn_def_qin", "cn_for_yan", "cn_fin_luo", "cn_int_li", "cn_chf_gong"]);
     assert.ok(c.pc > 0);
   }
 });
@@ -90,7 +90,7 @@ test("立場衝突的閣員可能請辭或讓內部討論外流（事件），�
     c.pc = 30; appoint(S, "tw_chf_jian"); appoint(S, "tw_def_luo");
     for (let t = 0; t < 12 && !S.gameOver; t++) {
       assert.ok(endTurn(S).ok);
-      for (let g = 0; S.pendingEvent && g < 6; g++) { if (S.pendingEvent === "adv_leak") leak++; resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }
+      for (let g = 0; S.pendingEvent && g < 12; g++) { if (S.pendingEvent === "adv_leak") leak++; resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); }
     }
     if (S.log.some((x) => x.includes("請辭"))) resign++;
   }

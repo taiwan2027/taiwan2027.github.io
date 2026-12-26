@@ -18,7 +18,7 @@ import { LAWS } from "../src/data/laws.js";
 import { ACTIONS } from "../src/data/actions.js";
 import { PARTIES as PARTY } from "../src/data/politics.js";
 
-const PARTIES = ["hc", "ca", "xs"], PARTY_NAMES = Object.fromEntries(PARTIES.map((id) => [id, PARTY[id].name]));
+const PARTIES = process.env.PARTY?.split(",") ?? ["hc", "ca", "xs"], PARTY_NAMES = Object.fromEntries(PARTIES.map((id) => [id, PARTY[id].name]));
 /** 對岸用談的、給的、催的方式要求和平統一的事件。 */
 const UNI = /^(tk_(table|list|phrase|date|sign)|sv_m1_0[67]|sv_e06|sv_e10|sv_m3_02|sv_m3_l1|opp_cn_invite|opp_m1_forum)$/;
 const PREP = ["buy_airdef", "buy_logistics", "buy_asym", "dip_usa", "dip_japan", "readiness"];
@@ -27,11 +27,13 @@ const WAR_PREP = ["war_mobilize", "war_convoy", "war_intl_pressure", "buy_logist
 // ───────── 認真經營 ─────────
 const FX = { approval: 1, legitimacy: 0.8, stability: 0.9, readiness: 1, gdp: 0.8, trade: 0.4, budget: 0.6, debt: -0.3, tension: -0.7, "relations.usa": 0.8, "relations.japan": 0.4, "relations.china": 0.4, "story.P": -1.5, "story.W": -1, "story.M": -1, "story.C": 1, "story.push": -0.6 };
 function choiceScore(S, ch) {
-  const opp = roleOf(S) === "caucus";
+  const opp = roleOf(S) === "caucus", inCo = opp && !!S.politics.coalition?.partners.includes(S.caucus?.party);
   let v = Object.entries(ch.effects ?? {}).reduce((a, [k, d]) => a + d * (opp && k === "approval" ? -0.5 : FX[k] ?? 0), 0);
   for (const a of ch.acts ?? []) {
     if (a.type === "caucus") v += (a.momentum ?? 0) * 4 + (a.influence ?? 0) * 0.3 + (a.unity ?? 0) * 0.2;
-    if (a.type === "coalitionBreak") v -= 8;
+    if (a.type === "coalitionBreak" || inCo && a.type === "ncVote" && a.mine === "yes") v -= 8; // 坐在內閣裡投贊成倒閣，就是退出
+    if (inCo && a.type === "coalitionPatch") v += (a.stability ?? 0) * 0.15;
+    if (inCo && a.type === "ncVote") v += { no: 0.6, skip: -2.4 }[a.mine] ?? 0; // 倒閣案怎麼投，夥伴看得到
     if (a.type === "billStance" && S.politics.coalition && opp) v += { support: 5, amend: 3 }[a.stance] ?? -8;
   }
   return v;
@@ -82,6 +84,7 @@ function profile(S, party, f) {
 }
 function serious(S, party) {
   const c = country(S), p = S.politics, act = (id, opt) => performAction(S, id, opt), low = c.budget < 30;
+  for (const id of ["society", "army", "home"]) act((roleOf(S) === "caucus" ? "cc_pw_" : "pw_") + id); // 停火後才有作用
   if (roleOf(S) === "caucus") {
     if (!p.coalition) act("cc_join"); // 只有白色力量黨談得成
     const inCo = !!p.coalition?.partners.includes(party);

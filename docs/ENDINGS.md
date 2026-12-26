@@ -209,3 +209,19 @@
 4. 再做 `annexation` 三路徑與「最後關頭」事件。
 5. 再做 `regime_collapse`、`intl_stabilization` 與引爆事件。
 6. 最後做 `negotiated_framework`、`surrender_without_war`、結局回顧畫面與平衡調整。
+
+## 中國開局的結局（現況）
+
+內文在 `src/data/cn_endings.js`，由 `src/engine/cnending.js` 照這一局發生過的事挑選，尾聲最多三句。
+
+| ID | 名稱 | 什麼時候發生 |
+|---|---|---|
+| `war_annexation_coercion` | 以武力完成統一 | 開戰後台灣的戰力連續兩季見底 |
+| `cn_war_leadership_change` | 戰時領導層更替 | 前線一直打不下去，補給、民心歸零連續兩季而合法性還有 60 以上，或仗還在打的時候被會議室裡的人換下來 |
+| `war_regime_collapse_cn` | 政權動盪 | 補給、民心歸零連續兩季，合法性不到 60 |
+| `war_mutual_ruin` | 兩敗俱傷 | 兩邊的意志都見底 |
+| `cn_leadership_change` | 領導層更替 | 平時合法性和穩定連續兩季都不到 15、清洗失敗、會議室裡的人換掉你（`cx_dinner`、養病的那三個星期）、民心低迷滿七季又打發走上門來談的人（`cx_low2`，合法性不到 35），或你自己說累了 |
+| `frozen_stalemate` | 和緩共處的年代、長期僵持、疲憊的僵持、漂亮的報表、目標年還掛在牆上、沒有人說話的海峽、劍拔弩張的僵局 | 走到 2040 年第 4 季、沒有打過仗：先看家裡的經濟與穩定，再看會議室的真話與急迫感，最後看對台關係（`chinaRest`） |
+| `frozen_stalemate` | 戰後的脆弱和平、戰爭未止 | 走到 2040 年第 4 季，已經停火，或還在打 |
+
+「宣布完成統一」的三條路（威嚇、談判、內部演變）在 `src/engine/extreme.js`。

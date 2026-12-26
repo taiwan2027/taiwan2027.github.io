@@ -54,10 +54,10 @@ export function dependency(c) {
   return { name: top[1], pct: Math.round((top[2] / total) * 100) };
 }
 
-/** 財政量表（畫面與事件條件共用）。 */
+/** 財政量表（畫面與事件條件共用）。aid、tariff、soe、land 是玩家調過的幅度：關稅加了才有人反制，電價漲了才有人上街。 */
 export function fiscView(c) {
-  const r = ratingOf(c), dep = dependency(c);
-  return { debt: c.debt ?? 0, ratio: debtRatio(c), rating: r.grade, ratingIndex: r.index, rate: r.rate, burden: Math.round(taxBurden(c) * 10) / 10,
+  const r = ratingOf(c), dep = dependency(c), { aid = 0, tariff = 0, soe = 0, land = 0 } = fiscOf(c);
+  return { aid, tariff, soe, land, debt: c.debt ?? 0, ratio: debtRatio(c), rating: r.grade, ratingIndex: r.index, rate: r.rate, burden: Math.round(taxBurden(c) * 10) / 10,
     localDebt: fiscOf(c).localDebt ?? 0, dependency: dep.pct, depName: dep.name, swap: fiscOf(c).swap ?? 0, special: fiscOf(c).special ?? 0 };
 }
 

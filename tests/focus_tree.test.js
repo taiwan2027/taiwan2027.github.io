@@ -8,7 +8,7 @@ import { SPIRITS } from "../src/data/spirits.js";
 import { ACTIONS } from "../src/data/actions.js";
 import { hoiOp } from "../src/engine/statecraft.js";
 
-const play = (S, n) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); if (S.gameOver) return; endTurn(S); for (let g = 0; S.pendingEvent && g < 6; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); } };
+const play = (S, n) => { for (let i = 0; i < n; i++) { if (S.gameOver?.continuable) continueAfterTerm(S); if (S.gameOver) return; endTurn(S); for (let g = 0; S.pendingEvent && g < 12; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); } };
 
 test("資料：台灣、中國各 4 棵，每棵 12–16 項、3 條分支、2–4 季；前置、互斥、精神、解鎖行動都存在", () => {
   for (const c of ["taiwan", "china"]) assert.equal(FOCUS_TREES.filter((t) => t.country === c).length, 4);

@@ -63,12 +63,15 @@ function mediaBackfire(S) {
   return true;
 }
 
+/** 在聯合政府裡：倒自己內閣的行動不能做；質詢、刪預算可以做，夥伴會記著。 */
+const CO_NO = new Set(["cc_no_confidence", "cc_topple"]), CO_COST = { cc_interpellation: 4, cc_budget_cut: 4 };
 /** 行動的身分檢查（actions.js 呼叫）。 */
 export function roleCheck(S, def) {
   const pw = requirePower(S, powerOf(def));
   if (!pw.ok) return pw;
   if (def.special === "cc_nomination" && S.goals?.chair) return fail("你是黨主席，就是本黨的總統候選人。");
   if (def.special === "cc_join") return joinCheck(S);
+  if (inCoalition(S) && CO_NO.has(def.id)) return fail("你們的人就坐在這個內閣裡，不能一邊坐著一邊倒它。要走，先退出聯合政府。");
   if (def.special === "cc_tend" && !inCoalition(S)) return fail("你目前不在聯合政府裡。");
   if (def.special === "cc_nomination" && presQuartersLeft(S) > 6) return fail("距離總統大選還很久（大選前 6 季內才能爭取提名）。");
   if (def.special === "cc_nomination" && S.caucus?.nominee) return fail("你已經是本黨總統候選人。");
@@ -88,6 +91,7 @@ export function afterAction(S, def, dim = false) {
     S.caucus.momentum = clampN(S.caucus.momentum + (def.caucus.momentum ?? 0) * (dim ? 0.5 : 1), -5, 5); // 短期重複的招式，選民會膩
   }
   if (def.media && mediaBackfire(S)) note = "宣傳過度，反效果！";
+  if (CO_COST[def.id] && inCoalition(S)) { const co = P(S).coalition; co.stability = clampN(co.stability - CO_COST[def.id], 0, 100); note = `夥伴不太高興，聯盟穩定度 ${Math.round(co.stability)}`; }
   if (def.special === "cc_no_confidence") note = caucusNoConfidence(S);
   if (def.special === "court") note = courtParty(S, def.court);
   if (def.special === "cc_join") note = joinCoalition(S);
@@ -152,6 +156,18 @@ export function submitBill(S, billId, clauseIdx, by = "gov") {
   return ok({ toast: by === "caucus" ? "黨團提案已付委。可以拉攏第三勢力或找執政黨協商，提高三讀機會。" : "法案已送立法院，下一季委員會審查。" });
 }
 
+/** 被你杯葛過的政府法案：退回或拖過一次，之後還是會排進議程。只說一次。 */
+function cameBack(S, b) {
+  if (b.by !== "gov" || b.opp !== "boycott" || b.back) return "";
+  b.back = 1;
+  return (P(S).ly.seats[S.caucus?.party] ?? 0) >= T.reconsiderMaintain ? "退回過一次，行政院改了幾個字再送；" : "被你們拖了一陣子；";
+}
+/** 帳面上過半卻投輸了：說清楚少了幾票，不然看起來像算錯。 */
+function strayed(S, b, v, pass) {
+  const n = P(S).ly.seats[playerParty(S)] ?? 0, no = !!S.caucus && (b.opp === "oppose" || b.opp === "boycott"), got = no ? v.no : v.yes;
+  if (n < T.reconsiderMaintain || got >= n || pass !== no || (b.by === "gov" && S.caucus && !b.opp)) return "";
+  return `${S.caucus ? "你們" : "執政黨"}有 ${n} 席，${no ? "反對" : "贊成"}票只有 ${got} 張：至少 ${n - got} 位委員沒有跟著黨團投。`;
+}
 /** 每季推進：委員會（可能擱置或修正）→ 下一季三讀表決。 */
 export function billTick(S) {
   const p = P(S), b = p.bill;
@@ -164,8 +180,8 @@ export function billTick(S) {
     if (est < 0.55 && b.strength > 1 && rand(S) < 0.7) {
       const weaker = bill.clauses.filter((c) => c.strength < b.strength).sort((x, y) => y.strength - x.strength)[0];
       b.strength = weaker.strength; b.clause = bill.clauses.indexOf(weaker);
-      addLog(S, `「${title}」在委員會被修正為「${weaker.label}」，送院會二、三讀。`);
-    } else addLog(S, `「${title}」完成委員會審查，送院會二、三讀。`);
+      addLog(S, `「${title}」${cameBack(S, b)}在委員會被修正為「${weaker.label}」，送院會二、三讀。`);
+    } else addLog(S, `「${title}」${cameBack(S, b)}完成委員會審查，送院會二、三讀。`);
     b.stage = "floor";
     return;
   }
@@ -174,7 +190,7 @@ export function billTick(S) {
   const pass = v.yes > v.no;
   b.cross = !!p.coalition && [p.presidentParty, ...p.coalition.partners].every((id) => lean[id] > 0); // 跨黨法案：聯合政府各黨都支持
   p.lastVote = { kind: "bill", yes: v.yes, no: v.no, need: Math.floor(v.total / 2) + 1, total: v.total, passed: pass, turn: S.turn, label: `${title}（三讀）` };
-  finishBill(S, pass, `「${title}」院會三讀表決：同意 ${v.yes}、不同意 ${v.no}，${pass ? "通過" : "未通過"}。`);
+  finishBill(S, pass, `「${title}」${cameBack(S, b)}院會三讀表決：同意 ${v.yes}、不同意 ${v.no}，${pass ? "通過" : "未通過"}。${strayed(S, b, v, pass)}`);
 }
 
 function finishBill(S, pass, text) {
@@ -246,14 +262,24 @@ export function negotiateCoalition(S, terms = {}) {
 
 /** 在野的白色力量黨：加入執政黨的聯合政府。 */
 export const inCoalition = (S) => !!S.caucus && !!P(S).coalition?.partners.includes(S.caucus.party);
+/** 入閣的黨在法案與不信任案上怎麼投，夥伴看得到：聯盟穩定度跟著變。不信任案投贊成就是退出這個內閣。 */
+export const CO_STANCE = { support: 4, amend: 1, oppose: -10, boycott: -16 }, CO_VOTE = { no: 4, skip: -16 };
+/** 你在聯合政府裡：這一個選項會讓聯盟穩定度變多少（d），還是選了就等於退出（leave）。不在裡面是 null。 */
+export function coalitionCost(S, acts = []) {
+  if (!inCoalition(S)) return null;
+  const sum = (t, f) => acts.filter((a) => a.type === t).reduce((n, a) => n + (f(a) ?? 0), 0);
+  return { leave: acts.some((a) => a.type === "coalitionBreak" || a.type === "ncVote" && a.mine === "yes"),
+    d: sum("billStance", (a) => CO_STANCE[a.stance]) + sum("ncVote", (a) => CO_VOTE[a.mine]) + sum("coalitionPatch", (a) => a.stability) };
+}
 /** 聯盟穩定度夠高、還沒開戰時，入閣的在野黨每季幫忙降低兩岸緊張。 */
 export const CALM_STABILITY = 50, CALM_TENSION = 4;
 export const coalitionCalms = (S) => S.phase === "peace" && inCoalition(S) && P(S).coalition.stability >= CALM_STABILITY;
 function joinCheck(S) {
   const p = P(S);
-  if (S.caucus.party !== "xs") return fail("兩大黨在野時不加入對方的內閣；要合作請用「與執政黨合作」。");
+  if (S.caucus.party !== "xs") return fail("兩大黨不主動要求入閣；要合作請用「與執政黨合作」。對方有時會自己拿名單來問你。");
   if (p.coalition) return fail(inCoalition(S) ? "你已經在聯合政府裡。" : "執政黨已有聯合政府夥伴。");
   if (p.president.pending) return fail("新總統就職前不談組閣。");
+  if ((p.ly.seats[S.caucus.party] ?? 0) >= T.reconsiderMaintain) return fail("你們自己就過半了。執政黨要的是你們的票，不是你們的部長。");
   if ((p.ly.seats[p.presidentParty] ?? 0) >= T.reconsiderMaintain) return fail("執政黨已單獨過半，不需要你的席次。");
   return ok();
 }
@@ -272,6 +298,7 @@ export function enterCoalition(S) {
   applyEffects(S, { stability: 2, legitimacy: 1 });
   recordChoice(S, `加入${partyName(pp)}的聯合政府`);
   addLog(S, `聯合政府成立：${partyName(S.caucus.party)}加入${partyName(pp)}政府（合計 ${seats} 席）。行政權仍在總統手上，你的支持者會盯著你換到了什麼。`);
+  if (S.countries.taiwan.mem.seen.opp_co_first) addLog(S, "賀知行又搬進同一間辦公室。桌上的筆記，從第十二本開始寫。");
   return `聯合政府成立（合計 ${seats} 席）。`;
 }
 
@@ -412,7 +439,7 @@ export function billStance(S, stance) {
   const b = P(S).bill;
   if (!b || b.by !== "gov" || !STANCES[stance] || !S.caucus) return fail("目前沒有待表態的政府法案。");
   b.opp = stance;
-  if (inCoalition(S)) { const co = P(S).coalition; co.stability = clampN(co.stability + { support: 4, amend: 1, oppose: -10, boycott: -16 }[stance], 0, 100); } // 夥伴黨唱反調會傷聯盟
+  if (inCoalition(S)) { const co = P(S).coalition; co.stability = clampN(co.stability + CO_STANCE[stance], 0, 100); } // 夥伴黨唱反調會傷聯盟
   const bill = BILL_MAP[b.id];
   if (stance === "amend" && b.strength > 1) {
     const weaker = bill.clauses.filter((c) => c.strength < b.strength).sort((x, y) => y.strength - x.strength)[0];
@@ -451,7 +478,7 @@ function courtParty(S, kind) {
 /** 法案結果對黨團的影響。 */
 function caucusBillResult(S, b, pass) {
   const cc = S.caucus, up = (inf, mom) => { cc.influence = clampN(cc.influence + inf, 0, 100); cc.momentum = clampN(cc.momentum + mom, -5, 5); };
-  if (b.by === "caucus") { if (pass) { up(6, 1); addLog(S, "在野黨團提案三讀通過，政績算你的。"); } else up(-2, -0.2); return; }
+  if (b.by === "caucus") { if (pass) { up(6, 1); addLog(S, "你的黨團提案三讀通過，政績算你的。"); } else up(-2, -0.2); return; }
   const against = b.opp === "oppose" || b.opp === "boycott";
   if (against && !pass) { up(4, 0.6); addLog(S, "政府法案被你擋下，黨團聲勢上升。"); }
   else if (against && pass) up(-1, b.opp === "boycott" ? -0.5 : 0);
@@ -506,7 +533,7 @@ export function caucusAfterElection(S, winner) {
     addLog(S, "你以本黨候選人身分贏得總統大選，將於就職後重回總統府。");
   } else if (winner === S.caucus.party) addLog(S, "本黨贏得總統大選，但候選人不是你；你繼續擔任黨團領袖。");
   else if (S.goals?.chair) addLog(S, "本黨這次沒有勝選，你繼續以黨主席身分在野。");
-  else { S.caucus.nominee = false; addLog(S, "本黨再度敗選，你繼續擔任黨團領袖。"); }
+  else { S.caucus.nominee = false; addLog(S, S.politics.presidentParty === S.caucus.party ? "本黨敗選，五月交出政權；你繼續擔任黨團領袖。" : "本黨再度敗選，你繼續擔任黨團領袖。"); }
 }
 
 export function caucusAfterInauguration(S) {

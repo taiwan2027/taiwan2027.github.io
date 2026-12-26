@@ -1,4 +1,6 @@
 import { ACTIONS } from "../data/actions.js";
+import { ACTIONS_CN } from "../data/actions_cn.js";
+import { rebuilding, pushRebuild } from "./postwar.js";
 import { country, easeSpend, bookBudget, addLog, applyEffects, applyUnitEffects, ok, fail } from "./state.js";
 import { holdElection } from "./turn.js";
 import { roleCheck, afterAction, negotiateCoalition, billOpen } from "./parliament.js";
@@ -16,6 +18,9 @@ import { styleOf, styleBlocked, styleCostly, partyFits } from "./party_style.js"
 import { issueEmergencyDecree } from "./politics.js";
 
 const ACTION_MAP = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
+/** 同一顆按鈕在北京的說法（src/data/actions_cn.js）；其他國家照原樣。 */
+const CN_MAP = Object.fromEntries(ACTIONS.filter((a) => !a.countries || a.countries.includes("china")).map((a) => { const { later, ...x } = ACTIONS_CN[a.id] ?? {}; return [a.id, { ...a, ...x, hint: (x.hint ?? a.hint)?.replace(/支持率/g, "民心"), ...(x.effects && { unitEffects: undefined }), ...(later && { delayed: { ...a.delayed, log: later } }) }]; }));
+export const actionFor = (S, def) => (S?.player === "china" && def && CN_MAP[def.id]) || def;
 
 /** 行動點數成本；路線讓某些行動更難做（+1）。S 可省略（只看基本成本）。 */
 export const actionCost = (def, S) => (def.cost ?? 1) + (S && isCostly(S, def.id) ? 1 : 0) + (S && styleCostly(S, def.id) ? 1 : 0);
@@ -39,7 +44,7 @@ const halveFx = (fx = {}) => Object.fromEntries(Object.entries(fx).map(([k, d]) 
 
 /** 行動現在能不能執行；畫面用它決定按鈕是否停用。 */
 export function actionStatus(S, idOrDef) {
-  const def = typeof idOrDef === "string" ? ACTION_MAP[idOrDef] : idOrDef;
+  const def = actionFor(S, typeof idOrDef === "string" ? ACTION_MAP[idOrDef] : idOrDef);
   if (!def) return fail(`未知的行動：${idOrDef}`);
   const c = country(S);
   if (S.gameOver) return fail("遊戲已結束。");
@@ -53,6 +58,7 @@ export function actionStatus(S, idOrDef) {
   if ((S.cooldowns[def.id] ?? 0) > S.turn) return fail(`冷卻中：第 ${S.cooldowns[def.id]} 回合起可再使用。`);
   if (c.budget < budgetNeed(def, S)) return fail(`財政能力不足，還差 ${Math.ceil(budgetNeed(def, S) - c.budget)}。`);
   if (def.needPhase && !def.needPhase.includes(S.phase ?? "peace")) return fail(`只有在${def.needPhaseText ?? "特定局勢階段"}才能執行。`);
+  if (def.rebuild && !rebuilding(S)) return fail("停火之後才能執行。");
   if (def.decree && S.politics?.emergency) return fail("已有生效中的緊急命令。");
   if (def.special === "fin_special_tax") { const b = billOpen(S); if (!b.ok) return b; }
   if (def.fiscCap) for (const [k, v] of Object.entries(def.fiscCap)) if ((c.fisc?.[k] ?? 0) * Math.sign(v) >= Math.abs(v)) return fail("已達調整上限。");
@@ -69,11 +75,11 @@ export function actionStatus(S, idOrDef) {
 /** 執行玩家行動。回傳 { ok, message?, toast? }；不碰任何 DOM。 */
 export function performAction(S, id, opts = {}) {
   const from = country(S).budget, r = runAction(S, id, opts);
-  if (r.ok) bookBudget(S, ACTION_MAP[id].label, from);
+  if (r.ok) bookBudget(S, actionFor(S, ACTION_MAP[id]).label, from);
   return r;
 }
 function runAction(S, id, opts) {
-  const def = ACTION_MAP[id];
+  const def = actionFor(S, ACTION_MAP[id]);
   const st = actionStatus(S, def ?? id);
   if (!st.ok) return st;
   const c = country(S);
@@ -115,14 +121,16 @@ function runAction(S, id, opts) {
   }
 
   const decree = def.decree ? issueEmergencyDecree(S, def.decree) : null;
-  const extra = [afterAction(S, def, dim), applyIntelFx(S, def), def.special?.startsWith("war_") || def.special?.startsWith("cn_") ? wartimeAction(S, def) : "", decree && !decree.ok ? decree.message : ""].filter(Boolean).join("；");
+  const extra = [afterAction(S, def, dim), def.rebuild ? pushRebuild(S, def.rebuild) : "", applyIntelFx(S, def), def.special?.startsWith("war_") || def.special?.startsWith("cn_") ? wartimeAction(S, def) : "", decree && !decree.ok ? decree.message : ""].filter(Boolean).join("；");
+  let log = def.log;
+  if (def.logs) { const used = (S.cn ??= {}).acts ??= {}; log = def.logs[(used[id] ?? 0) % def.logs.length]; used[id] = (used[id] ?? 0) + 1; }
   const tail = (dim ? "（短期內重複推動，效果減半）" : "") + (extra ? `（${extra}）` : "");
   if (def.relation) {
     const { target, d } = def.relation;
     c.relations[target] = Math.max(0, Math.min(100, c.relations[target] + (dim ? half(d) : d)));
-    addLog(S, def.log.replace("{target}", S.countries[target].name) + tail);
+    addLog(S, log.replace("{target}", S.countries[target].name) + tail);
   } else {
-    addLog(S, def.log + tail);
+    addLog(S, log + tail);
   }
   return ok(dim || extra ? { toast: extra || "短期內重複推動，效果減半。" } : {});
 }

@@ -28,11 +28,14 @@ const game = (party = "hc") => createGame({ seed: 5, player: "taiwan", party });
 /** 把遊戲推到某一線的第三幕。 */
 const at3 = (line, state, party) => { const S = game(party); S.year = 2030; S.turn = 14; Object.assign(S.story.km, { line, step: 3, at: S.turn, state }); return S; };
 
-test("六幕文字與選項完整：每個選項有當下、日後與對金門的作用；總統四個選項，在野三個", () => {
+test("六幕文字與選項完整：每個選項有當下、日後與對金門的作用；總統四個選項，在野三個；擋下來以後各有一場收尾", () => {
   const all = JSON.stringify(KM_SCRIPT);
   assert.ok(!/—/.test(all) && !all.includes("用" + "印") && !/習近平|陳福海|李文良|歐陽/.test(all));
-  assert.equal(KM_SCRIPT.length, 12);
-  for (const e of KM_SCRIPT) {
+  assert.equal(KM_SCRIPT.length, 16);
+  const ends = KM_SCRIPT.filter((e) => /_end$/.test(e.id));
+  assert.deepEqual(ends.map((e) => e.id).sort(), ["km_a_end", "km_b_end", "opp_km_a_end", "opp_km_b_end"]);
+  for (const e of ends) for (const c of e.choices) assert.ok(c.out && Object.values(c.effects).filter(Boolean).length >= 2, `${e.id} ${c.label}`);
+  for (const e of KM_SCRIPT) if (!ends.includes(e)) {
     assert.equal(e.choices.length, e.id.startsWith("opp_") ? 3 : 4, e.id);
     for (const c of e.choices) {
       assert.ok(c.out && c.later?.length && Object.keys(c.effects).length >= 2, `${e.id} ${c.label}`);
@@ -49,7 +52,7 @@ test("一局最多走一條線，照順序各演一次，2028 年第四季以前
     n += ks.length;
     assert.ok(new Set(ids.map((x) => x[3])).size <= 1 && new Set(ids).size === ids.length, ids.join());
     assert.deepEqual([...ids].sort(), ids);
-    for (const k of ks) { assert.ok(k.q >= 2028 * 4 + 4, `${k.id} ${k.q}`); assert.equal(k.role, k.id.startsWith("opp_") ? "caucus" : "president"); assert.ok(k.n >= 3 && !/[{}]|undefined|NaN/.test(k.text), k.text); if (k.role === "caucus") assert.match(k.text, /政府已經決定/); }
+    for (const k of ks) { assert.ok(k.q >= 2028 * 4 + 4, `${k.id} ${k.q}`); assert.equal(k.role, k.id.startsWith("opp_") ? "caucus" : "president"); assert.ok(k.n >= 3 && !/[{}]|undefined|NaN/.test(k.text), k.text); if (k.role === "caucus" && !/_end$/.test(k.id)) assert.match(k.text, /政府已經決定/); }
     assert.ok(g.S.story.km.state in KM_STATE);
   }
   assert.ok(n > 40, `只演了 ${n} 場`);
