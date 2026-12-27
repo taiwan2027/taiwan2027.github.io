@@ -36,11 +36,14 @@ test("圍上去、打起來的那一季，第一件事就是它；停火以後�
     g.q.forEach((x, i) => {
       const was = g.q[i - 1]?.phase ?? "peace"; if (x.phase === was || !HOT.includes(x.phase)) return;
       const first = nowIn(g, x.turn)[0]; if (!first) return;
-      if (x.phase === "war" && was !== "war") { n.war++; assert.equal(first.id, "war_outbreak", `第 ${g.seed} 局 ${x.year}Q${x.q}`); }
+      if (x.phase === "war" && was !== "war") {
+        n.war++; assert.equal(first.id, "war_outbreak", `第 ${g.seed} 局 ${x.year}Q${x.q}`);
+        const six = g.ev.find((e) => e.id === "cw_first"); assert.ok(six && six.turn <= x.turn, `第 ${g.seed} 局：開戰第六天的戰報，不是開戰那一季送來的`);
+      }
       if (x.phase === "blockade" && was !== "war") { n.blockade++; assert.equal(first.id, "war_blockade_begins", `第 ${g.seed} 局 ${x.year}Q${x.q}`); }
     });
     const back = g.ev.find((e) => e.id === "cr_first"); if (!back) continue;
-    n.truce++; assert.equal(nowIn(g, back.turn)[0].id, "cr_first", `第 ${g.seed} 局`); assert.ok(back.turn - back.truce <= 2);
+    n.truce++; assert.equal(nowIn(g, back.turn)[0].id, "cr_first", `第 ${g.seed} 局`); assert.equal(back.turn - back.truce, 1, `第 ${g.seed} 局`);
   }
   assert.ok(n.war >= 5 && n.truce >= 3, JSON.stringify(n));
 });
@@ -64,6 +67,7 @@ test("年度會議一季最多問一件；圍海、打仗、停火以後都有�
 
 test("局勢對不上的舊事件不出場；停火後的場次只在該演的那幾季；舊的戰報不會留到停火以後", () => {
   for (const [k, set] of Object.entries(CN_MISFIT)) for (const id of set) assert.ok(EVENT_MAP[id], `${k} 指到不存在的 ${id}`);
+  assert.ok(cnMisfit("allied_consultation", "war") && cnMisfit("allied_consultation", "blockade") && !cnMisfit("allied_consultation", "peace"), "打仗時不說中美難得這麼穩"); assert.ok(cnMisfit("cn_blockade_drill", "peace", null, 20) && !cnMisfit("cn_blockade_drill", "peace"), "真的圍過，就不用再練怎麼圍");
   for (const g of RUNS) for (const e of g.ev) {
     const c = EVENT_MAP[e.id].cn;
     const at = Math.max(e.start ?? -1, e.truce ?? -1);

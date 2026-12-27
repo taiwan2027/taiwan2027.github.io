@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 import {
   createGame, country, performAction, setForces, endTurn, resolveEvent,
-  getPendingEvent, choiceViews, serialize, deserialize, saveGame, loadGame, continueAsNewPresident, continueAfterTerm,
+  getPendingEvent, choiceViews, serialize, deserialize, saveGame, loadGame, canResume, continueAsNewPresident, continueAfterTerm,
 } from "../src/engine/index.js";
 import { ACTIONS } from "../src/data/actions.js";
 
@@ -196,6 +196,12 @@ test("改版後重新整理：舊版存檔（例如 v6）讀不進來、會被�
   // 重新整理一律回到選角（不自動接續）；只有按「繼續上次的進度」才載入存檔
   assert.match(main, /let S = createGame\(\);\s*let awaitingPick = true;/);
   assert.match(main, /onContinue:/);
+});
+
+test("敗選或任期結束的結局還能接手：關掉網頁，回來仍接得上；真的結束的那種不行", () => {
+  const S = createGame({ seed: 3 }); assert.ok(canResume(S)); assert.ok(!canResume(null));
+  S.gameOver = { id: "tw_term_end_turnover", title: "任期結束", text: "", continuable: true, caucusOption: true }; const back = deserialize(serialize(S)); assert.ok(canResume(back)); assert.ok(continueAfterTerm(back).ok); assert.equal(back.gameOver, null);
+  S.gameOver = { id: "war_annexation", title: "被併吞", text: "" }; assert.ok(!canResume(S));
 });
 
 test("損毀或版本不符的存檔會被拒絕；loadGame 對壞資料回傳 null", () => {

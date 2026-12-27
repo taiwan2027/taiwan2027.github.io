@@ -19,12 +19,12 @@ export const CN_SKIP = new Set([
 ]);
 /** 圍上去或打起來以後就說不通的：練習怎麼圍、請里長來參觀、「今天是六十」、三邊的救難隊輪班。 */
 const CALM = new Set(["cn_blockade_drill", "cn_mil_exercise", "tension_threshold_60", "cn_ladder_decision", "cn_taiwan_affairs_turf", "cn_inf_united_front_resources", "cn_inf_exchange_reciprocity",
-  "mil_disaster_conflict", "all_jp_debate", "export_boom", "sc_reform_window", "detente_opportunity", "natural_disaster", "intel_early_warning", "cn_inf_outsourced_content", "international_forum_invite"]);
-/** 圍著的時候還說得通，打起來就不行：靠近到十五公尺、雙方各退兩架、中美談怎麼不要出事，還有太平日子的事（大蒜買房、升官的表、聊天機器人）。 */
+  "mil_disaster_conflict", "all_jp_debate", "export_boom", "sc_reform_window", "detente_opportunity", "natural_disaster", "intel_early_warning", "cn_inf_outsourced_content", "international_forum_invite", "allied_consultation"]);
+/** 圍著的時候還說得通，打起來就不行：靠近到十五公尺、雙方各退兩架、中美談怎麼不要出事、新的出口管制（早就全面斷了），還有太平日子的事（大蒜買房、升官的表、聊天機器人）。 */
 const NO_WAR = new Set(["regional_military_activity", "crisis_escalation_spiral", "airspace_incident", "offramp_window", "intel_misjudgment", "leaders_summit_offer", "summit_followup", "hotline_followup", "cn_crisis_decision_lag",
   "partner_initiative", "icj_advisory_request", "cn_cs_econ_tradeoff", "cn_pla_party_control", "all_sanction_coord", "all_cn_us_inward", "cn_foreign_policy_coordination", "cn_mixed_signals_incident",
   "all_cn_alliance_tight", "un_ai_governance_dialogue", "ai_labor_disruption", "ai_military_governance", "cn_ai_governance_rules", "cn_cadre_evaluation", "cn_inf_exposure_response", "cn_security_vs_economy", "sc_austerity",
-  "cn_international_law_posture", "fin_property_slump", "cn_grassroots_governance_cost", "cn_private_sector_party", "fin_dependency_shock", "cn_taiwan_party_channels", "intel_false_alarm", "trade_slowdown"]);
+  "cn_international_law_posture", "fin_property_slump", "cn_grassroots_governance_cost", "cn_private_sector_party", "fin_dependency_shock", "cn_taiwan_party_channels", "intel_false_alarm", "trade_slowdown", "cn_export_controls"]);
 /** 前面真的打起來才有的：前線送回來的清單、戰時公債。 */
 const FRONT = new Set(["cn_war_logistics", "war_story_war_bonds"]);
 /** 打過一場以後，就不用再猜的：演練怎麼圍、美日會不會來、各國會不會一起制裁。 */
@@ -33,7 +33,7 @@ const UNFOUGHT = new Set(["cn_blockade_drill", "cn_cs_misjudge", "all_sanction_c
 const LATER = new Set(["cn_ladder_decision", "cn_taiwan_affairs_turf", "cn_inf_united_front_resources", "cn_inf_exchange_reciprocity", "cn_cs_exchange"]);
 export const CN_MISFIT = { CALM, NO_WAR, FRONT, UNFOUGHT, LATER };
 /** 這件事跟現在的局勢對不上。since：開戰或停火以後過了幾季，沒打過是 null；lifted：解圍以後過了幾季，沒圍過是 null。 */
-export const cnMisfit = (id, phase, since = null, lifted = null) => (lifted != null && lifted < 4 && LATER.has(id)) || (phase === "war" ? CALM.has(id) || NO_WAR.has(id) : phase === "blockade" && (CALM.has(id) || FRONT.has(id))) || (since != null && (UNFOUGHT.has(id) || since < 12 && LATER.has(id)));
+export const cnMisfit = (id, phase, since = null, lifted = null) => (lifted != null && (id === "cn_blockade_drill" || lifted < 4 && LATER.has(id))) || (phase === "war" ? CALM.has(id) || NO_WAR.has(id) : phase === "blockade" && (CALM.has(id) || FRONT.has(id))) || (since != null && (UNFOUGHT.has(id) || since < 12 && LATER.has(id)));
 export const CN_VIEW = { ...VIEW_HOME, ...VIEW_OUT, ...VIEW_MAIN, ...VIEW_WAR };
 
 /** 舊事件裡寫給台灣玩家的效果：對中關係換成對台關係，台灣的民意、主軸、選票、美國國內空間不適用。 */

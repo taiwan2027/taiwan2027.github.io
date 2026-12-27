@@ -683,6 +683,35 @@ test("立委席次：平常的變動不大，兩岸與內政同時一面倒時�
   assert.ok(big(move(-1, 0)) < big(move(-1, -1)));
 });
 
+test("立委選舉結果：政黨票和區域票都列出來，席次多的排前面；兩張票的第一名不同黨，會說為什麼", () => {
+  let split = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const S = createGame({ seed, player: "taiwan" }); climate(S, seed % 3 - 1, seed % 2 ? -0.5 : 0.5); Object.assign(S.countries.taiwan.polls.truth, { vote_hc: 36, vote_ca: 36, vote_xs: 22 }); holdLegislativeElection(S, false);
+    const r = S.results.at(-1), e = P(S).lastElection, rows = r.rows.filter(([k]) => k !== "投票率"), top = (o) => ["hc", "ca", "xs"].sort((a, b) => o[b] - o[a])[0], seats = rows.map(([, v]) => +v.match(/｜(\d+) 席$/)[1]);
+    for (const [k, v] of rows) assert.match(v, /^政黨票 [\d.]+%｜區域票 [\d.]+%｜\d+ 席$/, k);
+    assert.deepEqual(seats, [...seats].sort((a, b) => b - a)); assert.equal(seats.reduce((a, b) => a + b, 0), 113);
+    assert.ok(Math.abs(rows.reduce((a, [, v]) => a + +v.match(/區域票 ([\d.]+)%/)[1], 0) - 100) < 1.2); // 兩張票都不到 1% 又沒有席次的不列
+    if (top(e.shares) !== top(e.seats)) { split++; assert.match(r.impact, /政黨票最多的是.*席次最多的卻是.*兩張票分開投/); } else assert.doesNotMatch(r.impact, /兩張票分開投/);
+  }
+  assert.ok(split >= 3, `${split}`);
+});
+
+test("陳怡君以無黨籍選上，席次表的「其他」就有她那一席；那一席不從你的黨來", () => {
+  for (let seed = 1; seed <= 20; seed++) for (const party of ["hc", "ca", "xs"]) {
+    const at = (won) => { const S = createGame({ seed, player: "taiwan", party }); if (won) S.countries.taiwan.mem.seen.arc_hai_4 = { turn: 1, choice: 0 }; holdLegislativeElection(S, false); return P(S).lastElection.seats; }, a = at(false), b = at(true);
+    assert.equal(seatsTotal(b), 113); assert.ok(b.ot >= 1); assert.equal(b[party], a[party]); assert.equal(b.ot, Math.max(1, a.ot));
+  }
+});
+
+test("跟著公投來的事，公投真的在跑才會來：對岸只對碰到兩岸的題目出聲，布條要等投票日排定", () => {
+  const S = newGame(3), at = (template, stage) => { P(S).referendum.proposals = template ? [{ template, stage }] : []; const f = polFields(S); return [f.refCross, f.refSign, f.refVote]; };
+  assert.deepEqual(at(null), [0, 0, 0]); assert.deepEqual(at("status_quo_reaffirm", "signature"), [1, 1, 0]); assert.deepEqual(at("status_quo_reaffirm", "announced"), [1, 0, 1]);
+  assert.deepEqual(at("cross_strait_agreement_review", "voted"), [0, 0, 0]);
+  const other = REFERENDUM_TEMPLATES.find((t) => !["status_quo_reaffirm", "national_title_amendment", "territory_clause_amendment", "cross_strait_agreement_review"].includes(t.id)).id; assert.deepEqual(at(other, "announced"), [0, 0, 1]);
+  const cond = (id, key) => EVENTS.find((e) => e.id === id).conditions.some((c) => c.pol === key && c.gte === 1);
+  assert.ok(cond("cs_referendum_reaction", "refCross")); assert.ok(cond("party_referendum_mobilization", "refVote"));
+});
+
 test("單一政黨 85 席（全體 3/4）：能在立法院通過修憲案的提出，仍要公民複決；84 席不行；選後畫面會提醒", () => {
   const at = (n) => { const S = createGame({ seed: 6, player: "taiwan" }); P(S).ly.seats = { hc: n, ca: 105 - n, xs: 6, ot: 2 }; return proposeReferendum(S, "national_title_amendment", "legislature"); };
   const yes = at(85); assert.equal(yes.ok, true); assert.notEqual(yes.passed, false); assert.notEqual(yes.proposal.stage, "passed");

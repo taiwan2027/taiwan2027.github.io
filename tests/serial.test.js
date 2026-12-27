@@ -2,6 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SERIAL } from "../src/data/serial.js";
+import { EXT_ENDS } from "../src/data/extremes.js";
+import { ACTIONS } from "../src/data/actions.js";
 import { SERIAL_MAX, serialTick, serialView } from "../src/engine/serial.js";
 import { EVENT_MAP } from "../src/engine/events.js";
 import { mem } from "../src/engine/state.js";
@@ -36,7 +38,7 @@ test("那一頭：每一句的格式都對，兩邊的句子不重複", () => {
       assert.ok(x.text.length >= 12 && x.text.length <= 80, `${x.id} 長度 ${x.text.length}：${x.text}`);
       assert.ok(!BANNED.test(x.at + x.text), `${x.id}：${x.text}`);
       assert.ok(/[。？！」]$/.test(x.text), `${x.id} 沒有收尾：${x.text}`);
-      assert.ok(x.ev || x.war || x.block || x.after || (x.from && x.to), `${x.id} 沒有寫什麼時候出現`);
+      assert.ok(x.ev || x.ext || x.war || x.block || x.after || (x.from && x.to), `${x.id} 沒有寫什麼時候出現`);
       if (x.from) assert.ok(yq(x.from) <= yq(x.to) && yq(x.from) >= yq("2027-1") && yq(x.to) <= yq("2040-4"), `${x.id} 的時間不對`);
     }
   }
@@ -49,6 +51,23 @@ test("那一頭：回應的句子對得到真的事件和選項，而且是這�
       assert.ok(e, `${x.id}：沒有 ${id}`);
       if (side === "taiwan") assert.ok(!e.cn, `${x.id}：${id} 是中國開局的事`);
       for (const p of x.pick ?? []) assert.ok(e.choices[p], `${x.id}：${id} 沒有第 ${p + 1} 個選項`);
+    }
+  }
+});
+
+test("那一頭：最大的那幾個決定，每一種結果下一季都有反應，註明是哪一個決定", () => {
+  const SIDE = { taiwan: { declare_independence: ["ok", "no"], accept_unification: ["no"], cc_topple: ["filed", "half", "short"], open_conflict: ["first"] }, china: { cn_purge: ["ok", "no"], cn_regime_pressure: ["ok", "no"], declare_unification: ["no"] } };
+  for (const [side, rows] of Object.entries(SERIAL)) {
+    for (const x of rows.filter((r) => r.ext)) for (const e of x.end) assert.ok(EXT_ENDS[x.ext]?.includes(e), `${x.id}：沒有這種結果`);
+    for (const [id, ends] of Object.entries(SIDE[side])) for (const end of ends) {
+      const S = createGame({ ...(side === "china" ? { player: "china" } : id === "cc_topple" ? { party: "ca" } : { party: "hc" }), seed: 4 });
+      S.turn = 6; S.year = 2028; S.month = 4; S.extreme.did = { [id]: { turn: 5, end } };
+      serialTick(S);
+      const [first] = serialView(S), row = rows.find((r) => r.id === S.serial.now[0].id);
+      assert.equal(row.ext, id, `${id}／${end}：下一季那一頭沒有反應`);
+      assert.equal(first.by, ACTIONS.find((a) => a.id === id).label);
+      S.turn++; serialTick(S);
+      assert.ok(!S.serial.now.some((o) => o.by === id), `${id}／${end}：說了兩次`);
     }
   }
 });
@@ -121,4 +140,13 @@ test("那一頭：台灣換總統，第一次和之後的說法不同，都只�
   assert.equal(rows.length, 2);
   assert.deepEqual(when(1, 2024), []); assert.deepEqual(when(2, 2028), []);
   assert.deepEqual(when(2, 2032), [rows[0].text]); assert.deepEqual(when(3, 2032), [rows[1].text]);
+});
+
+test("那一頭：這一季船才圍上來、才開打，不再傳上一季平常日子的事；圍了一季以後照常", () => {
+  const rows = SERIAL.china.filter((x) => x.ev?.includes("cx_zhou1") && !x.if.length), row = rows[0]; assert.ok(row);
+  const make = (phase, since, from) => { const S = createGame({ player: "china", seed: 9 }); S.turn = 12; S.year = 2029; S.month = 10; S.phase = phase; S.phaseSince = since; S.phaseLog = [{ turn: since, from, to: phase }]; mem(S).seen.cx_zhou1 = { turn: 11, choice: row.pick?.[0] ?? 0 }; S.serial.seen = {}; serialTick(S); return S.serial.now.some((x) => x.by === "cx_zhou1"); };
+  assert.equal(make("peace", 1, "crisis"), true); assert.equal(make("blockade", 12, "crisis"), false); assert.equal(make("war", 12, "peace"), false);
+  assert.equal(make("blockade", 11, "crisis"), true); assert.equal(make("war", 12, "blockade"), true, "本來就圍著，不算剛開始");
+  const S = createGame({ player: "china", seed: 9 }); Object.assign(S, { turn: 12, year: 2029, month: 10, phase: "war", phaseSince: 11, phaseLog: [{ turn: 11, from: "peace", to: "war" }], extreme: { did: { open_conflict: { turn: 11, end: "first" } } } });
+  mem(S).seen.cx_zhou1 = { turn: 11, choice: row.pick?.[0] ?? 0 }; S.serial.seen = {}; serialTick(S); const now = S.serial.now.map((o) => SERIAL.china.find((x) => x.id === o.id)); assert.ok(now.length && now.every((x) => x.war), "自己先開打的下一季，說的是戰時的事");
 });

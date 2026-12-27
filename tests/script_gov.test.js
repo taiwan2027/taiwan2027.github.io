@@ -1,4 +1,5 @@
 // 劇本第 2、3 批：總統場次、北礁五問、求和電話、政權崩潰、最後一頁、結局登記簿（docs/SCRIPT.md）。
+import { autofillCabinet } from "../src/engine/statecraft.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, endTurn, resolveEvent, getPendingEvent, choiceViews, continueAfterTerm, eventText, serialize, deserialize, EVENT_MAP, roleOf, country, keepersView, lastPageView, writeLastPage, turnedPages } from "../src/engine/index.js";
@@ -7,6 +8,7 @@ import { reefState, REEF_KEYS, reefGuests } from "../src/engine/reef.js";
 import { stamp } from "../src/engine/ledger.js";
 import { MARKS } from "../src/data/marks.js";
 import { EPILOGUE, KEEPERS } from "../src/data/register.js";
+import { KEEPERS_CN } from "../src/data/register_cn.js";
 import { EPILOGUE_CN } from "../src/data/register_cn.js";
 import { GOV_SCRIPT } from "../src/data/events/script_gov.js";
 
@@ -116,7 +118,7 @@ test("因果鏈：由固定的人帶進來；下次進來會說出上次的選�
     assert.ok(e.chainOpen, e.id);
     for (const c of e.choices) { const l = c.later.find((x) => x.chain === e.chain); assert.ok(l.text.length > 3, `${e.id}「${c.label}」`); assert.ok(!/〔|〕|—|undefined|主線|隨機/.test(l.text + e.chainOpen), l.text); for (const m of c.marks ?? []) assert.ok(MARKS[m.replace(/^-/, "")], `${e.id} ${m}`); }
   }
-  const S = game(), T = EVENT_MAP;
+  const S = game(), T = EVENT_MAP; autofillCabinet(S); // 位子都有人坐，財經首長才會自己進來
   S.pendingEvent = "export_boom"; assert.ok(eventText(S, T.export_boom).startsWith("財經首長帶著小帳本進來。")); assert.ok(resolveEvent(S, 0).ok); S.turn++; // 下一季：同一季剛決定的不算「上次」
   const text = eventText(S, T.inflation_pressure);
   assert.ok(!text.startsWith("財經首長帶著小帳本進來。"), "走進來的第一句不會每次一樣");
@@ -154,4 +156,16 @@ test("北礁之夜：請東京核對與回覆杜蘭是真的選項，做完還�
   const b = reefState(B).hands; assert.equal(b, 2); resolveEvent(B, at("tokyo"));
   assert.equal(reefState(B).hands, 1); assert.equal(choiceViews(B, ev)[0].available, false); assert.doesNotMatch(eventText(B, ev), /排班|改的班/);
   assert.equal(B.story.later.filter((l) => l.ev === "sv_m3_01").length, 2);
+});
+
+test("六個人的一句話：圍著、打著的時候，不再說「有人可以休假了」這種平常日子的話；圍海、打仗的場次留下的照原來的", () => {
+  for (const k of [...KEEPERS, ...KEEPERS_CN]) for (const [m, x] of [...Object.entries(k.hot ?? {}), ...Object.entries(k.war ?? {}), ...Object.entries(k.fought ?? {})]) { assert.ok(m === "first" || k.lines[m], `${k.id} ${m}`); assert.ok(x.length >= 8 && x.length <= 40 && !x.includes("—"), x); }
+  const huang = KEEPERS.find((k) => k.id === "arc_huang"), S = game(), say = () => keepersView(S).find((k) => k.id === "arc_huang").line;
+  const row = (turn, m, ev = "sv_e07") => ({ ev, c: 0, by: "you", turn, year: 2027, quarter: 1, marks: [m] });
+  S.turn = 9; S.ledger = [row(3, "-crew")]; assert.equal(say(), huang.lines["-crew"]);
+  S.phase = "blockade"; S.phaseSince = 8; assert.equal(say(), huang.hot["-crew"]); S.phase = "war"; assert.equal(say(), huang.hot["-crew"]);
+  S.ledger = [row(3, "disperse")]; assert.equal(say(), huang.lines.disperse); S.wartime = { warStart: 8 }; assert.equal(say(), huang.fought.disperse); S.phase = "peace"; assert.equal(say(), huang.fought.disperse, "停火以後也不說「第一天打不完我們」"); S.wartime = null; S.phase = "blockade";
+  S.ledger = [row(9, "-crew")]; assert.equal(say(), huang.hot["-crew"], "圍上來那一季，公聽會上答應的"); S.ledger = [row(9, "-crew", "war_frontline_morale")]; assert.equal(say(), huang.lines["-crew"], "打仗的時候自己排的班");
+  S.turn = 11; assert.equal(say(), huang.lines["-crew"]); S.turn = 12; assert.equal(say(), huang.hot["-crew"], "過了三季，不再說「這一季有人可以休假了」"); S.turn = 9;
+  S.phase = "peace"; S.phaseSince = 12; S.turn = 13; assert.equal(say(), huang.lines["-crew"]);
 });

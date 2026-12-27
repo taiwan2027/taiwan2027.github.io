@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, fiscalFlow, serialize, deserialize, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
-import { briefView, advanceWorld, SIM_KEYS } from "../src/engine/world.js";
-import { ARCS } from "../src/data/storyline.js";
+import { createGame, country, endTurn, resolveEvent, getPendingEvent, choiceViews, performAction, actionStatus, fiscalFlow, serialize, deserialize, continueAsNewPresident, continueAfterTerm, scheduleEvent } from "../src/engine/index.js";
+import { startWar, escalate } from "../src/engine/wartime.js";
+import { briefView, advanceWorld, advanceStory, newsNow, SIM_KEYS } from "../src/engine/world.js";
+import { ARCS, HOT_HEADS, HOT_NEXT, TIMELINE } from "../src/data/storyline.js";
 import { BRIEF_LINES } from "../src/data/briefs.js";
 
 const clear = (S) => { for (let g = 0; S.pendingEvent && g < 8; g++) resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((v) => v.available).index); };
@@ -98,4 +99,80 @@ test("兩岸對話：關係不足不能開官方會談；台灣與中國各有�
   const C = createGame({ seed: 55, player: "china" });
   assert.ok(performAction(C, "cn_drills").ok);
   assert.equal(actionStatus(C, "cs_hotline").ok, false);
+});
+
+test("這一季船才圍上來、才開打：簡報和頭條換成那個時候的，數值和亂數不動", () => {
+  const AT = new Map(Object.values(BRIEF_LINES).flat().map((x) => [x.text, x.at])), lines = (S) => [...S.sim.brief.items, ...S.sim.brief.others].map((x) => x.text);
+  for (const player of ["taiwan", "china"]) for (const [from, to, at] of [["crisis", "blockade", "block"], ["crisis", "war", "war"], ["blockade", "war", "war"]]) for (let seed = 1; seed <= 12; seed++) {
+    const S = createGame({ seed, player }); Object.assign(S, { turn: 7, year: 2028, month: 10, tension: 80, phase: from });
+    advanceWorld(S); advanceStory(S);
+    const rng = S.sim.rng, stats = JSON.stringify(S.sim.brief.stats), n = S.sim.brief.items.length, name = `${player} ${from} → ${to}`;
+    newsNow(S); assert.equal(S.sim.headlines.includes(HOT_HEADS[player][at]), false, `${name}：還沒有變`);
+    S.phase = to; newsNow(S);
+    assert.equal(S.sim.rng, rng, `${name} 亂數`); assert.equal(JSON.stringify(S.sim.brief.stats), stats); assert.equal(S.sim.brief.items.length, n);
+    for (const t of lines(S)) assert.ok([at, "hot"].includes(AT.get(t)), `${name}：${t}`);
+    assert.equal(S.sim.headlines[0], HOT_HEADS[player][at]); assert.ok(S.sim.headlines.every((h) => !TIMELINE.some((m) => m.headline === h && m.hot)), name);
+    const once = JSON.stringify(S.sim); newsNow(S); assert.equal(JSON.stringify(S.sim), once, "同一季只換一次");
+  }
+  const S = createGame({ seed: 5 }); S.turn = 9; S.phase = "war"; advanceWorld(S); advanceStory(S); const was = JSON.stringify(S.sim); S.phase = "ceasefire"; newsNow(S); assert.equal(JSON.stringify(S.sim), was, "停下來的那一季不換");
+});
+
+/** 局勢換到下一個階段（和引擎記的一樣）。 */
+const shift = (S, to) => { (S.phaseLog ??= []).push({ turn: S.turn, from: S.phase, to }); S.phase = to; S.phaseSince = S.turn; };
+const season = (S) => { S.turn++; S.month = S.month === 10 ? 1 : S.month + 3; if (S.month === 1) S.year++; advanceWorld(S); advanceStory(S); newsNow(S); return S.sim.headlines; };
+
+test("頭條：圍海、打仗的每一季先說這件事，不重複；停火以後的一年先說停火；船退了、沒有打起來也會說，只說一次", () => {
+  const ALL = new Set(Object.values(HOT_NEXT).flatMap((v) => Object.values(v).flat()));
+  for (const [player, v] of Object.entries(HOT_NEXT)) {
+    for (const x of Object.values(v).flat()) assert.ok(x.length >= 8 && x.length <= 60 && !/習近平|賴清德|川普|拜登|民進黨|國民黨|民眾黨|—/.test(x), x);
+    const S = createGame({ seed: 21, player }), first = (hs) => hs.filter((h) => ALL.has(h));
+    S.phase = "crisis"; for (let i = 0; i < 3; i++) assert.deepEqual(first(season(S)), [], "還沒有圍上來");
+    shift(S, "blockade"); newsNow(S); assert.equal(S.sim.headlines[0], HOT_HEADS[player].block);
+    for (let i = 0; i < v.block.length; i++) assert.equal(season(S)[0], v.block[i]);
+    assert.deepEqual(first(season(S)), [], "說完了就不再說");
+    shift(S, "crisis"); newsNow(S); assert.equal(S.sim.headlines[0], v.lift, `${player} 船退了`);
+    assert.deepEqual(first(season(S)), [], "只說一次");
+    shift(S, "blockade"); assert.equal(season(S)[0], v.block[3], "第二次圍海，從後面接著說");
+    shift(S, "crisis"); assert.equal(season(S)[0], v.lift, "你自己談成的，下一季說"); // 這一季結算以後才退的
+    shift(S, "blockade"); season(S); shift(S, "war"); newsNow(S); assert.equal(S.sim.headlines[0], HOT_HEADS[player].war); assert.deepEqual(first(S.sim.headlines), [], "圍海那一則換掉");
+    const said = []; for (let i = 0; i < 5; i++) said.push(season(S)[0]); assert.deepEqual(said, v.war.slice(0, 5));
+    S.wartime = { truceAt: S.turn }; shift(S, "ceasefire");
+    for (const x of v.truce) assert.equal(season(S)[0], x); assert.deepEqual(first(season(S)), []);
+    shift(S, "war"); season(S); S.wartime.truceAt = S.turn; shift(S, "ceasefire"); newsNow(S); assert.equal(S.sim.headlines[0], v.truce[0], "季末結算就停火的，這一季先說"); assert.equal(first(S.sim.headlines).length, 1, "打仗那一則換掉");
+    for (const x of [v.after, ...v.truce.slice(1)]) assert.deepEqual(first(season(S)), [x]);
+  }
+});
+
+test("頭條：在野的時候，停火和解圍是政府談成的，那一季的頭條就先說，下一季換另一則", () => {
+  const v = HOT_NEXT.taiwan, start = (id) => {
+    const S = createGame({ seed: 6, party: "ca" }); clear(S);
+    S.phase = "crisis"; if (id === "war_ceasefire_talks") startWar(S, "escalation"); else escalate(S, "blockade", "測試");
+    S.countries.taiwan.mem.queue = []; S.tension = 95; if (S.phase === "war") S.wartime.will = 5; // 民心撐不住：政府一定接受
+    scheduleEvent(S, id, 1); return S;
+  }, play = (S) => { clear(S); assert.ok(endTurn(S).ok); return S.sim.headlines; };
+  const a = start("war_ceasefire_talks"); assert.equal(play(a)[0], v.truce[0]); assert.equal(a.phase, "ceasefire"); assert.equal(play(a)[0], v.after); assert.equal(play(a)[0], v.truce[1]);
+  const b = start("war_blockade_talks"); assert.equal(play(b)[0], v.lift); assert.equal(b.phase, "crisis"); assert.equal(play(b).includes(v.lift), false);
+});
+
+test("國情簡報：停火以後的四季，各國每一季先說停火那一句；開始那幾季和過了一陣子的句子不會倒過來", () => {
+  const ROW = new Map(Object.values(BRIEF_LINES).flat().map((x) => [x.text, x])), rows = (S) => [...S.sim.brief.items, ...S.sim.brief.others].map((x) => ROW.get(x.text));
+  for (const player of ["taiwan", "china"]) for (let seed = 1; seed <= 6; seed++) {
+    const S = createGame({ seed, player }); S.phase = "crisis"; season(S); shift(S, "blockade");
+    for (let i = 0; i < 14; i++) {
+      if (i === 4) shift(S, "war");
+      season(S);
+      for (const x of rows(S).filter((r) => r.into)) { const n = S.turn - (x.at === "hot" ? S.phaseLog[0].turn : S.phaseSince); assert.ok(n >= x.into[0] && n <= (x.into[1] ?? 99), `第 ${n} 季說了 ${x.id}`); }
+    }
+    S.wartime = { truceAt: S.turn }; shift(S, "ceasefire");
+    for (let n = 1; n <= 6; n++) {
+      season(S); const [a, ...rest] = rows(S), said = [a, ...rest.slice(-2)];
+      if (n <= 4) assert.deepEqual(said.map((x) => x.truce), [n, n, n], `${player} 停火第 ${n} 季`); else assert.ok(rows(S).every((x) => !x.truce));
+    }
+  }
+});
+
+test("年表上的事：打過仗、停火不到三年，縣市長選舉不說「排在兩岸前面」", () => {
+  const S = createGame({ seed: 4 }); Object.assign(S, { year: 2030, month: 10, turn: 16, wartime: { truceAt: 12 } });
+  advanceWorld(S); assert.ok(advanceStory(S).some((h) => h.includes("哪一條路先修")));
+  S.wartime.truceAt = 3; assert.ok(advanceStory(S).some((h) => h.includes("排在兩岸前面")));
 });

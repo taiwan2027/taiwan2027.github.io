@@ -61,6 +61,8 @@ export function supportTruth(S, tpl) {
   return clampF(v, 1, 99);
 }
 
+/** 這一題現在能不能提：沒有在跑，兩年內也沒有投過。 */
+export const refOpen = (S, id) => !lockOf(S, id) && !activeOf(S, id);
 const lockOf = (S, id) => R(S).locks.find((l) => l.template === id && l.untilAbs > nowAbs(S));
 const activeOf = (S, id) => R(S).proposals.find((p) => p.template === id && !FINAL.has(p.stage));
 

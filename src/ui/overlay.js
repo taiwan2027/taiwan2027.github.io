@@ -142,14 +142,14 @@ export function showMemoConfirm(brief, onConfirm, words = {}) {
   $("modalMeta").textContent = words.memo ?? "簽呈｜須經核定";
   $("modalTitle").textContent = brief.title;
   $("modalPerson").hidden = true;
-  $("modalText").textContent = brief.met
+  $("modalText").textContent = brief.say ?? (brief.met
     ? `門檻已達${brief.path ? `（${brief.path}路徑）` : ""}。預估成功機率約 ${brief.chance}%。`
-    : `門檻未達。仍可強行推動，但成功機率僅約 ${brief.chance}%，失敗代價極大。`;
+    : `門檻未達。仍可強行推動，但成功機率僅約 ${brief.chance}%，失敗代價極大。`);
   const box = $("modalChoices");
   box.innerHTML = "";
   const t = document.createElement("table");
-  t.className = "fisc";
-  for (const c of brief.checks) { const r = t.insertRow(); r.insertCell().textContent = c.label; r.insertCell().textContent = `${c.value}`; r.insertCell().textContent = c.need; r.insertCell().textContent = c.ok ? "達" : "未達"; }
+  t.className = "fisc chk";
+  for (const c of brief.checks) { const r = t.insertRow(); r.insertCell().textContent = c.label; const n = r.insertCell(); n.textContent = `${c.value}`; if (n.textContent.length <= 7) n.className = "k"; r.insertCell().textContent = c.need; r.insertCell().textContent = c.ok ? "達" : "未達"; }
   const cons = document.createElement("div");
   cons.className = "card small";
   cons.innerHTML = "<strong>預估後果</strong>";
@@ -224,7 +224,11 @@ export function showResult(r, onClose) {
   const card = document.createElement("div");
   card.className = "card small";
   const tb = document.createElement("table"); tb.className = "fisc";
-  for (const [k, v] of r.rows) { const tr = tb.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = v; }
+  for (const [k, v] of r.rows) { // 手機寬度：黨名不拆成兩行，數字只在「｜」後面換行
+    const tr = tb.insertRow(), name = tr.insertCell(), val = tr.insertCell(), parts = String(v).split("｜");
+    name.textContent = k; if (k.length <= 5) name.className = "k";
+    parts.forEach((t, i) => { const s = document.createElement("span"); s.className = "seg"; s.textContent = t + (i < parts.length - 1 ? "｜" : ""); val.append(s); });
+  }
   const im = document.createElement("p"); im.textContent = `對你的影響：${r.impact}`;
   const nx = document.createElement("p"); nx.textContent = `下一步：${r.next.join("；")}`;
   card.append(tb, ...(r.turnout ? [turnoutChart(r.turnout)] : []), im, nx);

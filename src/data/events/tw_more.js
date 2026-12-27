@@ -6,6 +6,7 @@
 //   c 每個選項 [第一次, 第二次…]（null＝沿用原句）；h 每個選項在圍海或打仗時的結果（可以是一串）；cv { 選項序號: [[條件, 結果, 日後那一句]…] }（結果和日後都可以是一串，依次數輪流）
 //   lt 每個選項第二次起，日後翻回來的那一句；l 每個選項的標籤（null＝沿用）；lv { 選項序號: [[條件, 標籤]…] } 標籤依處境換；title 換標題；max 同一局最多演幾次（隨機抽到的事件）
 // TW_ADD 是後來補的第四次、第五次…寫法，接在同一件事的 again、c、v 後面；TW_ECHO 是補的「日後那一句」，接在 lt 後面。
+// TW_AFTER：最大的那幾個決定（宣布獨立、先開打）做完以後的說法（tw_more_after.js）。
 // TW_FRESH：這件事演過了、這一項才第一次選的時候，結果怎麼寫（見 tw_more_fresh.js）。
 import { TW_OPP } from "./tw_more_opp.js";
 import { TW_MAIN } from "./tw_more_main.js";
@@ -16,8 +17,12 @@ import { TW_LAST } from "./tw_more_last.js";
 import { TW_ADD } from "./tw_more_add.js";
 import { TW_ECHO } from "./tw_more_echo.js";
 import { SAME, TW_FRESH } from "./tw_more_fresh.js";
+import { TW_AFTER } from "./tw_more_after.js";
 
+/** 最大的那幾個決定做完以後的說法，接在原本的條件寫法前面。 */
+const after = (m = {}, a) => ({ ...m, v: [...a.v, ...(m.v ?? [])], ...((m.cv || a.cv) && { cv: Object.fromEntries([...new Set([...Object.keys(m.cv ?? {}), ...Object.keys(a.cv ?? {})])].map((i) => [i, [...(a.cv?.[i] ?? []), ...(m.cv?.[i] ?? [])]])) }) });
 export const TW_MORE = { ...TW_OPP, ...TW_MAIN, ...TW_GOV, ...TW_REST, ...TW_WIN, ...TW_LAST };
+for (const [id, a] of Object.entries(TW_AFTER)) TW_MORE[id] = after(TW_MORE[id], a);
 export { TW_ADD, TW_ECHO, TW_FRESH, SAME };
 const list = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const conds = (c) => (Array.isArray(c) ? c : [c]);

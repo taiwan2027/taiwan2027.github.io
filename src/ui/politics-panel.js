@@ -4,7 +4,7 @@ import { hintOf } from "../engine/actions.js";
 import {
   civicView, pollView, referendumView, appointPremier, dissolveLegislature, issueEmergencyDecree, liftEmergency,
   commissionPoll, proposeReferendum, campaignReferendum, commissionReferendumPoll, setReferendumDayRule,
-  PREMIER_STANCES, EMERGENCY_KINDS,
+  PREMIER_STANCES, EMERGENCY_KINDS, extremeBrief, independenceView,
 } from "../engine/index.js";
 import { POLL_TIERS, PARTIES, REFERENDUM_BY_ID } from "../data/politics.js";
 import { partySection } from "./p2-panel.js";
@@ -42,6 +42,7 @@ function govSection(S, ui) {
   if (v.ly.status === "dissolved") status.push(`<span class="tag warn">立法院已解散，預定 ${v.ly.snap} 改選</span>`);
   if (v.emergency) status.push(`<span class="tag warn">緊急命令${v.emergency.ratified ? "（已追認）" : "（待追認）"}</span>`);
   if (v.martialLaw) status.push(`<span class="tag warn">戒嚴</span>`);
+  if (v.recall) status.push(`<span class="tag warn">總統罷免案已成立，等全民投票</span>`);
   if (v.dissolution.open) status.push(`<span class="tag hot">解散窗口開啟中（不信任案通過後十日內）</span>`);
   if (v.ly.pending) status.push(`<span class="tag">新國會二月一日就職</span>`);
   const lv = v.lastVote;
@@ -58,7 +59,7 @@ function govSection(S, ui) {
     <div class="card"><strong>總統</strong>
       <p>${esc(pr.partyName)}籍｜第 ${pr.termsServed} 任（連選得連任一次）｜已就職 ${pr.monthsServed} 個月</p>
       <p>任期至 ${pr.termEnd}；總統選舉 ${pr.election}（任滿前三個月內）。</p>
-      <p class="small">${pr.recallBarred ? "就職未滿一年，不得罷免。" : "罷免須全體立委 1/4 提議、2/3 同意，再經選舉人過半投票、有效票過半同意。"}</p>
+      <p class="small">${pr.recallBarred ? "就職未滿一年，不得罷免。" : pr.recallDone ? "這一任的罷免案已經投過票，沒有通過，不能再提。" : "罷免須全體立委 1/4 提議、2/3 同意，再經選舉人過半投票、有效票過半同意。"}</p>
     </div>
     <div class="card"><strong>行政院長</strong>
       <p>第 ${pm.no} 任（${esc(pm.stanceLabel)}）${pm.vacant ? "｜<b>出缺，副院長暫代</b>" : `｜任職 ${pm.months} 個月`}</p>
@@ -173,10 +174,12 @@ function refSection(S, st) {
 function extremeSection(S) {
   const v = groupView(S, "pol_extreme");
   if (!v.total) return `<div class="card"><p class="small">本身分沒有非常手段可選。</p></div>`;
-  const row = (a, ok, reason) => `<div class="exrow"><span class="tag ${ok ? "hot" : ""}">${ok ? "門檻已達" : "未達"}</span>
+  const met = new Set(v.avail.filter((x) => extremeBrief(S, x.def.id)?.met).map((x) => x.def.id)), ind = independenceView(S);
+  const row = (a, ok, reason) => `<div class="exrow"><span class="tag ${met.has(a.id) ? "hot" : ""}">${met.has(a.id) ? "門檻已達" : ok ? "門檻未達" : "現在不能"}</span>
     <button data-act="action" data-id="${a.id}"${ok ? "" : " disabled"}>${esc(a.label)}<br><span class="small">${esc(ok ? hintOf(S, a) : reason)}</span></button></div>`;
-  return `<details class="extreme"><summary>非常手段（${v.avail.length}／${v.total} 項已達門檻）</summary>
-    <p class="small">這些選項會根本改變局勢，多半不可逆；執行前會再送一次確認公文。</p>
+  const since = ind ? `<div class="card"><strong>宣布獨立之後：第 ${ind.age} 季</strong><p class="small">滿 ${ind.hold} 季時，這三項都做到才算站穩：</p><table class="fisc chk">${ind.checks.map((x) => `<tr><td>${esc(x.label)}</td><td class="k">${esc(`${x.value}`)}</td><td>${x.need === x.value ? "" : esc(x.need)}</td><td>${x.ok ? "做到了" : "還沒有"}</td></tr>`).join("")}</table><p class="small">修憲案：${ind.vote ? `全民複決${ind.vote.pass ? "通過" : "沒有通過"}` : ind.bill ? (ind.bill.pass ? "立法院已通過，公告中，等全民複決" : "立法院沒有通過") : "還沒有進立法院"}。</p></div>` : "";
+  return `${since}<details class="extreme"><summary>非常手段（${met.size}／${v.total} 項已達門檻）</summary>
+    <p class="small">這些選項會根本改變局勢，多半不可逆；執行前會再送一次確認公文，上面寫著門檻和機率。</p>
     ${v.avail.map((x) => row(x.def, true)).join("")}${v.blocked.map((x) => row(x.def, false, x.reason)).join("")}</details>`;
 }
 

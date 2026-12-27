@@ -3,6 +3,7 @@
 // S.mood：tw／cn 認同真值、forever／fast／quick 細分比例、ref 民眾習慣的風險、a* 長期基準、ev 這一年的大事、years 歷年結果。
 import { country, shiftOpinion, applyEffects, addLog } from "./state.js";
 import { gaussOf, subSeed } from "./rng.js";
+import { newlyDeclared } from "./events.js";
 import { STANCE_REAL, IDENTITY_REAL, STANCE_START } from "../data/yearlyPoll.js";
 
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), r1 = (v) => Math.round(v * 10) / 10;
@@ -29,11 +30,15 @@ export function moodShock(S, { ind = 0, uni = 0, tw = 0 }) {
   m.ind = clampN(m.ind + i * KEEP, 12, 55); m.uni = clampN(m.uni + u * KEEP, 2, 25); m.atw = clampN(m.atw + tw * KEEP, 45, 85);
 }
 
-/** 記下這一年會讓民意動的事；weight 是風險或民意動了多少。 */
-export function moodNote(S, title, weight) {
+/** 記下這一年會讓民意動的事；weight 是風險或民意動了多少；id 是哪一場。 */
+export function moodNote(S, title, weight, id) {
   if (S.player !== "taiwan" || !title || weight < 4) return;
-  moodOf(S).ev.push({ t: S.turn, title, w: Math.round(weight) });
+  moodOf(S).ev.push({ t: S.turn, title, w: Math.round(weight), ...(id && { id }) });
 }
+/** 講的是封鎖、開戰、停火本身的場次：那一年已經寫了「停火」，就不再寫「停火談判」。 */
+const SAME_AS = { war_blockade_begins: "對岸封鎖", war_blockade_talks: "對岸封鎖", war_alert: "開戰", war_outbreak: "開戰", war_opp_outbreak: "開戰", opp_war_01: "開戰", war_ceasefire_talks: "停火", war_ceasefire_terms: "停火", war_mediation: "停火", war_mediation_plan: "停火", war_mediation_round2: "停火", war_story_aftermath: "停火", opp_war_05: "停火" };
+/** 這一年最大的兩件事。 */
+const bigTwo = (list) => { const has = new Set(list.map((x) => x.title)); return [...list].sort((a, b) => b.w - a.w).filter((x, i, a) => !has.has(SAME_AS[x.id]) && a.findIndex((z) => z.title === x.title) === i).slice(0, 2).map((x) => x.title); };
 
 /** 每季：風險偏離平常時的震盪，與長期平穩交流的緩慢移動。第三季做一次民調，回傳這一年的結果。 */
 export function moodTick(S) {
@@ -57,9 +62,10 @@ function survey(S, m) {
   const st = to100([t.unification * m.quick * k, t.unification * (1 - m.quick) * k, t.statusQuo * (1 - m.forever) * k, t.statusQuo * m.forever * k, t.independence * (1 - m.fast) * k, t.independence * m.fast * k].map(e).concat(nr));
   const nr2 = e(3.6), id = to100([e(m.tw), e(Math.max(3, 100 - m.tw - m.cn - nr2)), e(m.cn), nr2]);
   const nt = clampN(NEUTRAL + (50 - c.approval) * 0.1 + gaussOf(m), 25, 55), pa = to100([...["hc", "ca", "xs"].map((p) => e((t["vote_" + p] * (100 - nt)) / 100)), nt]);
-  const prev = lastYear(m), row = { y: S.year, st, id, pa, ev: m.ev.filter((x) => S.turn - x.t < 4).sort((a, b) => b.w - a.w).filter((x, i, a) => a.findIndex((z) => z.title === x.title) === i).slice(0, 2).map((x) => x.title) };
+  const prev = lastYear(m), row = { y: S.year, st, id, pa, ev: bigTwo(m.ev.filter((x) => !x.told && S.turn - x.t <= 4)) };
+  if (newlyDeclared(S)) row.now = 1; // 宣布獨立以後的第一次：同一個「現狀」，已經有兩種意思
   row.big = Math.max(...["st", "id"].flatMap((q) => row[q].map((v, i) => Math.abs(v - prev[q][i])))) >= BIG;
-  m.ev = m.ev.filter((x) => S.turn - x.t < 4);
+  m.ev = m.ev.filter((x) => S.turn - x.t < 4).map((x) => ({ ...x, told: 1 })); // 寫過的不再寫，那一季稍晚才發生的留給下一次；圍過、打過的還要留著，選舉會看（politics.js 的 cross）
   m.years.push(row);
   const v = 100 - st[6]; // 事件與門檻讀的顯示值：扣掉無反應、三類合計 100
   for (const [key, n] of [["statusQuo", st[2] + st[3]], ["independence", st[4] + st[5]], ["unification", st[0] + st[1]]]) c.polls.shown[key] = { turn: S.turn, year: S.year, month: S.month, value: r1((n / v) * 100), margin: 1.5, n: 4000, kind: "yearly" };
@@ -88,7 +94,7 @@ export function yearlyRead(S, row) {
   const grp = (s) => ({ 維持現狀: s[2] + s[3], 獨立: s[4] + s[5], 統一: s[0] + s[1] }), a = grp(row.st), b = grp(prev.st);
   const [name, d] = Object.entries(a).map(([k, v]) => [k, r1(v - b[k])]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
   const why = row.ev.length ? `這一年發生了${row.ev.map((x) => `「${inner(x)}」`).join("和")}。` : ["war", "blockade"].includes(S.phase) ? "這一年仗還在打。" : "找不到單獨一件大事，比較像是前幾年慢慢累積下來的。";
-  return `每 100 個人裡，約 ${Math.round(a.維持現狀)} 個選維持現狀，${Math.round(a.獨立)} 個偏獨立，${Math.round(a.統一)} 個偏統一。${Math.abs(d) < 1 ? "和前一次幾乎一樣。" : `和前一次比，選${name}的${d > 0 ? "多" : "少"}了 ${Math.abs(d)} 個百分點。`}${row.big && Math.abs(d) >= 2 ? `今年變動比較大，${why}` : ""}`;
+  return `每 100 個人裡，約 ${Math.round(a.維持現狀)} 個選維持現狀，${Math.round(a.獨立)} 個偏獨立，${Math.round(a.統一)} 個偏統一。${Math.abs(d) < 1 ? "和前一次幾乎一樣。" : `和前一次比，選${name}的${d > 0 ? "多" : "少"}了 ${Math.abs(d)} 個百分點。`}${row.big && Math.abs(d) >= 2 ? `今年變動比較大，${why}` : ""}${row.now ? "今年很多人反問訪員：「現狀，是宣布以前的，還是以後的？」" : ""}`;
 }
 export const yearlyPrev = (S, row) => { const ys = S.mood?.years ?? [], i = ys.indexOf(row); return i > 0 ? ys[i - 1] : START_ROW; };
 export { STANCE_START };

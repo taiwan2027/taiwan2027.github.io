@@ -1,5 +1,5 @@
 // 因果鏈（docs/SCRIPT.md「因果鏈」）：每件小事由固定的人帶進來；上次您怎麼選，他下次進來時會說出口。只用於台灣玩家。
-import { mem, quote } from "./state.js";
+import { mem, quote, country } from "./state.js";
 import { EVENT_MAP, checkAll } from "./events.js";
 import { applyEffects } from "./state.js";
 import { roleOf } from "./roles.js";
@@ -28,9 +28,21 @@ const CHAINS = {
 const inner = (t) => t.replaceAll("「", "\u0001").replaceAll("」", "\u0002"), outer = (t) => t.replaceAll("\u0001", "「").replaceAll("\u0002", "」");
 const SHUT = ["line_cut", "line_denied", "line_broken"];
 const on = (S, ev) => S.player === "taiwan" && !!S.story && ev?.chain;
+/** 這一件不由那條鏈的人帶進來：檢討報告有十幾頁，不是黃振宇的四頁；組閣的時候，首長都還沒有到任。 */
+const OWN_LEAD = {
+  tw_post_election_cabinet: CHAINS[11],
+  side_mil_hankuang_review: { who: "defense", lead: ["國防首長抱著演習的檢討報告進來，封面朝下。", "國防首長把檢討報告放在桌上，手還壓在上面。"], back: "國防首長說", me: /國防首長/g },
+};
+/** 首長由誰當（內閣的位子）；剛交接還沒有補人，就由幕僚長進來說。 */
+const POST = { finance: "finance", politics: "chief", intel: "intel", foreign: "foreign", defense: "defense" };
+const vacant = (S, who) => !!POST[who] && !!country(S).cabinet && !country(S).cabinet[POST[who]];
 function bringer(S, ev) {
-  const b = CHAINS[ev.chain];
   if (roleOf(S) === "caucus") return { lead: [""], back: "幕僚長說", me: /幕僚長/g }; // 在野時沒有首長進來報告
+  const b = OWN_LEAD[ev.id] ?? regular(S, ev);
+  return vacant(S, b.who) ? CHAINS[11] : b;
+}
+function regular(S, ev) {
+  const b = CHAINS[ev.chain];
   if (b.shut && SHUT.some((k) => findMark(S, k))) return b.shut; // 沒有人再替北京傳話
   if (b.then?.seen.some((id) => mem(S).seen[id])) return b.then;
   return b.known && !b.known.some((id) => mem(S).seen[id]) ? { ...b, who: "note" } : b; // 還不知道字條是誰寫的，就不畫他的臉

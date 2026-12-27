@@ -4,6 +4,7 @@ import { SPIRITS } from "../data/spirits.js";
 import { STOCKS } from "../data/supply.js";
 import { COMPARATOR_KEYS, MY_KEYS } from "./events.js";
 import { MARKS } from "../data/marks.js";
+import { EXT_ENDS } from "../data/extremes.js";
 import { REEF_KEYS } from "./reef.js";
 import { CN_READ } from "./cnstory.js";
 import { SHARED_MAP } from "../data/shared.js";
@@ -13,7 +14,7 @@ import { POL_FIELD_KEYS, ACT_TYPES, PREMIER_STANCES, EMERGENCY_KINDS } from "./p
 import { REFERENDUM_BY_ID } from "../data/politics.js";
 
 const STAT_KEYS = Object.keys(STAT_LABELS);
-const CONDITION_KEYS = ["verdict", "seat", "km", "anyOf", "allOf", "not", "flag", "noFlag", "since", "passed", "seen", "notSeen", "chose", "byGov", "relation", "stat", "poll", "pol", "phase", "war", "intel", "cs", "ruling", "fisc", "spirit", "law", "focus", "stock", "ally", "cab", "main", "story", "usType", "mark", "role", "mine", "my", "govChose", "reef", "rerun", "cn", "twp", "twwon", "did", "here", "gone"];
+const CONDITION_KEYS = ["verdict", "seat", "km", "anyOf", "allOf", "not", "flag", "noFlag", "since", "passed", "seen", "notSeen", "chose", "byGov", "relation", "stat", "poll", "pol", "phase", "war", "intel", "cs", "ruling", "fisc", "spirit", "law", "focus", "stock", "ally", "cab", "main", "story", "usType", "mark", "role", "mine", "my", "govChose", "reef", "rerun", "cn", "twp", "twwon", "did", "here", "gone", "ext"];
 const EXTRA_STATS = ["turn", "month", "year", "electionIn"];
 
 /**
@@ -105,6 +106,9 @@ export function validateEvents(events, { countryIds }) {
       const d = SHARED_MAP[cond.did]?.did;
       if (!d) err(where, `共用年表沒有「${cond.did}」這件事，或沒有寫台北怎麼選`);
       else if (!Object.values(d).some((w) => cond.choice in w)) err(where, `「${cond.did}」沒有「${cond.choice}」這個選法`);
+    } else if (k === "ext") {
+      if (!EXT_ENDS[cond.ext]) err(where, `未知的重大決定 ${cond.ext}`);
+      else if (cond.end != null && !EXT_ENDS[cond.ext].includes(cond.end)) err(where, `「${cond.ext}」沒有「${cond.end}」這種結果`);
     } else if (k === "govChose") {
       if (!ids.has(cond.govChose)) err(where, `條件引用了不存在的事件 ${cond.govChose}`);
     }
@@ -117,6 +121,9 @@ export function validateEvents(events, { countryIds }) {
       if (a.type === "citizenInitiative" && !REFERENDUM_BY_ID[a.template]) err(where, `act citizenInitiative 指向不存在的公投範本 ${a.template}`);
       if (["lobby", "campaignBoost"].includes(a.type) && typeof a.value !== "number") err(where, `act ${a.type} 需要數字 value`);
       if (a.type === "emergencyDecree" && !EMERGENCY_KINDS[a.kind]) err(where, `act emergencyDecree 的 kind 必須是 ${Object.keys(EMERGENCY_KINDS).join("／")}`);
+      if (a.type === "recall" && ![a.turnout, a.share].some((x) => typeof x === "number")) err(where, "act recall 需要 turnout 或 share");
+      if (a.type === "amend" && typeof a.turnout !== "number") err(where, "act amend 需要數字 turnout");
+      if (a.type === "lean" && ![1, -1].includes(a.d)) err(where, "act lean 的 d 必須是 1 或 −1");
       if (a.type === "budgetDeadlock" && typeof a.delta !== "number") err(where, "act budgetDeadlock 需要數字 delta");
       if (a.type === "billStance" && !["support", "amend", "oppose", "boycott"].includes(a.stance)) err(where, "act billStance 的 stance 必須是 support／amend／oppose／boycott");
       if (a.type === "warCmd" && !Object.keys(a.set ?? {}).every((k) => ["ready", "defense", "retal", "supplyPri"].includes(k))) err(where, "act warCmd 只能設定 ready／defense／retal／supplyPri");

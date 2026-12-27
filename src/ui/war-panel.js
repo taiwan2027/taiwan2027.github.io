@@ -1,7 +1,7 @@
 // 戰況面板（v0.10）：階段、戰力與損耗、四量表與趨勢、制空制海等級、戰時指揮、勝負與停火條件、戰爭日誌。
 // 國家層級抽象：沒有地圖座標、部署地點、目標或戰術。
 import { country, can, roleLabel, wartimeView, intelView } from "../engine/index.js";
-import { superiority, warConditions, trendOf, commandOptions } from "../engine/warcommand.js";
+import { superiority, warConditions, trendOf, freshLog, commandOptions } from "../engine/warcommand.js";
 
 const opt = (obj, cur, lab = (v) => v.label) => Object.entries(obj).filter(([, v]) => v).map(([k, v]) => `<option value="${k}"${String(cur) === k ? " selected" : ""} title="${v.hint ?? ""}">${lab(v)}</option>`).join("");
 
@@ -11,8 +11,8 @@ export function warStatusCard(S, ui) {
   if (!wv.active || !w) return "";
   const c = country(S), sup = superiority(S), margin = intelView(S).margin;
   const units = c.units ?? [], power = units.length ? Math.round(units.reduce((a, u) => a + u.strength, 0) / units.length) : 0;
-  const q = S.turn - (S.phaseSince ?? S.turn) + 1, loss = w.lastLoss;
-  const gauge = (label, key, v, unit = "") => `<tr><td>${label}</td><td><strong>${v}${unit}</strong></td><td class="small">${trendOf(w, key) || "（下季起顯示趨勢）"}</td></tr>`;
+  const q = S.turn - (S.phaseSince ?? S.turn) + 1, now = freshLog(S), loss = now && w.lastLoss;
+  const gauge = (label, key, v, unit = "") => `<tr><td>${label}</td><td><strong>${v}${unit}</strong></td><td class="small">${(now && trendOf(w, key)) || "（下季起顯示趨勢）"}</td></tr>`;
   const { ALERT, DEFENSE, RETAL, SUPPLY_PRI } = commandOptions();
   const cmd = can(S, "military");
   const sel = (name, obj, cur) => cmd ? `<select data-warcmd="${name}">${opt(obj, cur)}</select>` : `${obj[cur]?.label ?? ""}`;
@@ -21,7 +21,7 @@ export function warStatusCard(S, ui) {
   return `<div class="card"><strong>戰況面板｜${wv.phaseLabel}第 ${q} 季</strong>
     <table class="fisc">
       <tr><td>我方整體戰力</td><td><strong>${power}</strong></td><td class="small">戰備 ${c.readiness}${loss ? `｜上季損耗：我方 ${loss.own}、對方 ${loss.enemy}` : ""}</td></tr>
-      <tr><td>對方持續力（估計）</td><td><strong>${wv.enemy}</strong></td><td class="small">${trendOf(w, "enemy") ? "趨勢 " + trendOf(w, "enemy") : "情報誤差 ±" + margin}</td></tr>
+      <tr><td>對方持續力（估計）</td><td><strong>${wv.enemy}</strong></td><td class="small">${now && trendOf(w, "enemy") ? "趨勢 " + trendOf(w, "enemy") : "情報誤差 ±" + margin}</td></tr>
       <tr><td>制空／制海</td><td><strong>${sup.air}／${sup.sea}</strong></td><td class="small">依雙方能力與兵力比重評估的抽象等級</td></tr>
       ${gauge("航道暢通", "lanes", w.lanes)}${gauge("補給", "supply", w.supply, " 季")}${gauge("國際支持", "intl", w.intl)}${gauge("民心士氣", "will", w.will)}
     </table>
@@ -47,7 +47,7 @@ export function warStatusCard(S, ui) {
 export function warSummaryCard(S) {
   const wv = wartimeView(S, intelView(S).margin), w = S.wartime;
   if (!wv.active || !w) return "";
-  const sup = superiority(S), last = (w.journal ?? []).at(-1);
+  const sup = superiority(S), last = freshLog(S);
   return `<div class="card"><strong>戰況｜${wv.phaseLabel}</strong>
     <div class="metric"><span>航道暢通</span><strong>${wv.lanes}</strong></div><div class="metric"><span>補給（季）</span><strong>${wv.supply}</strong></div>
     <div class="metric"><span>國際支持</span><strong>${wv.intl}</strong></div><div class="metric"><span>民心士氣</span><strong>${wv.will}</strong></div>

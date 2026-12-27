@@ -2,13 +2,14 @@
 // 三個主線值：統一壓力 P（對岸加壓的累積成果，決定第幾幕）、急迫感 W 與誤判風險 M（半隱藏，靠情報看）。
 // 每季：對岸從本幕的加壓清單抽一個動作 → 玩家回應 → 依韌性 R、外部支持 S、團結 U、溝通 C 判定得手或受挫。
 // 開戰只在六個窗口（2028 Q4、2030、2032、2034、2037、2039–40）正常計算；窗口外極低機率；2028 Q4 以前不會開戰。
+// 例外：宣布獨立以後，還沒有站穩以前，每一季都算，也不管統一壓力到了沒有（依據：CSIS 2022 年問卷，64 位專家有 77% 認為對岸會在半年內動武）。
 import { openBeats } from "./narrative.js";
 import { SIDE_HOLD, SIDE_HOLD_P } from "../data/narrative.js";
 import { initSides, sideTick, sideBonus, intelSteady } from "./sidelines.js";
 import { STORY_EVENTS } from "../data/events/story.js";
 import { country, mem, addLog, quote, applyEffects, recordChoice, quarterOf } from "./state.js";
 import { nextFloatOf, subSeed } from "./rng.js";
-import { scheduleEvent, lately, checkAll, EVENT_MAP } from "./events.js";
+import { scheduleEvent, lately, checkAll, misfit, extOf, EVENT_MAP } from "./events.js";
 import { startWar, warAlert } from "./wartime.js";
 import { endGame } from "./endings.js";
 import { intelMargin, confidenceOf } from "./intel.js";
@@ -22,14 +23,14 @@ import { moodTick } from "./turnout.js";
 import { drawSeat, seatTick, seatWarMult } from "./seat.js";
 import { drawKm, kmTick } from "./kinmen.js";
 import { moodNote } from "./yearlyPoll.js";
-import { stanceOn, stanceTick, waitMult, waitGate, pressBonus, talksInstead } from "./stance.js";
+import { stanceOn, stanceTick, waitMult, waitGate, pressBonus, talksInstead, indNow } from "./stance.js";
 const PRESSURE_POOL = [...STORY_EVENTS, ...LATE_EVENTS];
 
 const clampN = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(v)));
 const rnd = (s) => nextFloatOf(s);
 export const ACTS = { 1: "第一幕：灰色地帶", 2: "第二幕：軍演與準封鎖", 3: "第三幕：危機邊緣", 4: "第四幕：戰爭" };
-/** 畫面上的幕名：停火以後，不再叫「戰爭」；停火後船又圍上來，也不是。 */
-const actName = (S) => (S.story.act === 4 && S.wartime?.truceAt != null && S.phase !== "war" ? (S.phase === "blockade" ? "停火之後，船又圍上來" : "停火之後") : ACTS[S.story.act]);
+/** 畫面上的幕名：打起來的那一季就是「戰爭」；停火以後，不再叫「戰爭」；船圍上來的時候，不會還叫「灰色地帶」。 */
+const actName = (S) => (S.phase === "war" ? ACTS[4] : S.story.act === 4 && S.wartime?.truceAt != null ? (S.phase === "blockade" ? "停火之後，船又圍上來" : "停火之後") : S.phase === "blockade" && S.story.act < 3 ? "船圍上來了" : ACTS[S.story.act]);
 /** 在野時，政府替你答了一題：幕僚長在小簿子上記一筆（2039 年〈小簿子〉會翻出來），每次寫法不同。 */
 const NOTED = [
   "幕僚長問你：「主席，這一題如果是我們，要怎麼答？」你沒有回答，他在小簿子上記了一筆。",
@@ -71,6 +72,8 @@ export const WINDOWS = [
 ];
 export const FIRST_WAR_Q = qIndex(2028, 4);
 export const WAR_P = 45, OUTSIDE_P = 85, OUTSIDE_W = 80, OUTSIDE_MULT = 0.1, WAR_K = 1.3;
+/** 宣布獨立以後每一季的倍數：前兩季、之後。專家多半認為要動手會在半年內。 */
+export const IND_WAR = [0.25, 0.1];
 export const windowAt = (qi) => WINDOWS.find((w) => qi >= w.from && qi <= w.to && !w.skip?.includes(qi)) ?? null;
 const TIMELINE = {
   "2027-3": ["sv_t_pla100"], "2027-4": ["sv_t_pre2028", "sv_t_21st"], "2028-2": ["sv_t_inaug"], "2028-3": ["sv_us_cand"], "2028-4": ["sv_t_dc"],
@@ -165,7 +168,7 @@ const note = (S, text) => { addLog(S, text); const s = S.story; s.log.push({ tur
 
 function pickPressure(S, s, act) {
   const wait = new Set(mem(S).queue.map((q) => q.event)); // 上一季排不進來、還在等的那一件，不會這一季又抽到
-  const pool = PRESSURE_POOL.filter((e) => e.story?.act === act && !s.recent.includes(e.id) && !wait.has(e.id) && checkAll(S, e.story.cond ?? []));
+  const pool = PRESSURE_POOL.filter((e) => e.story?.act === act && !s.recent.includes(e.id) && !wait.has(e.id) && !misfit(S, e.id) && checkAll(S, e.story.cond ?? []));
   const ws = pool.map((e) => (e.id === "sv_m1_07" ? (s.failStreak >= 2 ? 40 : 0) : e.story.w) * (1 + 0.3 * (s.success[e.story.kind] ?? 0)) * 0.35 ** (s.used?.[e.id] ?? 0) * (e.story.from && S.year < e.story.from ? 0 : 1)); // 用過的手段較少重複；後期手段到年份才出現
   let x = rnd(s) * ws.reduce((a, b) => a + b, 0);
   return pool.find((_, i) => (x -= ws[i]) < 0)?.id ?? null;
@@ -251,15 +254,15 @@ function usTick(S, s, key, q, list) {
   else if (r > (S.year % 2 === 0 ? 0.74 : 0.8)) news("sv_d_bill");
 }
 
-/** 開戰判定：窗口季 P ≥ 65 才計算；窗口外 P ≥ 85 且 W ≥ 80 才計算且 ×0.1；2028 Q4 以前不開戰。 */
+/** 開戰判定：窗口季 P 過門檻（WAR_P）才計算；窗口外 P ≥ 85 且 W ≥ 80 才計算且 ×0.1；2028 Q4 以前不開戰。宣布獨立以後每一季都算（IND_WAR）；這一季給了台階，減半。 */
 export function warChance(S, qi, ahead = false) { // ahead：提前一季估算，這一季給的台階不算
-  const s = S.story, lv = levels(S), w = windowAt(qi);
-  if (qi < FIRST_WAR_Q) return 0;
-  const deter = (0.5 + lv.R / 100) * (0.5 + (lv.cred * (0.6 + s.us.room / 250)) / 100);
-  if (w) {
-    const ws = s.windows[w.key];
-    if (ws?.state === "closed" || (!ahead && s.stepTurn === S.turn) || s.P < WAR_P + waitGate(S)) return 0;
-    return (WAR_K * (s.P / 100) * Math.min(1, (s.W * 1.5) / 100) * (1 + s.M / 100) / deter) * (w.peak.includes(qi) ? 1 : 0.6) * (w.mult ?? 1) * seatWarMult(S) * waitMult(S);
+  const s = S.story, lv = levels(S), w = windowAt(qi), ind = indNow(S);
+  if (qi < FIRST_WAR_Q && !ind) return 0;
+  const deter = (0.5 + lv.R / 100) * (0.5 + (lv.cred * (0.6 + s.us.room / 250)) / 100), step = !ahead && s.stepTurn === S.turn;
+  if (w || ind) {
+    const odds = (a, b = 1) => (WAR_K * (s.P / 100) * Math.min(1, (s.W * 1.5) / 100) * (1 + s.M / 100) / deter) * a * b * seatWarMult(S) * waitMult(S);
+    const inWin = !w || qi < FIRST_WAR_Q || s.windows[w.key]?.state === "closed" || step || s.P < WAR_P + waitGate(S) ? 0 : odds(w.peak.includes(qi) ? 1 : 0.6, w.mult ?? 1);
+    return ind ? Math.max(inWin, odds(IND_WAR[S.turn - (extOf(S, "declare_independence")?.turn ?? 0) <= 2 ? 0 : 1], step ? 0.5 : 1)) : inWin;
   }
   if (s.P < OUTSIDE_P || s.W < OUTSIDE_W) return 0;
   return (WAR_K * (s.P / 100) * (s.W / 100) * (1 + s.M / 100) / deter) * OUTSIDE_MULT * seatWarMult(S) * waitMult(S);
@@ -268,7 +271,7 @@ export function warChance(S, qi, ahead = false) { // ahead：提前一季估算�
 /** 預警門檻放寬的倍數：寧可多報幾次，也不要漏掉下一季的開戰。 */
 export const ALERT_MARGIN = 1.15;
 function windowTick(S, s, qi, lv) {
-  const w = windowAt(qi);
+  const w = windowAt(qi), ind = indNow(S);
   if (w) {
     const ws = (s.windows[w.key] ??= { state: "open", stepped: false });
     if (ws.state === "open" && qi === w.from && lv.R >= CLOSE.R && lv.S >= CLOSE.S && lv.C >= CLOSE.C) {
@@ -281,11 +284,11 @@ function windowTick(S, s, qi, lv) {
   const calm = s.alertT; s.alertT = null; // 上一季預警前的緊張度
   const roll = s.warRoll ?? rnd(s); s.warRoll = rnd(s); // 開戰的骰子提前一季擲好：下一季可能開戰時先預警，機率本身不變
   const hit = roll < warChance(S, qi);
-  if (hit && S.phase === "peace" && w && qi < w.to) { s.warRoll = 0; note(S, "開戰預警：情報單位判斷下一季可能爆發武裝衝突。"); warAlert(S); return; } // 上一季沒看出來：先進入危機，下一季條件仍在才開戰
+  if (hit && S.phase === "peace" && (ind || (w && qi < w.to))) { s.warRoll = 0; note(S, "開戰預警：情報單位判斷下一季可能爆發武裝衝突。"); warAlert(S); return; } // 上一季沒看出來：先進入危機，下一季條件仍在才開戰
   if (hit) {
-    s.warBy = w?.key ?? "outside";
+    s.warBy = ind ? "ind" : w?.key ?? "outside";
     const warned = S.phase !== "peace";
-    note(S, `${w ? `${w.label}：對岸判斷時機成熟，發動武裝衝突。` : "窗口之外，對岸突然發動武裝衝突。"}${warned ? "" : "情報單位事前沒有發出預警，局勢從承平直接跳到戰爭。"}`);
+    note(S, `${ind ? "宣布獨立以後，對岸沒有再等窗口，發動武裝衝突。" : w ? `${w.label}：對岸判斷時機成熟，發動武裝衝突。` : "窗口之外，對岸突然發動武裝衝突。"}${warned ? "" : "情報單位事前沒有發出預警，局勢從承平直接跳到戰爭。"}`);
     startWar(S, "escalation");
     return;
   }
@@ -358,7 +361,7 @@ export function storyTick(S) {
   // 選前案件（一季最多 2 件，與其他主線事件合計不超過上限）
   const cases = [];
   if (TW_CASE_Q.includes(key)) { const pres = S.year % 4 === 3, last = pres && q === 4, seen = mem(S).seen;
-    const ok = TW_CASES.filter((id) => (last || !LAST_Q.includes(id)) && (pres || !PRES_ONLY.includes(id))), fresh = ok.filter((id) => !seen[id]);
+    const ok = TW_CASES.filter((id) => (last || !LAST_Q.includes(id)) && (pres || !PRES_ONLY.includes(id)) && !misfit(S, id)), fresh = ok.filter((id) => !seen[id]);
     const pool = fresh.length || S.year < 2030 ? fresh : ok.sort((a, b) => seen[a].turn - seen[b].turn).slice(0, 4); // 都演過了：從最久以前的挑
     for (let i = 0; i < 2 && pool.length; i++) cases.push(pool.splice(Math.floor(rnd(s) * pool.length), 1)[0]); }
   if (key === "2031-4") cases.unshift("sv_e11");
@@ -386,13 +389,13 @@ export function storyTick(S) {
 /** 每年第一季的「前情提要」：去年主軸走到哪、對岸做了什麼、下一個窗口還有多久，讓劇情前後接得起來。 */
 function yearBrief(S, s, qi) {
   const lastP = s.yearP ?? P_START, d = s.P - lastP, nw = WINDOWS.find((w) => w.to >= qi && !["passed", "closed"].includes(s.windows[w.key]?.state));
-  const pressed = s.log.filter((x) => x.turn >= S.turn - 4).map((x) => x.text).slice(-3);
+  const pressed = s.log.filter((x) => x.turn >= S.turn - 4).map((x) => x.text).slice(-3), warred = !!S.wartime?.warStart;
   s.yearP = s.P;
   reportResult(S, { title: `${S.year} 年前情提要`, lead: actName(S),
     rows: [["統一壓力", `${s.P}（去年 ${d >= 0 ? "+" : ""}${d}）`], ["對岸加壓", `累計得手 ${s.wins} 次、受挫 ${s.fails} 次`],
-      ["下一個窗口", nw ? (qi >= nw.from ? `${nw.label}（進行中）` : `${nw.label}（還有 ${nw.from - qi} 季）`) : "已無窗口"], ["美國政府", US_TYPES[s.us.type].name], ["劇情線", openBeats(S).map((x) => `${x.thread.name}：${x.beat.why}`).join("；") || "暫無新節點"]],
-    gap: "", impact: pressed.length ? pressed.join(" ") : "去年主軸沒有大變化。",
-    next: d > 5 ? ["對岸去年得手較多：優先補韌性與外部支持", "考慮給台階降低急迫感"] : ["維持關窗條件：韌性、外部支持、兩岸溝通", "留意下一個窗口"] });
+      ["下一個窗口", S.phase === "war" ? "已經開戰，不再看窗口" : warred ? "停火以後，不再看窗口" : indNow(S) ? "宣布獨立以後，每一季都算" : nw ? (qi >= nw.from ? `${nw.label}（進行中）` : `${nw.label}（還有 ${nw.from - qi} 季）`) : "已無窗口"], ["美國政府", US_TYPES[s.us.type].name], ["劇情線", openBeats(S).map((x) => `${x.thread.name}：${x.beat.why}`).join("；") || "暫無新節點"]],
+    gap: "", impact: pressed.length ? pressed.join(" ") : S.phase === "war" ? "去年一整年都在打仗。" : warred ? "停火以後，要看的是緊張度和重建。" : "去年主軸沒有大變化。",
+    next: S.phase === "war" ? ["先撐住補給和士氣", "有人來談停火的時候，先看條件"] : warred ? ["緊張度壓在 75 以下，停火才守得住", "先把重建做完"] : d > 5 ? ["對岸去年得手較多：優先補韌性與外部支持", "考慮給台階降低急迫感"] : ["維持關窗條件：韌性、外部支持、兩岸溝通", "留意下一個窗口"] });
 }
 
 /** 主軸結語（寫進結局畫面）。 */
@@ -400,7 +403,7 @@ export function storyVerdict(S) {
   const s = S.story;
   if (!s) return "";
   const wins = WINDOWS.filter((w) => s.windows[w.key]).map((w) => `${w.label}${{ closed: "關窗", passed: "度過" }[s.windows[w.key].state] ?? ""}`);
-  return `主軸：最遠走到${ACTS[s.maxAct]}；統一壓力 ${s.P}；對岸加壓得手 ${s.wins} 次、受挫 ${s.fails} 次${s.resolved ? "；走上化解路線" : ""}${s.warBy ? "；在窗口期爆發戰爭" : ""}${wins.length ? `。窗口：${wins.join("、")}` : ""}。`;
+  return `主軸：最遠走到${ACTS[s.maxAct]}；統一壓力 ${s.P}；對岸加壓得手 ${s.wins} 次、受挫 ${s.fails} 次${s.resolved ? "；走上化解路線" : ""}${s.warBy ? `；${{ ind: "宣布獨立以後", outside: "在窗口之外", kinmen: "因為金門" }[s.warBy] ?? "在窗口期"}爆發戰爭` : ""}${wins.length ? `。窗口：${wins.join("、")}` : ""}。`;
 }
 
 /** 畫面用：情報可信度決定看得到多少（急迫感、誤判風險、美方承諾）。 */
@@ -410,11 +413,13 @@ export function storyView(S) {
   const conf = confidenceOf(intelMargin(S)), lv = levels(S), qi = qIndex(S.year, quarterOf(S.month));
   const band = (v) => (v >= 65 ? "高" : v >= 40 ? "中" : "低");
   const seen = (v) => (conf === "高" ? `${band(v)}（${v}）` : conf === "中" ? `${band(v)}（可信度中）` : "不明（情報不足）");
-  const cur = windowAt(qi), next = WINDOWS.find((w) => w.from > qi);
+  const warred = !!S.wartime?.warStart, cur = !warred && windowAt(qi), next = !warred && WINDOWS.find((w) => w.from > qi);
   return {
     act: s.act, actTitle: actName(S), P: s.P, W: seen(s.W), M: seen(s.M), levels: lv, conf,
     warWin: cur ? { label: cur.label, now: true, state: s.windows[cur.key]?.state ?? "open", chance: qi < FIRST_WAR_Q ? 0 : warChance(S, qi) } : null,
     nextWindow: next ? { label: next.label, in: next.from - qi } : null,
+    ind: !warred && indNow(S) ? { chance: warChance(S, qi) } : null, // 宣布獨立以後：不必等窗口
+    note: !warred ? "" : S.phase === "war" ? "已經開戰，開戰窗口不再算了。" : S.phase === "blockade" ? "停火以後不再看窗口。船又圍上來了，緊張度降到 70 以下才會慢慢退。" : "停火以後不再看窗口：緊張度到 75 會回到危機，到 92 船可能又圍上來。",
     us: { type: US_TYPES[s.us.type].name, hint: US_TYPES[s.us.type].hint, cred: seen(lv.cred), deal: band(s.us.deal), room: band(s.us.room), next: s.us.next ? "新政府交接中" : "" },
     voters: Object.entries(voters(S)).map(([g, v]) => ({ key: g, label: GROUPS[g], value: v })),
     base: (PARTY_BASE[partyOf(S)] ?? []).map((g) => GROUPS[g]),

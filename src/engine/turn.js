@@ -9,10 +9,10 @@ import { advancePolls } from "./polls.js";
 import { moodTick } from "./yearlyPoll.js";
 import { advancePolitics } from "./politics.js";
 import { checkStreakEndings, checkTimeLimit } from "./endings.js";
-import { advanceWorld, advanceStory } from "./world.js";
+import { advanceWorld, advanceStory, newsNow } from "./world.js";
 import { mainlineTick } from "./mainline.js";
 import { storyTick } from "./story.js";
-import { sceneTick } from "./oppstory.js";
+import { sceneTick, relineNow } from "./oppstory.js";
 import { cnTick, cnSceneTick } from "./cnstory.js";
 import { serialTick } from "./serial.js";
 import { billTick, coalitionTick, caucusTick } from "./parliament.js";
@@ -187,6 +187,8 @@ export function endTurn(S) {
   bal = bookBudget(S, "先前決定的後續", bal);
   if (wartimeTick(S) || S.gameOver) return over();
   if (S.story && S.phase === "blockade" && phase !== "blockade") sceneTick(S, !!S.wartime?.warStart); // 這一季船圍上來：平常的場次收回去，換成圍海的
+  if (["blockade", "war"].includes(S.phase) && !["blockade", "war"].includes(phase)) relineNow(S);
+  newsNow(S); // 這一季才圍上來、才開打：簡報和頭條也換成那個時候的
   bal = bookBudget(S, "戰時支出", bal);
   postwarTick(S); // 停火後：一季一季補回戰爭造成的缺口
   bal = bookBudget(S, "重建援助與專款", bal);
@@ -200,7 +202,8 @@ export function endTurn(S) {
 
   cnSceneTick(S); // 中國開局：這一季的場次，照現在是平時、圍海還是打仗來排
   serialTick(S); // 那一頭：海峽另一邊的人這一季在做什麼（只給畫面看）
-  const event = pickEvent(S);
+  const was = S.phase, event = pickEvent(S);
+  if (S.phase !== was) newsNow(S); // 在野：停火、解除封鎖是政府在這裡談成的，頭條要跟上
   if (event) {
     S.pendingEvent = event.id;
     S.lastEvent = eventHeadline(S, event); // 日誌在決策後才寫（含選擇與結果），這裡不重複記

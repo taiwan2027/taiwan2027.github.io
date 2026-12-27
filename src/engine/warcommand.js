@@ -95,9 +95,12 @@ export function warConditions(S, margin = 8) {
   return rows;
 }
 
-/** 給戰況面板：趨勢文字（最近四季）。 */
+/** 這一季結算過的紀錄：停火以後又圍上來的第一季，最後一筆還是上一場的，不能拿來用。 */
+export const freshLog = (S) => { const j = S.wartime?.journal?.at(-1); return j?.turn === S.turn ? j : null; };
+/** 給戰況面板：趨勢文字（最近四季；中間隔開的，只算這一次的）。 */
 export function trendOf(w, key) {
-  const xs = (w.hist ?? []).slice(-4).map((h) => h[key]);
+  const h = w.hist ?? []; let i = Math.max(0, h.length - 1); while (i > 0 && h.length - i < 4 && h[i].turn - h[i - 1].turn === 1) i--;
+  const xs = h.slice(i).map((x) => x[key]);
   if (xs.length < 2) return "";
   const d = xs[xs.length - 1] - xs[0];
   return `${xs.join("→")}${d > 0 ? " ▲" : d < 0 ? " ▼" : ""}`;

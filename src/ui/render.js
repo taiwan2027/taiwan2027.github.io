@@ -33,9 +33,11 @@ const $ = (id) => document.getElementById(id);
 // 兩岸態度與最近一次回應（前因後果：你的兩岸選擇會改變對岸態度）
 const csLine = (S) => {
   const cs = S.crossStrait; if (!cs) return "";
-  const mood = cs.attitude >= 65 ? "緩和" : cs.attitude >= 45 ? "觀望" : cs.attitude >= 25 ? "施壓" : "敵對";
+  const hot = { war: "交戰中", blockade: "封鎖中" }[S.phase]; // 圍著、打著的時候，態度的分數沒有意義
+  const at = cs.attitude >= 65 ? 0 : cs.attitude >= 45 ? 1 : cs.attitude >= 25 ? 2 : 3, truce = S.wartime?.truceAt != null && S.turn - S.wartime.truceAt < 12; // 停火三年內，分數再高也只是停火以後的樣子
+  const mood = (truce ? ["停火以後，肯談", "停火以後，還在觀望", "停火以後，仍在施壓", "停火以後，敵意沒有退"] : ["緩和", "觀望", "施壓", "敵對"])[at];
   const who = S.player === "china" ? "你最近對台灣的姿態" : "對岸對你的態度";
-  return `<p><span class="tag">兩岸</span> ${who}：${mood}（${cs.attitude}）${cs.response && S.turn - cs.turn <= 1 ? `｜最新回應：${cs.response}` : ""}</p>`;
+  return `<p><span class="tag">兩岸</span> ${who}：${hot ?? `${mood}（${cs.attitude}）`}${cs.response && S.turn - cs.turn <= 1 ? `｜最新回應：${cs.response}` : ""}</p>`;
 };
 const br = (t) => String(t).replace(/\n/g, "<br>");
 const LOG_SHORT = 5;
@@ -60,7 +62,7 @@ function fiscWhy(S, ui) {
 function todoItems(S, c, wv) {
   const out = [], ff = fiscalFlow(c);
   if (S.pendingEvent) out.push(["待決", "有一份電報等你批示。"]);
-  if (["blockade", "war"].includes(wv.phase)) out.push(["戰時", `${wv.phaseLabel}：補給 ${wv.supply}、民心 ${wv.will}；到「軍事」調度兵力。`]);
+  if (["blockade", "war"].includes(wv.phase)) out.push(["戰時", `${wv.phaseLabel}${wv.active ? `：補給 ${wv.supply}、民心 ${wv.will}` : ""}；到「軍事」${roleOf(S) === "caucus" ? "看戰況" : "調度兵力"}。`]);
   else if (S.tension >= 70) out.push(["風險", `台海緊張 ${S.tension}，封鎖風險升高；可考慮${S.player === "china" ? "「外交與對台」的熱線與降溫" : "「外交與兩岸」的危機溝通"}。`]);
   if (c.budget <= 15 || ff.net < -3) out.push(["財政", `財政能力 ${c.budget}、本季淨額 ${ff.net >= 0 ? "+" : ""}${ff.net}；到「內政／財政」處理。`]);
   else { const fv = fiscView(c); if (fv.ratingIndex >= 2 || fv.localDebt >= 60) out.push(["財政", fv.localDebt >= 60 ? `地方債務 ${fv.localDebt}，違約風險升高。` : `信用評等 ${fv.rating}，借款利率 ${Math.round(fv.rate * 1000) / 10}%。`]); }
@@ -82,7 +84,7 @@ const domesticHtml = (S, ui, c) => {
     S.player === "china" ? `地方債務 ${fv.localDebt}${fv.localDebt >= 60 ? "（高風險）" : ""}` : "", `所得與營業稅以外最大來源「${fv.depName}」占 ${fv.dependency}%`,
     fv.special ? `特別稅剩 ${fv.special} 季` : "", fv.swap ? `互換協議剩 ${fv.swap} 季` : ""].filter(Boolean);
   const fisc = `<div class="card"><table class="fisc"><tr><th colspan="3">收入 ${ff.income}</th></tr>${rev}
-    <tr><td>固定支出</td><td>−${ff.upkeep}</td><td class="small">戰備與社會維持</td></tr><tr><td>利息</td><td>−${ff.interest}</td><td class="small">公債${fv.localDebt ? "與地方債" : ""}</td></tr>
+    <tr><td>固定支出</td><td>${ff.upkeep ? `−${ff.upkeep}` : 0}</td><td class="small">戰備與社會維持</td></tr><tr><td>利息</td><td>${ff.interest ? `−${ff.interest}` : 0}</td><td class="small">公債${fv.localDebt ? "與地方債" : ""}</td></tr>
     <tr><th>本季淨額</th><th>${ff.net >= 0 ? "+" : ""}${ff.net}</th><td class="small">財政 ≤ 5 時${uiWord(S, "approval", null) ?? "支持率"}與穩定下滑</td></tr></table>
     <p class="small">${risk.join("｜")}</p>
     ${pend.length ? `<p class="small">待生效：${pend.join("；")}</p>` : ""}</div>`;
@@ -192,7 +194,7 @@ function trendCard(S) {
 function goalCard(S, ui) {
   const v = goalsView(S), o = v && !S.politics.president.pending ? raceOutlook(S) : null;
   return v ? `<div class="card" id="goalCard"><strong>${v.title}｜難度 ${v.level}｜${v.rows.filter((r) => r.done).length}／3 項</strong>
-    ${v.rows.map((r) => `<p>${r.prov ? "◐" : r.done ? "✓" : "○"} ${r.label}${r.prov ? "（暫計）" : ""}<br><span class="small">${r.now}</span></p>`).join("")}
+    ${v.rows.map((r) => `<p>${r.prov ? "◐" : r.done ? "✓" : r.lost ? "✗" : "○"} ${r.label}${r.prov ? "（暫計）" : ""}<br><span class="small">${r.now}</span></p>`).join("")}
     ${v.ach.length ? `<p><span class="tag">成就</span>${v.ach.join("、")}</p>` : ""}${v.warn ? `<p class="small warnnote">${v.warn}</p>` : ""}
     ${o ? `<p class="small" id="raceOutlook">黨內推估：現在投票，贏得總統大選的機率${o.chance < 0.05 ? "不到 5%" : `約 ${Math.round(o.chance * 20) * 5}%`}。${o.rally >= 1 ? `你領先，${o.rivalName}會動員追回約 ${Math.round(o.rally)} 個百分點。` : "你還落後，先追上支持度。"}</p>` : ""}
     ${more(ui, "goalhow", `${v.rows.filter((r) => !r.done).map((r) => `<p>${r.label}：${r.how}。</p>`).join("")}<p>選舉後結算，達成就永久保留；標「暫計」的到結局才定案。被迫統一、封鎖屈服、政府崩解、戰敗或停止選舉，都不算贏。</p>`, "怎麼達成")}</div>` : "";
@@ -232,7 +234,7 @@ function roomStory(S) {
     <p class="small">${v.goal}${v.path ? `（選的路：${v.path}）` : ""}${done ? `｜${done}` : ""}</p>
     ${v.axisLabel ? `<div class="metric"><span>本章目標：${v.axisLabel}累積</span><strong>${v.progress}／${v.target}｜剩 ${v.turnsLeft} 季</strong></div><div class="bar"><span style="width:${pct}%"></span></div>` : `<p class="small">到 2040 年底，還有 ${v.turnsLeft} 季。</p>`}
     <div class="metric"><span>聽得到多少真話</span><strong>${r.V}</strong></div><div class="bar"><span style="width:${r.V}%"></span></div><p class="small">${r.vText}。</p>
-    <div class="metric"><span>想在今年動手的急迫感</span><strong>${r.W}</strong></div><div class="bar${r.W >= 65 ? " hot" : ""}"><span style="width:${r.W}%"></span></div><p class="small">${r.wText}。</p>
+    <div class="metric"><span>${r.wLabel}</span><strong>${r.W}</strong></div><div class="bar${r.W >= 65 ? " hot" : ""}"><span style="width:${r.W}%"></span></div><p class="small">${r.wText}。</p>
     <p class="small">對面：${r.twText}</p>
     <p class="small">${v.axes.map((a) => `${a.label} ${a.value}`).join("｜")}</p>
     ${v.recap.length ? `<p class="small"><strong>前情提要</strong></p>${v.recap.map((x) => `<p class="small">${x.text}</p>`).join("")}` : ""}
@@ -256,17 +258,19 @@ function mainlineCard(S, ui) {
 /** 對岸怎麼看你：願不願意等、催談壓力、你的姿態，和盟友為什麼在退。 */
 function stanceLines(S) {
   const t = stanceView(S); if (!t) return "";
-  return `<p class="small"><strong>對岸怎麼看你</strong>：${t.waitText}（你的姿態${t.toneText}）｜催談壓力 ${t.push}／100</p><p class="small">${t.ruling}</p>`;
+  return `<p class="small"><strong>對岸怎麼看你</strong>：${t.waitText}（${t.toneText}）｜催談壓力 ${t.push}／100</p><p class="small">${t.ruling}</p>`;
 }
 
 /** 台灣：主軸 v2 狀態卡（四幕、統一壓力、戰爭窗口、美國、選民）。 */
 function storyCard(S, ui) {
   const v = storyView(S), lv = v.levels, cab = mainlineView(S).cabinet;
-  const win = v.warWin ? `<p class="small" id="warWindow"><strong>戰爭窗口 ${v.warWin.label}</strong>：${v.warWin.state === "closed" ? "已事前關窗" : `開啟中，開戰機率約 ${Math.round(v.warWin.chance * 100)}%／季`}</p>`
+  const win = v.note ? `<p class="small" id="warWindow">${v.note}</p>`
+    : v.ind ? `<p class="small" id="warWindow"><strong>宣布獨立以後</strong>：不必等窗口，每一季都可能動手。開戰機率約 ${Math.round(v.ind.chance * 100)}%／季</p>`
+    : v.warWin ? `<p class="small" id="warWindow"><strong>戰爭窗口 ${v.warWin.label}</strong>：${v.warWin.state === "closed" ? "已事前關窗" : `開啟中，開戰機率約 ${Math.round(v.warWin.chance * 100)}%／季`}</p>`
     : v.nextWindow ? `<p class="small" id="warWindow">下一個戰爭窗口：${v.nextWindow.label}（${v.nextWindow.in} 季後）</p>` : "";
   return `<div class="card" id="storyCard"><strong>主軸・${v.actTitle}${v.resolved ? "（化解路線）" : ""}</strong>
     <div class="metric"><span>統一壓力</span><strong>${v.P}／100</strong></div><div class="bar"><span style="width:${v.P}%"></span></div>
-    <p class="small">越高越容易升級成軍演、封鎖或開戰。</p>${win}${stanceView(S)?.warn ? `<p class="small"><strong>${stanceView(S).warn}</strong></p>` : ""}
+    ${v.note ? "" : `<p class="small">越高越容易升級成軍演、封鎖或開戰。</p>`}${win}${stanceView(S)?.warn ? `<p class="small"><strong>${stanceView(S).warn}</strong></p>` : ""}
     <p class="small">韌性 ${lv.R}｜外部支持 ${lv.S}｜兩岸溝通 ${lv.C}｜內部團結 ${lv.U}</p>
     ${more(ui, "story", `<p>對岸急迫感 ${v.W}｜誤判風險 ${v.M}</p>${stanceLines(S)}<p>美國：${v.us.type}${v.us.next ? `（${v.us.next}）` : ""}｜承諾 ${v.us.cred}｜交易要求 ${v.us.deal}｜國內空間 ${v.us.room}</p>
     <p>選民：${v.voters.map((g) => `${g.label} ${g.value}`).join("、")}${v.base.length ? `（基本盤：${v.base.join("、")}）` : ""}</p>

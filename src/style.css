@@ -308,7 +308,8 @@ table.fisc{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
 table.fisc td,table.fisc th{border-bottom:1px solid var(--hair);padding:3px 6px;text-align:left;font-weight:400}
 table.fisc th{font-family:var(--kai);border-top:1.5px solid var(--ink)}
 table.fisc td:nth-child(2),table.fisc th:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
-table.fisc .up{color:var(--blue)}table.fisc .down{color:var(--red)}
+table.fisc.chk td:nth-child(n+3){white-space:nowrap}
+table.fisc .up{color:var(--blue)}table.fisc .down{color:var(--red)}table.fisc .k{white-space:nowrap}table.fisc .seg{display:inline-block}
 .person{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
 .person[hidden]{display:none}
 .portrait{flex:none;border:1px solid var(--rule);filter:sepia(.25) contrast(1.05)}

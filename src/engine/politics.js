@@ -18,7 +18,7 @@ import { pushRebuild, setPlan } from "./postwar.js";
 import { warElectionAct, warPhaseAct, warTalksAct, warGaugeAct, warElectionCheck } from "./wartime.js";
 import { CMD_START } from "../data/war_command.js";
 import { startHandover } from "./party_style.js";
-import { reportResult, pollGap, shareRows } from "./election_report.js";
+import { reportResult, pollGap, shareRows, splitWhy } from "./election_report.js";
 import { storyVoteBonus } from "./story.js";
 import { drawTurnout } from "./turnout.js";
 import { signFrame } from "./stance.js";
@@ -75,6 +75,7 @@ const queue = (S, id, delay = 0) => S.countries.taiwan.mem.queue.push({ event: i
 const queued = (S, id) => S.countries.taiwan.mem.queue.some((q) => q.event === id);
 const unqueue = (S, ids) => { const m = S.countries.taiwan.mem; m.queue = m.queue.filter((q) => !ids.includes(q.event)); };
 
+export { note as civicNote };
 function note(S, text) {
   const p = P(S);
   p.chronicle.unshift({ turn: S.turn, year: S.year, month: S.month, text });
@@ -121,6 +122,7 @@ export const POL_FIELD_KEYS = [
   "lySeatsRuling", "lySeatsOpposition", "lyMajority", "divided", "dissolveWindow", "canDissolve", "lyDissolved", "dissolutions",
   "presTerms", "presMonths", "lyMonthsToElection", "premierMonths", "emergency", "martialLaw", "budgetDeadlock", "friction",
   "ncBar", "ncPending", "ncKey", "ncAlone", "inCo", "coAge", "coStable", "coLeft", "refActive", "refPassed", "refFailed",
+  "refCross", "refSign", "refVote",
 ];
 
 export function dissolutionStatus(S) {
@@ -133,9 +135,11 @@ export function dissolutionStatus(S) {
   return { ok: true, reason: "" };
 }
 
+/** 對岸會公開反對的公投題目：現況、國號、領土、協議要不要複決。能源和兵役不算，兩岸已經談好的安排也不算。 */
+const BEIJING_MINDS = new Set(["status_quo_reaffirm", "national_title_amendment", "territory_clause_amendment", "cross_strait_agreement_review"]);
 export function polFields(S) {
   const p = P(S), now = nowAbs(S), pp = p.presidentParty, ruling = seatsOf(S, pp);
-  const props = p.referendum.proposals;
+  const props = p.referendum.proposals, running = props.filter((x) => !["voted", "abandoned", "rejected"].includes(x.stage));
   return {
     lySeatsRuling: ruling,
     lySeatsOpposition: oppositionSeats(S),
@@ -158,7 +162,8 @@ export function polFields(S) {
     ncKey: ncMath(S).key ? 1 : 0, ncAlone: ncMath(S).gap <= 0 ? 1 : 0,
     inCo: inCoalition(S) ? 1 : 0, coAge: inCoalition(S) ? S.turn - p.coalition.since : 0, coStable: inCoalition(S) ? p.coalition.stability : 0, // 你的黨在別人的內閣裡：有沒有、幾季了、穩不穩
     coLeft: inCoalition(S) || S.story?.coEnd == null ? 99 : S.turn - S.story.coEnd, // 離開內閣幾季了（沒有入過閣、還在裡面：99）
-    refActive: props.filter((x) => !["voted", "abandoned", "rejected"].includes(x.stage)).length,
+    refActive: running.length,
+    refCross: running.filter((x) => BEIJING_MINDS.has(x.template)).length, refSign: running.filter((x) => x.stage !== "announced").length, refVote: running.filter((x) => x.stage === "announced").length, // 北京會出聲的題目、還在連署、已經排定投票日
     refPassed: props.filter((x) => x.result?.pass).length,
     refFailed: props.filter((x) => x.result && !x.result.pass).length,
   };
@@ -339,8 +344,18 @@ function reanchorOpinion(S, shares) {
   for (const id of PARTY_IDS) t["vote_" + id] = 0.3 * t["vote_" + id] + 0.7 * shares[id];
 }
 
+/** 陳怡君以無黨籍選上東嶼那一區：她那一席要算進「其他」，從你以外最大的那個黨來。 */
+function islandSeat(S, seats, breakdown) {
+  const m = S.countries.taiwan?.mem, a = m?.seen.arc_hai_4?.choice, b = m?.seen.opp_f_hai?.choice, on = (f) => f in m.flags;
+  if (!S.goals || seats.ot > 0 || !(a === 0 || a === 1 && on("yijun_in") || b === 0 || b === 1 && !on("dongyu_seat") || b === 2)) return;
+  const from = ["hc", "ca", "xs"].filter((id) => id !== playerParty(S) && breakdown[id][0] > 0).sort((x, y) => breakdown[y][0] - breakdown[x][0])[0];
+  if (!from) return;
+  breakdown[from][0]--; seats[from]--; breakdown.ot[0]++; seats.ot++;
+}
+
 export function holdLegislativeElection(S, snap) {
-  const p = P(S), ly = p.ly, to = S.story ? drawTurnout(S, snap ? "snap" : "pres") : null, shares = withTurnout(electionShares(S, snap), to), mood = S.goals ? rulingMood(S) : null, { seats, breakdown } = mood ? electSeats(shares, p.lastElection?.shares ?? START_SHARES, localShift(shares, p.presidentParty, mood)) : electSeats(shares);
+  const p = P(S), ly = p.ly, to = S.story ? drawTurnout(S, snap ? "snap" : "pres") : null, shares = withTurnout(electionShares(S, snap), to), mood = S.goals ? rulingMood(S) : null, { seats, breakdown, local } = mood ? electSeats(shares, p.lastElection?.shares ?? START_SHARES, localShift(shares, p.presidentParty, mood)) : electSeats(shares);
+  islandSeat(S, seats, breakdown);
   p.campaignBoost = 0; if (S.caucus) S.caucus.boost = 0;
   reanchorOpinion(S, shares);
   const pp = p.presidentParty;
@@ -348,8 +363,8 @@ export function holdLegislativeElection(S, snap) {
   p.lastElection = { kind: snap ? "snap" : "regular", turn: S.turn, shares, seats, ...(mood && { ruling: pp, cross: mood.cross, home: mood.home }) };
   const mine = playerParty(S), maj = seats[mine] >= T.reconsiderMaintain, top = S.goals && PARTY_IDS.find((id) => seats[id] >= T.amendQuorum);
   if (S.story) S.story.seatNews = { n: seats[mine], d: seats[mine] - (ly.seats[mine] ?? 0) };
-  reportResult(S, { title: snap ? "解散改選結果" : "立法委員選舉結果", rows: shareRows(shares, seats, to ? to.pct / 100 : turnoutOf(S, snap ? 0.6 : 0.68)), turnout: snap ? to : null, gap: pollGap(S, shares, mine),
-    impact: (mood ? moodWhy(mood, ["hc", "ca", "xs"].some((id) => Math.abs(seats[id] - (ly.seats[id] ?? 0)) > 30)) : "") + (maj ? `${PARTIES[mine].short}取得過半，法案與預算較易通過。` : `${PARTIES[mine].short}未過半，需協商或組聯合政府。`) + (top ? `${PARTIES[top].short}有 ${seats[top]} 席，達到全體立委的四分之三：自己就能在立法院通過修憲案的提出，公告半年後仍要公民複決。` : ""),
+  reportResult(S, { title: snap ? "解散改選結果" : "立法委員選舉結果", rows: shareRows(shares, seats, to ? to.pct / 100 : turnoutOf(S, snap ? 0.6 : 0.68), mood && local), turnout: snap ? to : null, gap: pollGap(S, shares, mine, "政黨票"),
+    impact: (mood ? moodWhy(mood, ["hc", "ca", "xs"].some((id) => Math.abs(seats[id] - (ly.seats[id] ?? 0)) > 30)) : "") + splitWhy(shares, seats) + (maj ? `${PARTIES[mine].short}取得過半，法案與預算較易通過。` : `${PARTIES[mine].short}未過半，需協商或組聯合政府。`) + (top ? `${PARTIES[top].short}有 ${seats[top]} 席，達到全體立委的四分之三：自己就能在立法院通過修憲案的提出，公告半年後仍要公民複決。` : ""),
     next: maj ? ["推動優先法案", "鞏固黨內團結"] : ["到「國會與政黨」協商聯合政府", "調整法案優先順序"] });
   if (["peace", "crisis"].includes(S.phase ?? "peace") && !queued(S, "cs_election_reaction") && S.turn - (S.countries.taiwan.mem.seen.cs_election_reaction?.turn ?? -99) > 3) queue(S, "cs_election_reaction"); // 選後對岸表態（兩岸政治線）
   if (snap) {
@@ -465,7 +480,8 @@ function turnoverImpact(S, from, to) {
 function inaugurate(S) {
   const p = P(S), pr = p.president, nx = pr.pending, changedParty = nx.party !== p.presidentParty, newPerson = nx.personNo !== pr.personNo, from = p.presidentParty;
   if (S.goals) pr.partyTerms = nx.party !== p.presidentParty ? 1 : (pr.partyTerms ?? pr.termsServed) + 1; // 同黨連續執政第幾任（執政疲乏）
-  if (newPerson) { p.recall = null; p.impeachment = null; p.tried = null; unqueue(S, ["tw_recall_filed", "tw_impeachment_filed"]); } // 換了人：針對前一位的罷免與彈劾不再進行
+  p.recall = null; unqueue(S, ["tw_recall_filed", "opp_x_rc_days"]); // 罷免的是上一任：新任期開始就不再進行
+  if (newPerson) { p.impeachment = null; p.tried = null; unqueue(S, ["tw_impeachment_filed"]); } // 換了人：針對前一位的彈劾也不再進行
   if (changedParty) { p.nc = null; p.dissolveWindow = null; unqueue(S, NC_EVENTS); } // 前一個內閣總辭：不信任案失去對象
   pr.termStart = nx.startAbs; pr.termsServed = nx.termsServed; pr.personNo = nx.personNo; pr.pending = null;
   if (S.role === "president_elect") { S.role = "president"; addLog(S, "就職典禮完成：你正式就任總統，取得行政權。"); }
@@ -626,7 +642,7 @@ export function reconsiderBill(S) {
 // ───────── 彈劾、罷免（由在野黨發動）─────────
 export function removePresident(S, why, reason) {
   const p = P(S), pr = p.president;
-  pr.personNo++; // 副總統繼任至原任期屆滿（憲法第 49 條）；是否計入連任次數待查證，此處不重算
+  pr.personNo++; pr.since = nowAbs(S); (p.ousted ??= []).push(p.presidentParty); // 副總統繼任至原任期屆滿（憲法第 49 條）；是否計入連任次數待查證，此處不重算
   applyEffects(S, { stability: -5, legitimacy: -6, approval: -4 });
   p.impeachment = null; p.recall = null;
   note(S, `${why}，總統解職，由副總統繼任至原任期屆滿（憲法第 49 條）。`);
@@ -666,6 +682,57 @@ function maybeOppositionInitiatives(S) {
   }
 }
 
+// ───────── 罷免總統：你帶著在野黨團提案 ─────────
+/** 立法院那一關：人有沒有到齊、有沒有人跑票，前後差一、兩票。 */
+const LY_NOISE = 1.2, RECALL_AFTER = 12;
+/** 倒閣成了，總統可以解散立法院，大家都要重選：別的在野黨不一定跟（和黨團自己提不信任案同一個機率）。 */
+const NC_JOIN = 0.75;
+/** 現在不能提罷免的原因；可以提是 null。就職滿一年才能提、全民投票否決過的同一任不能再提（總統副總統選舉罷免法第 70、78 條）；投票日排不到大選前面的，也不用提。 */
+export function recallBar(S) {
+  const p = P(S), pr = p.president, now = nowAbs(S), months = now - Math.max(pr.termStart, pr.since ?? 0);
+  if (S.phase === "war") return "仗還在打，開不了投票所，罷免案排不進去。";
+  if (p.ly.status !== "sitting") return "立法院已經解散，現在沒有人可以表決。";
+  if (p.recall) return "罷免案已經交付全民投票，先等投票日。";
+  if (p.recallNo === pr.termStart) return "這一任的罷免案已經投過票，沒有通過。依法同一任不能再提。";
+  if (pr.pending || now + 6 >= pr.termStart + PRES_ELECTION_OFFSET + (p.electionDelay ?? 0)) return "離總統大選不到半年，罷免的投票日排不到選前。要換人，就在大選換。";
+  if (months < RECALL_AFTER) return `總統就職未滿一年，依法不能提罷免（還要 ${RECALL_AFTER - months} 個月）。`;
+  return null;
+}
+/** 立法院那一關，你這一邊湊得到幾票：自己的黨團，加上對政府夠反感（立場 −0.2 以下）的在野黨。執政黨和坐在內閣裡的夥伴不會倒戈；影響力不到 60，那一天會有人沒到。 */
+export function recallTally(S) {
+  const p = P(S), me = S.caucus?.party, ids = PARTY_IDS.filter((id) => id !== p.presidentParty && !p.coalition?.partners.includes(id) && (id === me || alignment(S, id) <= -0.2));
+  const seats = ids.reduce((a, id) => a + seatsOf(S, id), 0), away = Math.min(seats, clampN(Math.round((60 - (S.caucus?.influence ?? 60)) / 10), 0, 6));
+  return { seats, away, votes: seats - away, own: Math.max(0, seatsOf(S, me) - away) };
+}
+/** 全民投票的估計（還沒有算那一天的運氣）：民調越低，出門的人越多、同意的人也越多；push 是宣傳期做的事。 */
+const recallMean = (S, push = {}) => { const a = country(S).approval; return { turnout: 0.4 + (50 - a) / 200 + (push.turnout ?? 0), share: ((100 - a) / 100) * 0.9 + (push.share ?? 0) }; };
+const above = (z) => 1 / (1 + Math.exp(-1.7 * z)); // 常態分布的近似
+/** 罷免和倒閣各有幾成：立法院 76 票、倒閣 57 票、全民投票的投票率與同意票都要過半。 */
+export function recallOdds(S) {
+  const p = P(S), t = recallTally(S), m = recallMean(S, p.recall?.push);
+  const cabBar = p.premier.vacant ? "行政院長出缺" : nowAbs(S) < p.premier.ncBarUntil ? "一年內已經提過，沒有過" : null;
+  const ly = above((t.votes - T.recallPass + 0.5) / LY_NOISE), vote = above((m.turnout - 0.5) / 0.03) * above((m.share - 0.5) / 0.03);
+  return { ...t, ...m, cabBar, cab: cabBar ? 0 : (t.own >= T.noConfidencePass ? 1 : NC_JOIN) * above((t.votes - T.noConfidencePass + 0.5) / LY_NOISE), ly, vote, chance: ly * vote };
+}
+/** 黨團同一天送出兩案：罷免總統要全體三分之二，倒閣要過半。z 是那一天的運氣，u 決定別的在野黨跟不跟倒閣。end：filed 罷免成立、half 只倒了內閣、short 都沒有過。 */
+export function fileRecall(S, z = 0, u = 0) {
+  const p = P(S), t = recallOdds(S), yes = clampN(Math.round(t.votes + z * LY_NOISE), 0, t.seats), nc = u < NC_JOIN ? yes : Math.min(yes, t.own);
+  const no = [p.presidentParty, ...(p.coalition?.partners ?? [])].reduce((a, id) => a + seatsOf(S, id), 0), filed = yes >= T.recallPass, cab = !t.cabBar && nc >= T.noConfidencePass;
+  p.lastVote = { kind: "recall", yes, no, skip: LY.total - yes - no, need: T.recallPass, total: yes + no, passed: filed, turn: S.turn, label: "總統罷免案" };
+  p.rcVote = { turn: S.turn, yes, no, nc, cab };
+  if (!t.cabBar) {
+    p.nc = null; p.lobby = 0; unqueue(S, NC_EVENTS); // 別的黨先提的那一份，跟這一份併在一起表決
+    if (cab) { p.premier.vacant = true; p.premier.vacantTurn = S.turn; }
+    else p.premier.ncBarUntil = nowAbs(S) + 12;
+    note(S, `不信任案表決：贊成 ${nc}、反對 ${no}${nc < yes ? `、未領票 ${yes - nc}` : ""}（需 ${T.noConfidencePass} 票），${cab ? "通過。行政院長辭職，總統沒有解散立法院。" : "未通過；一年內不得對同一行政院長再提。"}`);
+  }
+  if (filed) p.recall = { voteTurn: S.turn + 2 }; // 下一季是宣傳期，再下一季開票
+  note(S, filed ? `立法院通過總統罷免案（${yes} 票，需 ${T.recallPass}），宣告成立；將於六十日內交付全體選舉人投票。` : `總統罷免案表決：${yes} 票，未達 2/3（${T.recallPass} 票），不成立。`);
+  return { end: filed ? "filed" : cab ? "half" : "short", yes, no, cab };
+}
+/** 場次裡的 {rc…}：立法院投了幾票、離兩個門檻差幾票；全民投票的投票率與票數（萬）。 */
+export const recallWord = (S, k) => { const { rcVote: v, recallResult: r } = P(S), wan = (n) => `${Math.round(n / 10000)}`; return `${{ Yes: v?.yes, Gap: v && T.recallPass - v.yes, NcGap: v && T.noConfidencePass - v.nc, Turn: r && (r.turnout * 100).toFixed(1), Agree: r && wan(r.yes), Against: r && wan(r.no) }[k] ?? ""}`; };
+
 function resolveImpeachmentTrial(S) {
   const p = P(S), c = country(S), im = p.impeachment;
   if (!im || S.turn < im.dueTurn) return;
@@ -680,20 +747,28 @@ function resolveImpeachmentTrial(S) {
 function resolveRecallVote(S) {
   const p = P(S), c = country(S), r = p.recall;
   if (!r || S.turn < r.voteTurn) return;
-  const E = 19_500_000;
-  const turnout = clampN(0.4 + (50 - c.approval) / 200 + gaussOf(p) * 0.03, 0.2, 0.85);
-  const share = clampN(((100 - c.approval) / 100) * 0.9 + gaussOf(p) * 0.03, 0.05, 0.95);
+  if (S.phase === "war") { if (!r.put) note(S, "仗還在打，中央選舉委員會把總統罷免的投票日往後延。"); r.put = true; return; }
+  const E = 19_500_000, m = recallMean(S, r.push), mine = roleOf(S) === "caucus";
+  const turnout = clampN(m.turnout + gaussOf(p) * 0.03, 0.2, 0.85);
+  const share = clampN(m.share + gaussOf(p) * 0.03, 0.05, 0.95);
   const votes = Math.round(E * turnout), yes = Math.round(votes * share), no = votes - yes;
   const pass = recallVotePasses(votes, yes, no, E);
   note(S, `總統罷免投票：投票率 ${(turnout * 100).toFixed(1)}%（需過選舉人總額半數），同意 ${(yes / 10000).toFixed(0)} 萬、不同意 ${(no / 10000).toFixed(0)} 萬，${pass ? "通過" : "不通過"}。`);
   reportResult(S, { title: "總統罷免投票結果", rows: [["投票率", `${(turnout * 100).toFixed(1)}%`], ["同意", `${(yes / 10000).toFixed(0)} 萬`], ["不同意", `${(no / 10000).toFixed(0)} 萬`]],
-    gap: "", lead: pass ? "罷免通過" : "罷免不通過", impact: pass ? "總統去職，依法由副總統繼任。" : "罷免失敗，總統正當性與支持率回升。", next: pass ? ["處理繼任與內閣"] : ["趁勢推動政策", "修補與反對陣營的關係"] });
+    gap: "", lead: pass ? "罷免通過" : "罷免不通過", impact: pass ? "總統去職，依法由副總統繼任。" : "罷免失敗，總統正當性與支持率回升。",
+    next: mine ? (pass ? ["盯著新總統提名的副總統人選", "準備下一次大選"] : ["找回沒有出門投票的人", "換一個題目監督政府"]) : pass ? ["處理繼任與內閣"] : ["趁勢推動政策", "修補與反對陣營的關係"] });
+  p.recallResult = { turn: S.turn, turnout, yes, no, pass };
   if (pass) removePresident(S, "罷免案通過", "recall");
-  else { p.recall = null; (p.tried ??= {}).recall = barred(S); applyEffects(S, { legitimacy: 3, approval: 3 }); }
+  else { p.recall = null; p.recallNo = p.president.termStart; (p.tried ??= {}).recall = barred(S); applyEffects(S, { legitimacy: 3, approval: 3 }); }
+  const did = S.extreme?.did?.cc_topple;
+  if (did?.end === "filed") did.end = pass ? "ok" : "no";
+  if (!mine) { if (!pass) queue(S, "tw_rc_kept"); return; }
+  if (S.caucus) { S.caucus.momentum = clampN(S.caucus.momentum + (pass ? 2 : -2.5), -5, 5); S.caucus.influence = clampN(S.caucus.influence + (pass ? 6 : -15), 0, 100); }
+  queue(S, pass ? "opp_x_rc_pass" : "opp_x_rc_lost");
 }
 
 // ───────── 事件可呼叫的動作（choice.acts）─────────
-export const ACT_TYPES = ["signFrame", "joinCoalition", "dep", "appointPremier", "replacePremier", "lobby", "ncVote", "dissolve", "campaignBoost", "reconsider", "budgetDeadlock", "citizenInitiative", "emergencyDecree", "coalitionBreak", "coalitionPatch", "warElection", "warPhase", "caucus", "procure", "warGauge", "csRespond", "warTalks", "warCmd", "billStance", "sueReply", "seatPeace", "rivalFall", "chain", "km", "rebuild", "rebuildPlan"];
+export const ACT_TYPES = ["signFrame", "joinCoalition", "dep", "appointPremier", "replacePremier", "lobby", "ncVote", "dissolve", "campaignBoost", "reconsider", "budgetDeadlock", "citizenInitiative", "emergencyDecree", "coalitionBreak", "coalitionPatch", "warElection", "warPhase", "caucus", "procure", "warGauge", "csRespond", "warTalks", "warCmd", "billStance", "sueReply", "seatPeace", "rivalFall", "chain", "km", "rebuild", "rebuildPlan", "recall", "amend", "lean"];
 
 export function runActs(S, acts = []) {
   const texts = []; let chain = null;
@@ -737,6 +812,9 @@ export function runActs(S, acts = []) {
       case "billStance": r = billStance(S, a.stance); break;
       case "joinCoalition": enterCoalition(S); break;
       case "dep": if (S.goals) S.goals.dep = clampN(S.goals.dep + a.value, 0, 100); break; // 對中經濟依賴
+      case "recall": if (p.recall) { const q = (p.recall.push ??= {}); for (const k of ["turnout", "share"]) q[k] = (q[k] ?? 0) + (a[k] ?? 0); } break; // 罷免的宣傳期：多少人出門、多少人投同意
+      case "amend": if (S.extreme?.independence) S.extreme.independence.push = (S.extreme.independence.push ?? 0) + (a.turnout ?? 0); break; // 修憲複決：多少人出門
+      case "lean": if (S.cn?.tw) S.cn.tw.lean = { turn: S.turn, d: a.d }; break; // 中國開局：對面下一次大選往哪一邊偏
       case "coalitionPatch": if (p.coalition && (roleOf(S) !== "caucus" || inCoalition(S))) { p.coalition.stability = clampN(p.coalition.stability + (a.stability ?? 0), 0, 100); p.coalition.consensus = clampN(p.coalition.consensus + (a.consensus ?? 0), 0, 100); } break;
       default: throw new Error(`未知的動作：${a.type}`);
     }
@@ -802,7 +880,7 @@ export function civicView(S) {
     president: {
       party: pp, partyName: partyName(pp), termsServed: pr.termsServed, personNo: pr.personNo,
       monthsServed: now - pr.termStart, termEnd: fmt(pr.termStart + 48), election: fmt(pr.termStart + PRES_ELECTION_OFFSET), pending: pr.pending,
-      recallBarred: now - pr.termStart < 12,
+      recallBarred: now - Math.max(pr.termStart, pr.since ?? 0) < 12, recallDone: p.recallNo === pr.termStart,
     },
     premier: { ...p.premier, stanceLabel: PREMIER_STANCES[p.premier.stance].label, months: now - p.premier.since, ncBarred: now < p.premier.ncBarUntil, ncBarUntil: fmt(p.premier.ncBarUntil) },
     ly: {

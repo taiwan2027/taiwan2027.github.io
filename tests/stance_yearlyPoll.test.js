@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, endTurn, resolveEvent, getPendingEvent, choiceViews, eventText, continueAfterTerm, serialize, deserialize, actionStatus, performAction, latestPoll, yearlyRead, stanceView, EVENT_MAP, roleOf } from "../src/engine/index.js";
 import { stanceOf, stanceTick, stanceOn, waitMult, waitGate, provoked, signFrame, HARD, OUT_CAP, RULING, pressBonus } from "../src/engine/stance.js";
-import { moodTick, moodOf, talkCost, wary } from "../src/engine/yearlyPoll.js";
+import { moodTick, moodOf, moodNote, talkCost, wary } from "../src/engine/yearlyPoll.js";
 import { armsUpkeep, ARMS_FREE } from "../src/engine/turn.js";
 import { startWar } from "../src/engine/wartime.js";
 import { takeDue } from "../src/engine/events.js";
@@ -101,6 +101,13 @@ test("平靜年小動、兩岸風險大升時大動並說明原因；最大宗�
     for (const r of [...ca, ...cb]) assert.ok(r.st[2] + r.st[3] > r.st[4] + r.st[5] && r.st[2] + r.st[3] > r.st[0] + r.st[1]);
   }
   assert.ok(crisis / 20 > (calm / n) * 2.5, `${calm / n} ${crisis / 20}`);
+});
+
+test("年度民調說明那一年的兩件大事：停火和停火談判是同一件，只寫一次", () => {
+  const S = game("hc", 5); years(S, 1, (S, q) => { if (q === 1) { moodNote(S, "停火", 20); moodNote(S, "停火談判：第四天", 12, "war_ceasefire_talks"); moodNote(S, "大停電", 6, "sup_energy_crisis"); } });
+  assert.deepEqual(S.mood.years.at(-1).ev, ["停火", "大停電"]);
+  const T = game("hc", 5); years(T, 1, (S, q) => { if (q === 1) { moodNote(S, "停火談判：第四天", 12, "war_ceasefire_talks"); moodNote(S, "大停電", 6, "sup_energy_crisis"); } });
+  assert.deepEqual(T.mood.years.at(-1).ev, ["停火談判：第四天", "大停電"], "沒有寫到停火，就照原來的");
 });
 
 test("衝擊過後部分回復，留下一部分；民意越不想談，答應談的代價越高", () => {

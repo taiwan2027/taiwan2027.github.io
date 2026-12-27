@@ -4,7 +4,7 @@ import "./style.css";
 import {
   createGame, performAction, nextQuarter, resolveEvent, getPendingEvent, choiceViews, eventText, continueAsNewPresident,
   continueAsCaucusLeader, extremeBrief, actionStatus, actionCost, changeDoctrine, setForces,
-  saveGame, loadGame, clearSave, hasUnreadableSave, handoverBrief,
+  saveGame, loadGame, clearSave, canResume, hasUnreadableSave, handoverBrief,
   lastPageView, writeLastPage, recalledPages, recallsFor, turnedPages, pageCard, chainPage,
 } from "./engine/index.js";
 import { cabinetMissing, cabinetGate, cabFree } from "./engine/statecraft.js";
@@ -63,7 +63,7 @@ function chooseRole(notice = "") {
     ui.tab = "overview";
     refresh();
     if (coachSeen()) promptPendingEvent(); else coach(true); // 先問要不要看教學，結束後才跳交接簡報與事件
-  }, { notice, onContinue: last && PLAYABLE_IDS.includes(last.player) && !last.gameOver ? () => continueSaved(last) : null });
+  }, { notice, onContinue: canResume(last) && PLAYABLE_IDS.includes(last.player) ? () => continueSaved(last) : null });
 }
 
 function continueSaved(last) {

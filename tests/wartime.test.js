@@ -3,7 +3,8 @@ import { setForces } from "../src/engine/theater.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createGame, country, performAction, actionStatus, endTurn, resolveEvent, getPendingEvent, choiceViews, serialize, deserialize, continueAsNewPresident, continueAfterTerm } from "../src/engine/index.js";
-import { startWar, wartimeTick, warApBonus, wartimeView, PHASES } from "../src/engine/wartime.js";
+import { startWar, wartimeTick, warApBonus, wartimeView, warPhaseAct, PHASES } from "../src/engine/wartime.js";
+import { takeDue, eventFor, eventText, EVENT_MAP } from "../src/engine/events.js";
 import { extremeBrief } from "../src/engine/extreme.js";
 import WAR from "../src/data/events/wartime.json" with { type: "json" };
 
@@ -27,6 +28,40 @@ test("開啟武裝衝突：門檻未達時不能按；達標後簽呈顯示 100%
   assert.ok(performAction(S, "open_conflict").ok);
   assert.equal(S.phase, "war"); assert.equal(S.wartime.by, "player");
   assert.ok(S.keyChoices.some((k) => k.text.includes("武裝衝突")));
+});
+
+test("宣布獨立、宣布統一不成：和平常的封鎖走同一道門，四個量表當季就有、季數重算、下一季先演圍上來的那一場", () => {
+  for (const [player, id] of [["taiwan", "declare_independence"], ["china", "declare_unification"]]) {
+    let n = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const S = createGame({ seed, player }); S.turn = 9; S.pendingEvent = null; country(S).mem.queue = [];
+      assert.ok(performAction(S, id).ok, id);
+      if (S.phase !== "blockade") continue;
+      n++;
+      const v = wartimeView(S);
+      assert.ok(v.active && [v.lanes, v.supply, v.intl, v.will].every(Number.isFinite), `${id} 當季的四個量表`);
+      assert.equal(S.phaseSince, 9);
+      assert.equal(S.phaseLog.at(-1).to, "blockade");
+      const seen = []; endTurn(S);
+      for (let g = 0; S.pendingEvent && g < 8; g++) { seen.push(S.pendingEvent); resolveEvent(S, choiceViews(S, getPendingEvent(S)).find((x) => x.available).index); }
+      assert.ok(seen.includes("war_blockade_begins") && !seen.includes("war_blockade_talks"), `${id} ${seed}：${seen}`);
+    }
+    assert.ok(n >= 6, `${id} 只有 ${n} 局進入封鎖`);
+  }
+});
+
+test("已經打起來才宣布：不管成不成，仗都不會因此退回封鎖或危機", () => {
+  const done = { taiwan: new Set(), china: new Set() };
+  for (let seed = 1; seed <= 80; seed++) for (const [player, id] of [["taiwan", "declare_independence"], ["china", "declare_unification"]]) {
+    const S = createGame({ seed, player }); S.phase = "crisis"; startWar(S, "escalation"); S.pendingEvent = null;
+    const since = S.phaseSince, r = performAction(S, id);
+    assert.ok(r.ok, r.message);
+    if (S.gameOver) continue; // 宣布統一成功：這一局就結束
+    done[player].add(!!S.extreme.independence);
+    assert.equal(S.phase, "war", `${id} ${seed}`); assert.equal(S.phaseSince, since);
+    assert.doesNotMatch(`${r.toast}${S.log[0]}`, /封鎖性措施|封鎖對峙|進入危機/);
+  }
+  assert.deepEqual([[...done.taiwan].sort(), [...done.china]], [[false, true], [false]]); // 台灣宣布成功、不成功都要試到
 });
 
 test("戰時兵力調度：海上運補提高航道，固守防空減少意志損耗", () => {
@@ -104,6 +139,26 @@ test("每個階段都有降級出口；停火 2 季後回到危機；存檔往�
   assert.equal(S.phase, "crisis");
   assert.deepEqual(deserialize(serialize(S)), S);
   assert.ok(wartimeView(S).phaseLabel === PHASES.crisis);
+});
+
+test("談成了就不再問：同一季不演談判、求和的電話、沒有人接電話；還沒回的電話不帶到下一場仗", () => {
+  for (const player of ["taiwan", "china"]) {
+    const S = createGame({ player, party: "hc", seed: 3 }), due = (...ids) => { country(S).mem.queue = ids.map((event) => ({ event, due: S.turn })); return takeDue(S)?.id ?? null; };
+    startWar(S, "escalation"); assert.equal(due("war_ceasefire_talks"), "war_ceasefire_talks"); assert.equal(due("war_blockade_talks"), null, "打起來以後，不再談怎麼解圍"); assert.equal(due("war_story_aftermath"), null, "又打起來了，不說「槍聲停了」");
+    if (player === "china") { assert.equal(due("war_ceasefire_talks", "war_sanctions"), "war_sanctions", "先凍住錢，再談停火"); warPhaseAct(S, "ceasefire"); assert.equal(due("war_ceasefire_talks"), null); continue; }
+    S.wartime.sueReply = "refuse"; assert.equal(due("war_ceasefire_talks"), "war_ceasefire_talks"); S.wartime.sueReply = "accept"; assert.equal(due("war_ceasefire_talks", "war_mediation_plan"), null, "電話裡已經答應了");
+    S.wartime.sueReply = null; S.wartime.fracture = S.turn; assert.equal(due("war_ceasefire_talks", "war_rival_fracture"), "war_rival_fracture", "沒有人接電話，也就沒有人來談");
+    Object.assign(S.wartime, { sueReply: "accept", sueAt: S.turn, terms: true, push: true }); warPhaseAct(S, "ceasefire");
+    for (const id of ["war_ceasefire_talks", "war_sue_call", "war_rival_fracture", "war_opp_joint"]) assert.equal(due(id), null, id);
+    startWar(S, "escalation"); assert.ok(["fracture", "sueReply", "sueAt", "terms", "push"].every((k) => !S.wartime[k]));
+  }
+});
+
+test("打起來的頭兩季，國會不會說「仗打久了」；停火那一季，不會說「停火還不到兩年」", () => {
+  const S = createGame({ player: "taiwan", party: "ca", seed: 3 }), say = (id) => eventText(S, eventFor(S, EVENT_MAP[id]));
+  startWar(S, "escalation"); S.wartime.warTurns = 1; assert.match(say("war_l_domestic_split"), /^葉書庭[^]*打起來還不到半年/); S.wartime.warTurns = 3; assert.match(say("war_l_domestic_split"), /仗打久了/);
+  S.turn = 33; assert.match(say("sv_t_2035"), /停電/); warPhaseAct(S, "ceasefire"); assert.match(say("sv_t_2035"), /停火是這一季才談成的/);
+  S.turn = 36; assert.match(say("sv_t_2035"), /停火還不到一年/); S.turn = 39; assert.match(say("sv_t_2035"), /停火還不到兩年/); S.turn = 40; country(S).mem.flags.fought = 1; assert.match(say("sv_t_2035"), /第一批新房子/);
 });
 
 test("戰時內容掃描：沒有地點、座標、目標或作戰時程", () => {

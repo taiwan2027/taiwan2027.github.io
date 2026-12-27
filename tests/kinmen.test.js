@@ -68,6 +68,11 @@ test("封鎖與示範區都不算開戰；選奪回才進入現有的戰爭，�
   assert.ok(won > 20 && won < 160, `400 次成功 ${won}`);
 });
 
+test("剛要開始就圍海或開戰，那一幕沒有演到：退回前一步，等海面平靜了再來；演過的不退", () => {
+  const km = (line, step, seen) => { const S = game(); S.year = 2030; S.turn = 14; Object.assign(S.story.km, { line, step, at: 13, hold: 0.5 }); const m = S.countries.taiwan.mem, id = `km_${line}${step}`; m.queue = [{ event: id, due: 13 }]; if (seen) m.seen[id] = { turn: 13, choice: 0 }; S.phase = "blockade"; kmTick(S, false); return [S.story.km.line, S.story.km.step, m.queue.length]; };
+  assert.deepEqual(km("a", 1), [null, 0, 0]); assert.deepEqual(km("b", 2), ["b", 1, 0]); assert.deepEqual(km("a", 1, true), ["a", 1, 1]);
+});
+
 test("每一步都能回頭：擋得住下一幕，失去以後也收得回來", () => {
   const far = (hold) => { let n = 0; for (let i = 0; i < 300; i++) { const S = game(); S.year = 2030; S.turn = 14; Object.assign(S.story.km, { line: "b", step: 1, at: 12, hold, rng: drawKm(i * 7919 + 1).rng }); kmTick(S, false); n += S.story.km.step === 2; } return n; };
   assert.ok(far(0.35) < far(0) * 0.75 && far(-0.25) > far(0), [far(0.35), far(0), far(-0.25)].join());

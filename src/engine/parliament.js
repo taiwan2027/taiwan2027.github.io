@@ -7,7 +7,7 @@ import { MOMENTUM_FADE, OPP_BOOST } from "../data/goals.js";
 import { country, addLog, applyEffects, ok, fail, recordChoice } from "./state.js";
 import { nextFloatOf } from "./rng.js";
 import { T, simulateVote, nowAbs } from "./constitution.js";
-import { alignment, partyName, PRES_ELECTION_OFFSET } from "./politics.js";
+import { alignment, partyName, recallBar, PRES_ELECTION_OFFSET } from "./politics.js";
 
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const P = (S) => S.politics;
@@ -72,6 +72,8 @@ export function roleCheck(S, def) {
   if (def.special === "cc_nomination" && S.goals?.chair) return fail("你是黨主席，就是本黨的總統候選人。");
   if (def.special === "cc_join") return joinCheck(S);
   if (inCoalition(S) && CO_NO.has(def.id)) return fail("你們的人就坐在這個內閣裡，不能一邊坐著一邊倒它。要走，先退出聯合政府。");
+  if (def.id === "declare_independence" && S.extreme?.independence) return fail("已經宣布過了。接下來要做的，是撐過這兩年。");
+  if (def.id === "cc_topple") { const why = recallBar(S); if (why) return fail(why); }
   if (def.special === "cc_tend" && !inCoalition(S)) return fail("你目前不在聯合政府裡。");
   if (def.special === "cc_nomination" && presQuartersLeft(S) > 6) return fail("距離總統大選還很久（大選前 6 季內才能爭取提名）。");
   if (def.special === "cc_nomination" && S.caucus?.nominee) return fail("你已經是本黨總統候選人。");
@@ -279,6 +281,7 @@ function joinCheck(S) {
   if (S.caucus.party !== "xs") return fail("兩大黨不主動要求入閣；要合作請用「與執政黨合作」。對方有時會自己拿名單來問你。");
   if (p.coalition) return fail(inCoalition(S) ? "你已經在聯合政府裡。" : "執政黨已有聯合政府夥伴。");
   if (p.president.pending) return fail("新總統就職前不談組閣。");
+  if (p.recall) return fail("你們提的總統罷免案還在等投票日，這時候沒有人會請你們入閣。");
   if ((p.ly.seats[S.caucus.party] ?? 0) >= T.reconsiderMaintain) return fail("你們自己就過半了。執政黨要的是你們的票，不是你們的部長。");
   if ((p.ly.seats[p.presidentParty] ?? 0) >= T.reconsiderMaintain) return fail("執政黨已單獨過半，不需要你的席次。");
   return ok();

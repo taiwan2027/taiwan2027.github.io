@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, country, performAction, actionStatus, choiceViews, resolveEvent } from "../src/engine/index.js";
 import { startWar, wartimeTick } from "../src/engine/wartime.js";
-import { setCommand, warConditions, superiority } from "../src/engine/warcommand.js";
+import { setCommand, warConditions, superiority, freshLog, trendOf } from "../src/engine/warcommand.js";
 import { EVENT_MAP } from "../src/engine/events.js";
 
 const atWar = (seed, player = "taiwan") => { const S = createGame({ seed, player }); S.tension = 99; S.phase = "crisis"; startWar(S, "escalation"); return S; };
@@ -71,4 +71,13 @@ test("武裝衝突中會遇到「我方遭到攻擊」；斡旋接受後進入�
   assert.ok(resolveEvent(S, 0).ok);
   assert.equal(S.phase, "ceasefire");
   assert.ok(country(S).mem.queue.some((q) => q.event === "war_story_aftermath"));
+});
+
+test("停火以後又圍上來：第一季不拿上一場仗的戰報和趨勢來用", () => {
+  const S = atWar(5); for (let i = 0; i < 4; i++) { wartimeTick(S); S.turn++; } S.turn--;
+  assert.ok(freshLog(S)); assert.equal(trendOf(S.wartime, "will").split("→").length, 4);
+  S.phase = "ceasefire"; S.turn += 6; S.phase = "blockade"; S.phaseSince = S.turn;
+  assert.equal(freshLog(S), null, "這一次還沒有結算過");
+  S.turn++; S.tension = 90; wartimeTick(S); assert.match(freshLog(S).text, /^封鎖進入第 2 季/); assert.equal(trendOf(S.wartime, "will"), "", "只有一季，還看不出趨勢");
+  S.turn++; S.tension = 90; wartimeTick(S); assert.equal(trendOf(S.wartime, "will").split("→").length, 2);
 });

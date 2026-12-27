@@ -58,6 +58,8 @@ import { SCRIPT_CN_MAIN } from "./script_cn_main.js"; // 中國開局：會議�
 import { SCRIPT_CN_PEOPLE } from "./script_cn_people.js"; // 中國開局：老百姓與社會議題
 import { SCRIPT_CN_WAR } from "./script_cn_war.js"; // 中國開局：圍海、戰時與戰後
 import { SCRIPT_CN_LATE } from "./script_cn_late.js"; // 中國開局：2036 到 2040
+import { AFTER_SCRIPT } from "./script_after.js"; // 最大的那幾個決定做完以後（台灣開局）
+import { SCRIPT_CN_AFTER } from "./script_cn_after.js"; // 同上（中國開局）
 import { SCRIPT_BJ_EVENTS } from "./script_bj.js"; // 玩台灣時，北京那一頭的事怎麼傳過來
 
 /** 因果鏈的日後代價：支票會到期，遮掩會被問，寒蟬與人手不足會慢慢扣分。 */
@@ -79,7 +81,7 @@ export const EVENTS = [
   ...wargameLadder, ...wargameCrisis, ...focus, ...institutions, ...calendar, ...tech,
   ...constitution, ...polling, ...referendum,
   ...parties, ...cnPartyState, ...influence, ...intel, ...wartime, ...roles, ...opposition, ...partyStyle, ...military, ...warTheater, ...crossStrait, ...fiscal, ...statecraft, ...supply, ...alliance, ...warStory, ...mainline, ...sideMilitaryIntel, ...sideDiplomacyParty, ...sideHomeElection, ...sideV2, ...STORY_EVENTS, ...ARC_EVENTS, ...LATE_EVENTS, ...LATE_ARCS, ...STORYLET_EVENTS, ...OPP_SCRIPT, ...OPP_MORE, ...OPP_WAR, ...OPP_HOME, ...OPP_CO, ...GOV_SCRIPT, ...CASE_SCRIPT, ...SEAT_SCRIPT, ...KM_SCRIPT, ...SEQUEL_EVENTS, ...PURSE_SCRIPT, ...TURNOUT_SCRIPT, ...TALK_SCRIPT,
-  ...SCRIPT_CN_MAIN, ...SCRIPT_CN_PEOPLE, ...SCRIPT_CN_WAR, ...SCRIPT_CN_LATE, ...SCRIPT_BJ_EVENTS,
+  ...SCRIPT_CN_MAIN, ...SCRIPT_CN_PEOPLE, ...SCRIPT_CN_WAR, ...SCRIPT_CN_LATE, ...SCRIPT_CN_AFTER, ...AFTER_SCRIPT, ...SCRIPT_BJ_EVENTS,
 ].map((e) => {
   const w = OPP_REWRITE[e.id], r = RECALLS[e.id], lead = (t) => `${w.open}\n\n${t}`;
   const x = !w && !r ? e : { ...e, ...(r && { recall: r }), ...(w && { text: lead(e.text), ...(e.textVariants && { textVariants: e.textVariants.map((v) => ({ ...v, text: lead(v.text) })) }), choices: e.choices.map((c, i) => ({ ...c, ...w.choices[i] })) }) };

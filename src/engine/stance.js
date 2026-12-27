@@ -6,7 +6,7 @@
 import { country, addLog, applyEffects } from "./state.js";
 import { nextFloatOf, subSeed } from "./rng.js";
 import { roleOf } from "./parliament.js";
-import { scheduleEvent, lately } from "./events.js";
+import { scheduleEvent, lately, newlyDeclared } from "./events.js";
 import { endGame } from "./endings.js";
 import { extremeBrief } from "./extreme.js";
 import { talkBacklash, moodShock } from "./yearlyPoll.js";
@@ -46,6 +46,19 @@ export function stanceOn(S, x, ev) {
   if (ev?.id?.startsWith("tk_") && push > 0) talkBacklash(S, push);
 }
 
+/** 有些決定本身就是姿態：宣布獨立、自己先開打算強硬，提議接受統一算和緩。做完以後照平常，每季往中間退。 */
+export function stanceSet(S, tone) {
+  if (!S.story) return;
+  const t = stanceOf(S);
+  t.tone = tone < 0 ? Math.min(t.tone, tone) : Math.max(t.tone, tone);
+  if (t.tone <= HARD.tone) t.hot = S.turn; // 之後兩年內開打，盟友會說這場仗有一部分是台灣升級出來的
+  if (indNow(S)) t.wait = Math.min(t.wait, IND_WAIT);
+}
+/** 宣布獨立以後，對岸最多只肯等這麼多，不管是哪一個黨執政。 */
+const IND_WAIT = -30;
+/** 宣布了獨立，還沒有站穩，也沒有收回去。 */
+export const indNow = (S) => newlyDeclared(S) || !!(S.extreme?.independence && !S.extreme.independence.over);
+
 /** 開戰機率的倍數：對岸越願意等越低。 */
 export const waitMult = (S) => clampN(1 - (S.story.st?.wait ?? 0) / 70, 0.15, 1.9);
 /** 開戰窗口的壓力門檻加減：不想等的時候，不必等壓力累積到頂。 */
@@ -78,6 +91,7 @@ export function stanceTick(S, atWar) {
   if (pres && (t.hard >= HARD.war || t.tone <= HARD.tone)) t.hot = S.turn;
   const target = (RULING[S.politics.presidentParty]?.wait ?? 0) + t.tone * P.channel + (pres ? 0 : oppPull(S) * P.opp); // 在野黨有管道、影響力大時，北京願意等它
   t.wait = Math.round(clampN(t.wait + clampN((pres ? target : Math.min(target, OUT_CAP)) - t.wait, -6, 6), -60, 80)) + 0;
+  if (indNow(S)) t.wait = Math.min(t.wait, IND_WAIT);
   if (t.wait >= 28) S.story.P = Math.max(0, S.story.P - 1); // 願意等：統一壓力不再每季往上堆
   const dep = S.goals?.dep ?? 45, goal = P.push + Math.max(0, t.tone) * 0.3 + (pid === "hc" ? 0 : Math.max(0, dep - 55) * 0.5);
   t.push = Math.round(clampN(t.push + clampN(goal - t.push, -1.5, 1.5)) * 10) / 10;
@@ -103,12 +117,12 @@ export function signFrame(S) {
   return "你簽了。";
 }
 
-/** 給畫面。 */
+/** 給畫面。打過仗以後這四個值不再動，不顯示。 */
 export function stanceView(S) {
   const t = S.story?.st;
-  if (!t) return null;
+  if (!t || S.wartime?.warStart) return null;
   const band = (v, a, b, w) => (v >= b ? w[2] : v >= a ? w[1] : w[0]);
-  return { ...t, push: Math.round(t.push), waitText: band(t.wait, -10, 20, ["不想等", "還在看", "願意等"]), toneText: band(t.tone, -15, 15, ["偏強硬", "不特別強硬或和緩", "偏和緩"]),
-    ruling: { hc: "北京不和現在的政府往來，改用軍演和經濟手段施壓。", ca: "北京有黨對黨的管道，每一次見面都會提到前提。", xs: "北京用交流和議題拉攏，每一次都要一個表態。" }[S.politics?.presidentParty] ?? "",
+  return { ...t, push: Math.round(t.push), waitText: band(t.wait, -10, 20, ["不想等", "還在看", "願意等"]), toneText: indNow(S) ? "你宣布了獨立" : `你的姿態${band(t.tone, -15, 15, ["偏強硬", "不特別強硬或和緩", "偏和緩"])}`,
+    ruling: S.phase === "blockade" ? "船還圍在外面。北京不急著談，先看你撐得了多久。" : indNow(S) ? "你宣布獨立以後，北京不談了，能用的手段都往上加。" : { hc: "北京不和現在的政府往來，改用軍演和經濟手段施壓。", ca: "北京有黨對黨的管道，每一次見面都會提到前提。", xs: "北京用交流和議題拉攏，每一次都要一個表態。" }[S.politics?.presidentParty] ?? "",
     warn: t.hard >= HARD.ally ? `已經連續 ${t.hard} 季只有強硬、沒有給過台階，盟友的承諾每季下降。給一次台階或做一次兩岸溝通就會停。` : t.hard >= HARD.ally - 2 ? `已經連續 ${t.hard} 季只有強硬。再 ${HARD.ally - t.hard} 季，盟友會開始往後退。` : "" };
 }

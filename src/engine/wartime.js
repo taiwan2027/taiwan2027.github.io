@@ -4,7 +4,7 @@
 import { country, addLog, applyEffects, ok, fail, recordChoice } from "./state.js";
 import { supplyFromStocks } from "./supply.js";
 import { nextFloatOf } from "./rng.js";
-import { scheduleEvent, passesCommonFilters } from "./events.js";
+import { scheduleEvent, passesCommonFilters, newlyDeclared } from "./events.js";
 import { EVENTS } from "../data/events/index.js";
 import { endGame, cnPressure, CN_PRESSURE } from "./endings.js";
 import { RIVAL } from "./world.js";
@@ -14,7 +14,7 @@ import { PARTY_IDS } from "../data/politics.js";
 import { forcesWarTick } from "./theater.js";
 import { roleOf, eventAllowed } from "./roles.js";
 import { seatSue } from "./seat.js";
-import { provoked } from "./stance.js";
+import { provoked, indNow } from "./stance.js";
 import { goalsOnWar } from "./goals.js";
 import { intelMargin, confidenceOf } from "./intel.js";
 import { preWar, startRebuild } from "./postwar.js";
@@ -55,13 +55,24 @@ function setPhase(S, phase, why) {
   addLog(S, `局勢階段：${PHASES[prev]} → ${PHASES[phase]}（${why}）。`);
 }
 
+const LEVEL = { peace: 0, ceasefire: 0, crisis: 1, blockade: 2, war: 3 };
+/** 宣布獨立、宣布完成統一，把局勢直接推上去：和平常進入危機、封鎖走同一道門（季數重算、四個量表當季就有、下一季先演那一場）。
+ *  已經圍著或打著的，不會因為宣布而退回去。回傳有沒有升上去。 */
+export function escalate(S, to, why) {
+  if (LEVEL[S.phase ?? "peace"] >= LEVEL[to]) return false;
+  if (to === "blockade") { S.wartime ??= newWartime(S); (S.wartime.talksNext ??= {}).bl = S.turn + 2; } // 先圍上來，再下一季才有人來談
+  setPhase(S, to, why);
+  queue(S, to === "blockade" ? "war_blockade_begins" : "war_crisis_onset");
+  return true;
+}
+
 /** 開戰（升級或玩家決定）。 */
 export function startWar(S, by) {
   S.wartime ??= newWartime(S);
   S.wartime.by ??= by; S.wartime.warStart = S.turn; S.wartime.truceAt = null;
   if (!tw(S) && by === "player") S.wartime.mine = 1; // 中國開局：這場仗是你下的令
   if (!tw(S)) S.wartime.grit = STRAIN_CN.grit[0] + rnd(S) * (STRAIN_CN.grit[1] - STRAIN_CN.grit[0]); // 對面能撐多久，開打以前沒有人算得準
-  if (tw(S) && (by === "player" || provoked(S))) { S.wartime.provoked = true; addLog(S, "盟友認為這場仗有一部分是台灣長期強硬升級出來的：援助會比較慢，對岸內部也比較團結。"); }
+  if (tw(S) && (by === "player" || provoked(S))) { S.wartime.provoked = true; addLog(S, `盟友認為這場仗${by === "player" ? "是台灣先動的手" : indNow(S) ? "是宣布獨立引起的" : "有一部分是台灣長期強硬升級出來的"}：援助會比較慢，對岸內部也比較團結。`); }
   S.tension = 100;
   setPhase(S, "war", by === "player" ? "決策者下令開啟武裝衝突" : "局勢升級失控");
   recordChoice(S, by === "player" ? "下令開啟武裝衝突" : "局勢升級為武裝衝突");
@@ -269,7 +280,7 @@ export function wartimeTick(S) {
     return false;
   }
   if (S.phase === "crisis") {
-    if (S.tension < 55) setPhase(S, "peace", "緊張度回落");
+    if (S.tension < 55 && !newlyDeclared(S)) setPhase(S, "peace", "緊張度回落");
     else if (S.tension >= 92 && rnd(S) < ({ 高: 0.15, 中: 0.25, 低: 0.35 })[confidenceOf(intelMargin(S))]) { // 受情報影響：看得清楚較有機會先降溫
       S.wartime ??= newWartime(S);
       setPhase(S, "blockade", tw(S) ? "對岸宣布封鎖性管控措施" : "局勢升級為封鎖對峙");

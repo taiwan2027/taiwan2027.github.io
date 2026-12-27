@@ -63,6 +63,7 @@
 | `{ "passed": "法案 id" }` | 該法案已三讀通過 |
 | `{ "seen": "id", "within": 6 }` / `{ "notSeen": "id" }` | 某事件是否發生過（`within`：最近 N 回合內） |
 | `{ "chose": "id", "choice": 1 }` | 上次在某事件選了第幾個選項 |
+| `{ "ext": "declare_independence", "end": "ok", "within": 36 }` | 做過某個不可逆的大決定（`src/engine/extreme.js`）；`end` 是哪一種結果、`within` 是幾個月內，都可以不寫 |
 | `{ "anyOf": [...] }` / `{ "allOf": [...] }` / `{ "not": {...} }` | 組合 |
 
 旗標、已發生事件、後續事件佇列都是**每個國家各自獨立**的（切換玩家國家不會共用）。
@@ -290,9 +291,9 @@
 | 項目 | 用途 |
 |---|---|
 | 條件 `{ "poll": "defenseSpending", "gte": 60 }` | 讀**民調顯示值**（含誤差），不讀真值；沒有此議題的國家視為不成立 |
-| 條件 `{ "pol": "divided", "eq": 1 }` | 讀憲政欄位（僅台灣）：`lySeatsRuling lySeatsOpposition lyMajority divided dissolveWindow canDissolve lyDissolved dissolutions presTerms presMonths lyMonthsToElection premierMonths emergency martialLaw budgetDeadlock friction ncBar ncPending refActive refPassed refFailed` |
+| 條件 `{ "pol": "divided", "eq": 1 }` | 讀憲政欄位（僅台灣）：`lySeatsRuling lySeatsOpposition lyMajority divided dissolveWindow canDissolve lyDissolved dissolutions presTerms presMonths lyMonthsToElection premierMonths emergency martialLaw budgetDeadlock friction ncBar ncPending refActive refPassed refFailed`；正在跑的公投還有三個：`refCross`（北京會出聲的題目）、`refSign`（還在審核、連署、查對）、`refVote`（已經排定投票日） |
 | 效果 `"opinion.independence": 2` | 推動真實民意（可用議題見 `OPINION_KEYS`） |
-| 選項 `"acts": [ { "type": "ncVote" } ]`（`random` 的結果也可有 `acts`） | 呼叫憲政動作：`appointPremier`／`replacePremier`（`stance`: ruling／crossparty／technocrat）、`lobby`（`value`）、`ncVote`、`dissolve`、`campaignBoost`（`value`，改選時對總統所屬黨的得票加成）、`reconsider`、`budgetDeadlock`（`delta`）、`citizenInitiative`（`template`）、`emergencyDecree`（`kind`: crisis／fiscal） |
+| 選項 `"acts": [ { "type": "ncVote" } ]`（`random` 的結果也可有 `acts`） | 呼叫憲政動作：`appointPremier`／`replacePremier`（`stance`: ruling／crossparty／technocrat）、`lobby`（`value`）、`ncVote`、`dissolve`、`campaignBoost`（`value`，改選時對總統所屬黨的得票加成）、`reconsider`、`budgetDeadlock`（`delta`）、`citizenInitiative`（`template`）、`emergencyDecree`（`kind`: crisis／fiscal）、`recall`（`turnout`、`share`：罷免總統的宣傳期，對投票率和同意票的加減）、`amend`（`turnout`：修憲案公告的半年，對投票率的加減）、`lean`（`d`：中國開局，對台灣下一次大選換人的機會加減） |
 | 事件 `"engineQueued": true` | 由引擎排入、不靠 `trigger` 的事件（例如不信任案提出）；`weight` 設 0 |
 | **立即連鎖** | `acts` 回傳 `chain` 時，`resolveEvent` 會立刻把 `S.pendingEvent` 設為下一個事件（不信任案通過後須當場決定解散與否）。畫面端要在成功處理後**繼續顯示待決事件**（`main.js` 已處理）；測試與腳本要用迴圈處理到 `pendingEvent === null` |
 
@@ -331,9 +332,10 @@
 | `cn: {…}` | 中國開局 | `src/engine/cnstory.js` | `src/data/events/script_cn_*.js` |
 
 兩邊共通的條件：`from`／`to`（例如 `"2028-2"`，寫死那一季再加 `fixed: true`）、`after`＋`gap`（前一場演完幾季以後）、`if`（條件語法與一般事件相同）、`war`＋`wt`（開戰第幾季起）、`block`（只在圍海時演）、`postwar`（停火後第幾季起）＋`until`（停火後幾季就不再演，預設 `postwar + 8`）、`truce`（停火後幾季就能演的平時場次）、`any`（平時、圍海、打仗都能演）、`queued: true`（只由別場的 `later` 或 `cases` 引出來）。
-- 中國開局另有 `pick`（前一場選了第幾個才接）、`luck`（只在這個比例的開局出現）、`people: true`（老百姓那一邊，每季最多一場）、`arc`（同一條線每季只演一幕）、`with: "場次 id"`（跟著那一場同一季演）、`extra: true`（另外多一場，不佔名額，例如四次大選的開票夜）、`top: true`（那一季最先演，例如停火的第一個早上）。
+- 中國開局另有 `pick`（前一場選了第幾個才接）、`luck`（只在這個比例的開局出現）、`people: true`（老百姓那一邊，每季最多一場）、`arc`（同一條線每季只演一幕）、`with: "場次 id"`（跟著那一場同一季演）、`extra: true`（另外多一場，不佔名額，例如四次大選的開票夜）、`top: true`（第一個能演的那一季一定演，而且排在最前面，例如開戰第六天、停火的第一個早上）。
 - 台灣開局另有 `side`（`opp` 在野／`own` 自己人當總統／`both`）、`party`、`bj: true`（北京那一頭，每季最多一場）、`fill`（補空檔）、`act`（第幾幕；換幕以後至少三季才會再換）、`gov`（政府在這件事上的決定）、`sameGov`（前一場的執政黨下台後就不演）、`resolved`（終局用）、`co: true`（加入聯合政府以後的場次，每季最多一場、隔兩季才演下一場）、`sameCo`（前一場是上一次入閣的事，這一次入閣就不接）。
 - 出場順序由開局種子算出，不消耗遊戲的亂數。寫死季度的先演，接著是續集和快過期的，再來是主線，最後才是補空檔的。停火以後，接著戰時那一場演的排在續集前面，不然窗口過了就演不到。
+- 打過仗以後還會演到的場次，要有打過仗的寫法：中國開局用 `textVariants` 的 `{ flag: "fought" }`，台灣開局用 `{ flag: "truce" }`。結果也不一樣的，寫在 `cases`。
 - 船圍上來或打起來的那一季，排好的平常場次先收回去（中國 `sceneOff`、台灣 `sceneTick` 再排一次），解圍後再演；中國開局的場次要等圍海、開戰、停火都算完才排（`cnSceneTick` 在 `cnTick` 之後）。
 
 - 中國開局每季的名額：2027 年四場，之後三場；其中固定留一場給老百姓（`people: true`），不急的會議室場次一季一場，留一些給後面幾年。
@@ -343,13 +345,23 @@
 - 入閣以後不能提案或連署倒閣（`parliament.js` 的 `CO_NO`）；不信任案由別人提出來時，照例投反對，投贊成就等於自己拆夥。只有在野才說得通的場次不演，換成 `script_opp_co.js` 的十四場。
 - 縣市的事先看手上有沒有縣市：`{ "my": "counties", "gte": 1 }`。
 
+### 最大的那幾個決定做完以後（`src/data/extremes.js`）
+- 先開打、宣布獨立、接受統一、罷免總統與倒閣、黨內清洗、施壓換人、宣布統一：做完以後，結果記在 `S.extreme.did[代號] = { turn, end }`，接下來幾季的場次照 `AFTER[代號][結果]` 排進去（`[場次, 幾季以後]`）。台灣的場次在 `script_after.js`，中國的在 `script_cn_after.js`，同一局演過的不再演。
+- 罷免總統（`politics.js` 的 `recallBar`、`recallTally`、`fileRecall`、`resolveRecallVote`）：就職滿一年、離大選半年以上才能提；立法院全體三分之二（76 票）同意才成立；下一季是宣傳期，再下一季全民投票，投票率和同意票都要過半；沒有過的，同一任不能再提。倒閣同一天表決，要 57 票，別的在野黨不一定跟（`NC_JOIN`）。打仗時投票日往後延。
+- 宣布獨立成了以後（`extremeTick`）：第 4 季立法院表決修憲案（執政的一方要有 85 席，不然流會），公告半年以後全民複決（同意票要過選舉人總額的一半）；滿 8 季、緊張度 85 以下、對美關係 60 以上、沒有在打仗，才算站穩。換了別的黨執政，就停在那裡。
+- 宣布獨立以後的一年（`newlyDeclared`，把宣布收回來的不算）：緊張度降到 55 以下也不退回承平；第一次年度民意調查，受訪的人會反問「現狀」是哪一個；年度會議的一行摘要用 `tw_briefs.js` 的 `after`。年度民意調查寫「這一年發生了什麼」時，這幾個決定排在最前面（`extreme.js` 的 `HEADLINE`）。
+- 先開打、宣布獨立、施壓換人、宣布統一以後，「對岸對你的態度」（玩中國時是你對台灣的姿態）會掉到 `extreme.js` 的 `STANCE` 以下，再照平常每季往中間回來 1；圍著、打著的時候，畫面只寫「封鎖中」「交戰中」，不寫分數。
+- 宣布獨立以後（還沒站穩、也沒收回來），每一季都算開戰機率，不必等窗口（`story.js` 的 `IND_WAR`：前兩季的倍數高，之後低）；對岸最多只肯等到 `stance.js` 的 `IND_WAIT`，不管哪一黨執政。
+- 票數寫在內文的 `{rcYes}`、`{rcGap}`、`{amYes}` 這些欄位，只有內文會換，標題和結果不會。
+- 舊場次在這幾個決定之後要換說法的，寫在 `tw_more_after.js`（`TW_AFTER`，只有 `v` 和 `cv`，接在原本的寫法前面）。
+
 ### 兩岸共用年表（`src/data/shared.js`）
 同一件事兩邊都有一場時，要在這裡登記：`tw`、`cn` 是兩邊的場次 id，`when` 是事情發生的季度範圍，`facts` 是兩邊內文都要出現的日期、數字或原話。`how` 把台灣玩家的選擇對到一個代號，`did` 是中國玩家看到的「台北怎麼選」的機率（依當時的執政黨）。`tests/shared.test.js` 會檢查兩邊有沒有對上；改一邊的數字，另一邊也要跟著改。
 
 ### 中國玩家看到的舊事件（`src/data/events/cn_view*.js`）
 原本從台灣角度寫的事件，中國玩家看到的是這裡的版本（標題、內文、選項文字與結果），效果沿用原事件。只有台灣才說得通的事件列在 `CN_SKIP`。
 - `cn_view_again.js`、`cn_view_more.js`：同一件事第二次、第三次發生時的標題（`titles`）、內文（`again`）與結果（`outs`），三者的數目要一樣。寫了幾種，同一局最多就演幾次。
-- 年度會議（兩會、七月政治局會議、北戴河、經濟工作會議…）：`ask` 是哪幾年要開會決定，其他年份用 `briefs` 寫成一行會議紀錄（圍海或打仗的那一年用 `hotBriefs`）；`textVariants` 可以寫圍海、打仗、停火以後的版本，加 `once` 就只演一次。會議只在當季開，過了就寫成摘要。`yearly()` 的 `hot` 有四種：`block` 圍海那一年、`war` 打仗那一年、`after` 停火以後三年內、`lifted` 沒有打起來、船撤回來以後一年內。
+- 年度會議（兩會、七月政治局會議、北戴河、經濟工作會議…）：`ask` 是哪幾年要開會決定，其他年份用 `briefs` 寫成一行會議紀錄（圍海或打仗的那一年用 `hotBriefs`）；`textVariants` 可以寫圍海、打仗、停火以後的版本，加 `once` 就只演一次。會議只在當季開，過了就寫成摘要。`yearly()` 的 `hot` 有五種：`block` 圍海那一年、`war` 打仗那一年、`after` 停火以後三年內、`lifted` 沒有打起來、船撤回來以後一年內、`un` 宣布完成統一而台灣沒有接受以後一年內。
 - `CN_MISFIT` 分五組：圍海或打仗時都不演、只有打仗時不演、只有圍海時不演、打過仗就不再演、停火（或開戰）滿 12 季、解圍滿 4 季才演。以最近一次開戰、停火或解圍（旗標 `lifted`，引擎設定）起算。
 - 打仗時還會演的平常事件，換一種說法：選項加 `hot`（圍海或打仗的結果）或 `inWar(結果)`；內文用 `textVariants`，條件寫 `{ "phase": ["war"] }`，第一次才換的用 `WAR1(id)`。
 
@@ -385,6 +397,10 @@
 
 ### 什麼時候不演
 - `CALM_ONLY`：圍海、打仗時都不會發生的事（去對岸開論壇、返鄉包機…）。`fitsWar`：打仗時只演寫了戰時版的，或列在 `WAR_TOO` 的（選舉、內閣、財政、天災…）。
+- `TOO_SOON`：停火一年內、解圍半年內還不會來的事（論壇、包機、對岸的大單、做給選民看的軍演）。
+- `ONLY_IN`、`TRUCE_ASK`：談判和求和的電話只在那個局面裡演；電話裡已經答應停火，或對面已經沒有人接電話，同一季不再問要不要談。
+- 金門那條線剛要走下一幕就圍海或開戰，那一幕不演，退回前一步，等海面平靜了再來（`kinmen.js` 的 `unsent`）。
+- `NO_TABLE`：宣布獨立以後就不會再有的事（對岸的論壇、惠台名單、談判桌、要不要把「和平協議」寫進政見、「九二共識」的辯論題）。沒有成功的那一次，兩年內不演。
 - `CAMPAIGN`：選前才說得通的事，離下一次全國選舉超過幾季就不演。
 - `DEADLINES`：有時效的事件，過了就寫成一行摘要；`settle` 是過期時照哪一項結算。
 - `TAKEOVER`：就職那一季先交接，再組閣，再談蜜月期，其他的事排在後面。
@@ -400,7 +416,11 @@
 
 ### 國情簡報與頭條
 - `src/data/briefs.js` 的每一句可以加：`at`（`block` 圍海、`war` 打仗、`hot` 兩者都用；沒有寫的只在平常用）、`calm`（緊張度 70 以上、或停火三年內不用）、`q`（只在這幾季用，例如春運、防汛、供暖）。同一句說過以後先輪別的，輪完才會再來。
-- `src/data/storyline.js` 的 `TIMELINE` 可以加 `hot`：那一季正在圍海或打仗時的寫法。
+- 圍海、打仗的句子有先後：`into: [起, 迄]` 是圍上來或打起來以後第幾季才說得通（0 是剛開始那一季，沒有寫迄就是一直可以）。停火以後的一年寫 `truce: 1` 到 `truce: 4`，那一季先說它。每一池在任何一季都要剩三句以上（`tests/briefs_data.test.js` 會查）。
+- 最大的那幾個決定做完以後三季，對方的第一句和美國、日本的那一句先說它：句子加 `ext: ["declare_independence", "ok"]`（決定、一種或幾種結果），一句只說一次；這種句子的 `at` 可以寫 `any`，平常和打仗都能用。下一季的頭條寫在 `storyline.js` 的 `BIG_HEADS`。`player` 是只給這一邊開局的玩家看（先開打的是誰，各國說的話不一樣）。
+- 簡報寫好以後，同一季船才圍上來、才開打：`world.js` 的 `newsNow` 把句子換成那個時候的，頭條先說這件事（`HOT_HEADS`）。
+- 圍海、打仗到第二季以後，停火以後的四季，頭條第一則也是這件事：`storyline.js` 的 `HOT_NEXT`，兩邊各一份，`block`、`war`、`truce` 照順序一季說一句，說完就不再說；在野的時候停火由政府談成，當季就先說第一則，下一季換 `after`；船退走的那一季說 `lift`。
+- `src/data/storyline.js` 的 `TIMELINE` 可以加 `hot`：那一季正在圍海或打仗時的寫法；`truce`：停火三年內的寫法。
 
 ### 支線（`src/data/sidelines.js`）
 - 六條線，每局抽三條，一段接一段演。`cycle: true` 的那一條（選舉）每一屆大選的前一年春天從頭來一次，只演你還沒有親手處理過的那幾段；獎勵只算走得最遠的那一次，不會重複加。
@@ -411,9 +431,18 @@
 ### 日後的句子（`later`）
 - 幾季以後翻回來的那一句，前面不一定有上下文：第一個提到的人要叫得出名字，不要用「他」「她」開頭；時間、季節、選舉要和實際隔的季數對得上。
 - 走進來的人說「上次〈…〉，您選了…」，指的一定是更早的季，不會是同一季剛決定的事。
+- 圍海或打仗的時候，平常日子的那一句多半接不上，另外寫在 `src/data/events/later_hot.js`（只換文字，效果和時間不變；兩岸同一件事，兩邊要一起改）：
+  - `LATER_HOT`：圍海、打仗時做的決定，日後那一句接著當時的結果寫。台灣的選項寫了 `h` 又有日後的，一定要有一筆；平常那一句接得上，就寫 `KEEP`。
+  - `NOW_HOT`：平常做的決定，翻回來的時候正在圍海或打仗。一個選項有好幾種日後的，用 `{ 原句: 新句 }` 寫。這一季船才圍上來的，同一季剛翻回來的那幾句也會跟著換（`relineNow`）。
 
 ### 那一頭（`src/data/serial.js`）
-每季一到兩句，寫對岸同一季在發生什麼，或對岸怎麼看你上一季的決定（`ev`＋`pick`）。只給畫面看，不改數值。`min`／`max` 是開戰後第幾季才說得通；`told` 記下說過的那一句，同名的不再說；`needs` 要先說過那個名字，`skip` 說過那個名字就不說。
+每季一到兩句，寫對岸同一季在發生什麼，或對岸怎麼看你上一季的決定（`ev`＋`pick`）。上一季做的是最大的那幾個決定之一（宣布獨立、罷免總統、先開打……），先說那一句：用 `big(決定, 結果, 地方, 內文, 條件…)` 寫，決定和結果的名字和 `src/data/extremes.js` 一樣。只給畫面看，不改數值。`min`／`max` 是開戰後第幾季才說得通；`told` 記下說過的那一句，同名的不再說；`needs` 要先說過那個名字，`skip` 說過那個名字就不說。剛圍上來、剛打起來的那一季，不說對岸怎麼看你上一季平常日子的決定（`turned`）。
+
+### 六個人物的那一句（`src/data/register.js`、`register_cn.js`）
+平常寫在 `first` 和 `lines`。圍海或打仗的時候說不通的，另外寫：`hot` 是圍著、打著都換（這一季戰時場次剛留下的印記不換），`war` 只在打仗時換，`fought` 是打過仗以後一直換。
+
+### 做不到的目標
+已經沒有機會的目標寫在 `goals.js` 的 `LOST`，畫面打 ✗ 並說明原因，「下一步」不再建議它。
 
 ### 寫法
 - 內文 150 字以內，結果 90 字以內；每個選項至少兩項看得見的效果，其中至少一項是代價。
@@ -430,6 +459,7 @@
 - `tests/tw_layer.test.js`：文字層的格式（條件、選項數、字數、重複）。
 - `tests/tw_flow.test.js`：玩 24 局台灣，檢查重複、季節、選前選後、打仗時混進平時的事、換人。
 - `tests/china_flow.test.js`：玩 22 局中國，檢查年度會議的季節、圍海與戰時的場次、停火的順序、會議室的人。
-- `tests/continuity.test.js`：日後的句子認不認得出人、時間和季節對不對、做了決定以後後果等不等得到、同一局有沒有兩件事同名、選舉那條線每一屆會不會來。
+- `tests/continuity.test.js`：日後的句子認不認得出人、時間和季節對不對、圍海和打仗時有沒有換說法、做了決定以後後果等不等得到、同一局有沒有兩件事同名、選舉那條線每一屆會不會來。
 - `tests/coalition.test.js`：入閣以後的規則和十四場戲。
+- `tests/after.test.js`：最大的那幾個決定做完以後，該來的場次有沒有來，罷免和修憲有沒有照規定走。
 - `tests/world.test.js`：國情簡報的輪流和戰時用句。

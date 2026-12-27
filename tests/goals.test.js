@@ -157,3 +157,12 @@ test("白單獨過半一次就有「第三條路」；綠的目標沒有國會�
   const S = game("xs"); S.politics.ly.seats.xs = 57; goalsTick(S); assert.ok(S.goals.ach.includes("第三條路"));
   assert.ok(!goalsView(game("hc")).rows.some((r) => r.key === "majority"));
 });
+
+test("已經做不到的那一項會說清楚，也不再教人怎麼做", () => {
+  const row = (S, key) => goalsView(S).rows.find((r) => r.key === key);
+  const S = game("hc"); assert.equal(row(S, "windows").lost, false); assert.match(row(S, "windows").how, /韌性/); assert.match(row(S, "windows").now, /共 6 個/);
+  S.wartime = { warStart: 9, by: "rival" }; assert.equal(row(S, "windows").lost, true); assert.match(row(S, "windows").how, /不再算/); assert.match(row(S, "windows").now, /打過仗以後不再算/); assert.equal(row(S, "noStart").lost, false);
+  S.wartime.by = "player"; assert.equal(row(S, "noStart").lost, true); assert.equal(row(S, "noStart").done, false);
+  S.story.windows = Object.fromEntries([1, 2, 3, 4].map((k) => [k, { state: "closed" }])); assert.equal(row(S, "windows").done, true); assert.equal(row(S, "windows").lost, false, "開打以前就關滿四個，算達成");
+  const C = game("ca"); assert.equal(row(C, "record").lost, false); C.goals.warGov = true; assert.equal(row(C, "record").lost, true); assert.match(row(C, "record").how, /開過戰/); C.goals.warGov = false; assert.equal(row(C, "record").lost, false, "開戰的時候不是你執政");
+});

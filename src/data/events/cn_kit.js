@@ -28,10 +28,10 @@ const FULL = /[.]|^(approval|stability|legitimacy|gdp|trade|budget|readiness|ten
 const mix = (f) => Object.fromEntries(Object.entries(f).filter(([, d]) => d).flatMap(([k, d]) => (FULL.test(k) ? [[k, d]] : Object.entries(fx({ [k]: d })))));
 const alt = ([label, out, f, marks, later, more] = []) => ({ label, out, ...(f && { effects: mix(f) }), ...(marks && { marks: marks.split(" ") }), ...([later ?? []].flat().length && { later: [later].flat() }), ...more });
 export const w = (title, text, c, extra = {}) => ({ title, text, c: c.map((x) => x && alt(x)), ...extra });
-/** 年度會議：哪幾年開會決定，那幾年各寫什麼（[標題, 內文]）；其餘年份寫成一行會議紀錄。hot = { block: 圍海那一年, war: 打仗那一年, after: 停火以後三年內, lifted: 沒有打起來、船撤回來以後一年內, briefs: 圍海或打仗時的一行紀錄 }；每一種同一局只演一次。 */
-const TIMES = [{ phase: ["blockade"] }, { phase: ["war"] }, { since: "truce", within: 33 }, { since: "lifted", within: 12 }];
+/** 年度會議：哪幾年開會決定，那幾年各寫什麼（[標題, 內文]）；其餘年份寫成一行會議紀錄。hot = { block: 圍海那一年, war: 打仗那一年, after: 停火以後三年內, lifted: 沒有打起來、船撤回來以後一年內, un: 宣布完成統一、台灣沒有接受以後一年內, briefs: 圍海或打仗時的一行紀錄 }；每一種同一局只演一次。 */
+const TIMES = [{ phase: ["blockade"] }, { phase: ["war"] }, { since: "truce", within: 33 }, { since: "lifted", within: 12 }, { ext: "declare_unification", end: "no", within: 12 }];
 export const yearly = (years, briefs, hot) => ({ ask: Object.keys(years).map(Number), briefs, ...(hot && { hotBriefs: hot.briefs }),
-  textVariants: [...(hot ? [hot.block, hot.war ?? hot.block, hot.after, hot.lifted].flatMap((x, i) => (x ? [{ if: [TIMES[i]], title: x[0], text: x[1], once: true }] : [])) : []),
+  textVariants: [...(hot ? [hot.block, hot.war ?? hot.block, hot.after, hot.lifted, hot.un].flatMap((x, i) => (x ? [{ if: [TIMES[i]], title: x[0], text: x[1], once: true }] : [])) : []),
     ...Object.entries(years).map(([y, [title, text]]) => ({ if: [{ stat: "year", gte: +y }, { stat: "year", lte: +y + 1 }], title, text }))] });
 /** 年度會議的結果：每一屆不一樣。years = { 年份: 說法 }，用在該年與次年；hot 用在圍海、打仗、停火以後、解圍以後（一句，或 [圍海, 打仗, 停火以後, 解圍以後] 各一句）。 */
 export const inYear = (years, hot) => ({ cases: [...(hot ? TIMES.flatMap((t, i) => { const x = Array.isArray(hot) ? hot[i] : i < 2 && hot; return x ? [{ if: [t], out: x }] : []; }) : []), ...Object.entries(years).map(([y, out]) => ({ if: [{ stat: "year", gte: +y }, { stat: "year", lte: +y + 1 }], out }))] });

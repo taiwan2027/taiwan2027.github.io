@@ -16,7 +16,7 @@ import { country, easeSpend, bookBudget, mem, addLog, applyEffects, ok, fail, GL
 import { nextFloat } from "./rng.js";
 import { pollValue } from "./polls.js";
 import { moodNote } from "./yearlyPoll.js";
-import { polFields, runActs, ncMath } from "./politics.js";
+import { polFields, runActs, ncMath, recallWord } from "./politics.js";
 import { POLL_DEFS } from "../data/politics.js";
 import { axisName, cabinetBlock, cabinetNote, mainlineOnChoice, mainState } from "./mainline.js";
 import { ADVISOR_MAP } from "../data/advisors.js";
@@ -38,12 +38,14 @@ import { SIDE_NODE_EVENTS } from "../data/sidelines.js";
 import { briefNode } from "./sidelines.js";
 import { roleOf, eventAllowed, ownGov, partnerOf } from "./roles.js";
 import { coalitionCost } from "./parliament.js";
+import { refOpen } from "./referendum.js";
 import { MARKS } from "../data/marks.js";
 import { stamp, findMark, lastRow, ledgerOf } from "./ledger.js";
 import { reefIs, reefText, nightStep } from "./reef.js";
 import { PLANS } from "./postwar.js";
 import { chainText, chainSpoken, chainBusy } from "./chains.js";
 import { govLine, presName, seatLine, replaced, addLater, SCRIPT_FIRST } from "./oppstory.js";
+import { LATER_HOT } from "../data/events/later_hot.js";
 
 export const EVENT_MAP = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 /** 旗標 → 會設定它的事件（找「因為」的來源用）。 */
@@ -75,6 +77,9 @@ function compare(value, cond) {
   return any;
 }
 
+/** 最大的那幾個決定做過沒有、結果是哪一種（src/data/extremes.js）；舊存檔只記得宣布獨立成功的那一次。 */
+export const extOf = (S, id) => S.extreme?.did?.[id] ?? (id === "declare_independence" && S.extreme?.independence ? { turn: S.extreme.independence.turn, end: "ok" } : null);
+
 /** 單一條件。形式見 docs/EVENTS.md。 */
 export function checkCondition(S, cond) {
   const c = country(S), m = mem(S);
@@ -91,6 +96,7 @@ export function checkCondition(S, cond) {
   }
   if ("notSeen" in cond) return !m.seen[cond.notSeen];
   if ("chose" in cond) return m.seen[cond.chose]?.choice === cond.choice;
+  if ("ext" in cond) { const x = extOf(S, cond.ext); return !!x && (cond.end == null || x.end === cond.end) && (cond.within == null || S.turn - x.turn <= monthsToTurns(cond.within)); } // 最大的那幾個決定
   if ("byGov" in cond) return !!m.seen[cond.byGov]?.brief; // 那件事是前一任政府處理的，你當時不在這張桌子上
   if ("relation" in cond) return compare(c.relations[cond.relation], cond);
   // 民調條件只讀「顯示值」（含誤差），不讀隱藏的真實民意
@@ -208,7 +214,7 @@ export function eventWeight(S, ev) {
 }
 
 /** 台灣玩家：打起來以後，沒有戰時寫法的平時事件不再演（還沒開的會、沒辦成的訪問、支線的下一步）；把政府當成別黨的事件，本黨執政時不演。 */
-const PEACE_ONLY = new Set(["sv_c03", "gray_zone_pressure", "airspace_incident", "ladder_admin_pressure"]);
+const PEACE_ONLY = new Set(["sv_c03", "gray_zone_pressure", "airspace_incident", "ladder_admin_pressure", "km_b3", "opp_km_b3"]);
 /** 沒有另寫戰時版、但打仗也照樣會發生的事：選舉與憲政程序、內閣、財政、對岸換人、金門、盟友國內的辯論、天災。 */
 const WAR_TOO = /^(war_|opp_|cn_h|km_|main_|focus_|case_|trans_|to_|cab|adv_|fin_|debt_|financial_stress|inflation_|energy_vol|intel_|all_(abandon|us_iso|jp_|summit)|tw_(nc|snap|impeachment|recall|bill|court|ref_after|l38|emergency|post_|poll_(support|high|dispute|usa))|sv_(t_[2di]|t_pre|us_|d_|e08|e11|a03|tutorial)|(ally_wavering|disinformation_campaign|ai_deepfake_crisis|cyber_incident|natural_disaster|nationals_abroad_crisis|unsc_lobbying|protest_wave|civil_unrest_escalation|sc_war_weary|sc_austerity|party_budget_tradeoff)$)/;
 const phasesIn = (conds = []) => conds.flatMap((c) => c.phase ?? (c.anyOf ? phasesIn(c.anyOf) : []));
@@ -220,8 +226,17 @@ export function fitsWar(id) {
   }
   return warFit.get(id);
 }
-/** 圍海、打仗時都不會發生的事：去對岸開論壇、返鄉包機、對岸的大單、做給選民看的軍演，還有選後的賀電。 */
-const CALM_ONLY = new Set(["sv_e01", "sv_e02", "sv_e03", "sv_e04", "cs_election_reaction"]);
+/** 宣布獨立以後：對岸的論壇、惠台名單、官方的桌子，不會再像沒事一樣地來；選前不會再吵要不要寫「和平協議」，辯論會也不會再問「九二共識」。沒有成功的那一次，兩年內也不會。 */
+const NO_TABLE = new Set(["sv_e01", "sv_e02", "sv_e03", "sv_e06", "sv_e10", "sv_e12", "sv_m1_06", "sv_m1_07", "sv_m1_l1", "cs_official_contact", "cs_trade_talks", "cs_youth_exchange", "tk_table", "tk_phrase", "tk_date", "tk_list", "tk_sign", "tw_status_debate", "bj_factory", "opp_g_port"]);
+const declared = (S) => { const x = extOf(S, "declare_independence"); return !!x && (x.end === "ok" || S.turn - x.turn <= 8); };
+/** 宣布獨立還不到一年，也沒有把宣布收回來：緊張度降下來，也還不能當作沒事。 */
+export const newlyDeclared = (S) => { const x = extOf(S, "declare_independence"); return !!x && S.turn - x.turn <= 4 && mem(S).seen.x_ind_alone?.choice !== 0; };
+export const noTable = (S, id) => NO_TABLE.has(id) && declared(S);
+/** 圍海、打仗時都不會發生的事：去對岸開論壇、返鄉包機、對岸的大單、做給選民看的軍演、選後的賀電、「六個禮拜沒有人想吵架」、船走了才吵的責任歸屬、水果禁令和惠台措施、彈藥車沒有出營區的演習、金門還沒有人說這叫封鎖的那幾幕。 */
+const CALM_ONLY = new Set(["sv_e01", "sv_e02", "sv_e03", "sv_e04", "cs_election_reaction", "sv_c03", "party_crisis_blame", "sv_m1_04", "sv_m1_06", "sv_m1_07", "sv_m1_l1", ...["cn_h4", "km_a1", "km_b1", "km_b2"].flatMap((id) => [id, `opp_${id}`])]);
+/** 停火一年內、解圍半年內：論壇、包機、大單、做給選民看的軍演，都還不會來。 */
+const TOO_SOON = new Set(["sv_e01", "sv_e02", "sv_e03", "sv_e04"]);
+const tooSoon = (S, id) => { if (!TOO_SOON.has(id)) return false; const t = S.wartime?.truceAt, l = S.phaseLog?.findLast((x) => x.from === "blockade" && x.to !== "war")?.turn; return t != null && S.turn - t < 4 || l != null && S.turn - l < 2; };
 const VS_GOV = new Set(["opp_gov_offer", "opp_strategy", "opp_coalition_offer", "opp_coalition_rift", "opp_party_alliance", "opp_media_war", "opp_party_review", "opp_probe", "opp_budget_showdown", "opp_gov_bill", "opp_gov_report", "opp_defense_line", "opp_status_debate", "opp_us_visit", "opp_own_scandal"]);
 /** 你的黨坐在內閣裡：影子內閣、在野整合、彈劾總統、執政黨來談條件，這些都是外面的人才做的事。 */
 const OUTSIDE = new Set(["opp_gov_offer", "opp_strategy", "opp_media_war", "opp_probe", "opp_party_alliance", "opp_x_shadow1", "opp_x_shadow2", "opp_x_shadow3", "opp_c_sign", "opp_c_impeach"]);
@@ -236,14 +251,17 @@ const justVoted = (S, id) => id === "party_election_depoliticize_defense" && S.p
 const sinceWar = (S) => { const f = mem(S).flags, at = Math.max(f.fought ?? -1, f.truce ?? -1); return at < 0 ? null : S.turn - at; };
 /** 跟著雨季和颱風走的事：第一季不演。 */
 const WET = new Set(["mil_disaster_conflict", "natural_disaster"]);
-export const misfit = (S, id) => S.month === 1 && WET.has(id) || (S.player === "taiwan" ? S.electionIn > (CAMPAIGN[id] ?? Infinity) || justVoted(S, id) || S.phase === "war" && !fitsWar(id) || ["blockade", "war"].includes(S.phase) && CALM_ONLY.has(id) || VS_GOV.has(id) && ownGov(S) || outsideOnly(S, id) || coOver(S, id) : S.player === "china" && (cnMisfit(id, S.phase ?? "peace", sinceWar(S), mem(S).flags.lifted != null ? S.turn - mem(S).flags.lifted : null) || id === "all_sanction_coord" && !!mem(S).seen.war_sanctions));
+export const misfit = (S, id) => S.month === 1 && WET.has(id) || (S.player === "taiwan" ? S.electionIn > (CAMPAIGN[id] ?? Infinity) || justVoted(S, id) || S.phase === "war" && !fitsWar(id) || ["blockade", "war"].includes(S.phase) && CALM_ONLY.has(id) || tooSoon(S, id) || noTable(S, id) || VS_GOV.has(id) && ownGov(S) || outsideOnly(S, id) || coOver(S, id) || refStale(S, id) : S.player === "china" && (cnMisfit(id, S.phase ?? "peace", sinceWar(S), mem(S).flags.lifted != null ? S.turn - mem(S).flags.lifted : null) || id === "all_sanction_coord" && !!mem(S).seen.war_sanctions));
+/** 公民團體要送的那一題還在跑，或兩年內剛投過：依公投法不能再送，這場就不演。 */
+const petition = (id) => EVENT_MAP[id]?.choices.flatMap((c) => c.acts ?? []).find((a) => a.type === "citizenInitiative")?.template;
+const refStale = (S, id) => { const t = petition(id); return !!t && !refOpen(S, t); };
 /** 只在某幾個月才有的事（六月的海峽論壇、清明、年終）：那一季名額滿了，延到下一季才輪到的，就不演了。 */
 const byMonth = (c) => c.stat === "month" || !!c.anyOf?.every(byMonth);
 const outOfSeason = (S, ev) => [...(ev?.story?.cond ?? []), ...(ev?.scene?.if ?? []), ...(ev?.cn?.if ?? [])].some((c) => byMonth(c) && !checkAll(S, [c]));
 /** 中國開局：一件事有幾種寫法，同一局最多就演幾次。 */
 const spent = (S, ev) => !!S.cn && !ev.schedule && !ev.cn && (mem(S).times?.[ev.id] ?? 0) > (cnEvent(ev).again?.length ?? 0);
-/** 台灣開局的文字層裡，這件事有幾種寫法（0＝沒有另外寫，不設上限）。 */
-const versions = (e) => e.max ?? (e.layer ? 1 + (e.again?.length ?? 0) + (e.textVariants?.filter((v) => v.top).length ?? 0) : 0);
+/** 台灣開局的文字層裡，這件事有幾種寫法（0＝沒有另外寫，不設上限）。最大的那幾個決定做完才有的說法不算。 */
+const versions = (e) => e.max ?? (e.layer ? 1 + (e.again?.length ?? 0) + (e.textVariants?.filter((v) => v.top && !v.if.some((c) => "ext" in c)).length ?? 0) : 0);
 /** 目前可被隨機抽到的事件（不含只能由連鎖觸發的 weight: 0 事件）。 */
 export function passesCommonFilters(S, ev) {
   if (ev.countries && !ev.countries.includes(S.player)) return false;
@@ -280,8 +298,8 @@ export const LADDER_CHANCE = 0.45;
 export const OWN_CHANCE = 0.2;
 export const hasPrelude = (S) => PRELUDE_EVENTS.some((id) => { const s = mem(S).seen[id]; return s && S.turn - s.turn <= PRELUDE_WINDOW; });
 /** 自己做的決定帶來的後果：漲了電價、開了特別稅、接了援助、加了關稅、多賣了地。條件成立、本局還沒演過的，當季就排進來；不然加了關稅，一整局都等不到人反制。 */
-const DEEDS = new Set(["aid", "tariff", "soe", "land", "special"]);
-const ownDoing = (ev) => (ev?.conditions ?? []).some((c) => [c, ...(c.anyOf ?? [])].some((x) => DEEDS.has(x.fisc)));
+const DEEDS = new Set(["aid", "tariff", "soe", "land", "special", "refCross", "refVote"]); // 公投排定了日子，公車上的標語和對岸的反應也一樣：當季就來
+const ownDoing = (ev) => (ev?.conditions ?? []).some((c) => [c, ...(c.anyOf ?? [])].some((x) => DEEDS.has(x.fisc ?? x.pol)));
 export function pickStorylet(S, pool) {
   const beats = openBeats(S), ladder = beats.filter((x) => x.thread.id === "ladder");
   const lad = pool.filter((e) => !mem(S).seen[e.id] && beatFor(S, e, ladder));
@@ -363,7 +381,7 @@ export function eventText(S, ev) {
   return [open, S.player === "taiwan" ? castText(S, fillText(S, ev, body), ev.id) : fillText(S, ev, body), back && fillText(S, ev, back)].filter(Boolean).join("\n\n");
 }
 /** 內文裡的 {欄位}。 */
-const fillText = (S, ev, t) => t.replace("{gov}", () => govLine(S, ev)).replaceAll("{pres}", presName(S)).replaceAll("{tp}", () => taipei(S)).replace("{turnout}", () => turnoutText(S)).replace("{sign}", () => signText(S)).replace("{sign2}", () => signText(S, true)).replaceAll("{you}", roleOf(S) === "president" ? "總統" : "主席").replace("{unanswered}", S.story?.unanswered ?? 0).replace("{seats}", () => seatLine(S)).replace("{days}", () => Math.max(3, Math.round((country(S).stocks?.energy ?? 50) * 0.22))).replace("{reef}", () => reefText(S, roleOf(S) === "caucus")).replace(/\{nc(They|Mine|Gap|With)\}/g, (_, k) => ncMath(S)[k.toLowerCase()]);
+const fillText = (S, ev, t) => t.replace("{gov}", () => govLine(S, ev)).replaceAll("{pres}", presName(S)).replaceAll("{tp}", () => taipei(S)).replace("{turnout}", () => turnoutText(S)).replace("{sign}", () => signText(S)).replace("{sign2}", () => signText(S, true)).replaceAll("{you}", roleOf(S) === "president" ? "總統" : "主席").replace("{unanswered}", S.story?.unanswered ?? 0).replace("{seats}", () => seatLine(S)).replace("{days}", () => Math.max(3, Math.round((country(S).stocks?.energy ?? 50) * 0.22))).replace("{reef}", () => reefText(S, roleOf(S) === "caucus")).replace(/\{nc(They|Mine|Gap|With)\}/g, (_, k) => ncMath(S)[k.toLowerCase()]).replace(/\{rc(Yes|Gap|NcGap|Turn|Agree|Against)\}/g, (_, k) => recallWord(S, k)).replace(/\{am(Turn|Yes|Gap|Seats|Short)\}/g, (_, k) => S.extreme?.independence?.words?.[k] ?? "");
 /** 圍海或打仗：平常日子的事換成當時的說法（choice.hot）。一串寫法就依演過的次數輪流。 */
 const hotNow = (S) => ["blockade", "war"].includes(S.phase);
 const turnOf = (x, n) => (Array.isArray(x) ? x[n % x.length] : x);
@@ -401,7 +419,7 @@ const briefLine = (S, e, year = S.year) => { const b = e.hotBriefs && ["blockade
 /** 玩台灣時，沒有另外請你決定的年度活動：一行情報摘要，依年份輪流（data/events/tw_briefs.js）。 */
 const twBrief = (S, id, year = S.year) => {
   const b = S.player === "taiwan" ? TW_BRIEFS[id] : null;
-  const l = b && (hotNow(S) && b.hot || S.tension >= 60 && b.tense || b.calm);
+  const l = b && (hotNow(S) && b.hot || newlyDeclared(S) && b.after || S.tension >= 60 && b.tense || b.calm);
   return l ? l[(year - 2027) % l.length] : null;
 };
 /** 上一季是哪一年：過了那一季才輪到的年度活動，照它原本該開的那一年寫。 */
@@ -500,7 +518,8 @@ export const DEADLINES = {
   tw_local_campaign: { wait: 0 }, tw_l38_local_campaign: { wait: 0 }, opp_local_campaign: { wait: 0 }, tw_local_election_aftermath: { wait: 1 }, cs_election_reaction: { wait: 1 }, opp_gov_report: { wait: 2 },
   side_elec_primary: { wait: 0 }, side_elec_draft: { wait: 0 }, side_elec_climax: { wait: 0 }, tw_budget_review: { wait: 0, settle: 0 },
   tw_nc_filed: { wait: 0 }, tw_nc_passed: { wait: 0 }, opp_nc_vote: { wait: 0 }, opp_nc_hold: { wait: 0 }, tw_recall_filed: { wait: 0 }, tw_impeachment_filed: { wait: 0 }, // 法定期限只有幾天到兩個月，排到就先演
-  sv_t_pre2028: { wait: 0 }, sv_t_pre2032: { wait: 0 }, sv_t_pre2036: { wait: 0 }, sv_t_pre2040: { wait: 1 }, sv_t_double: { wait: 0 }, sv_us_cand: { wait: 0 }, sv_c01: { wait: 0 }, sv_c03: { wait: 0 }, case_3: { wait: 0 }, case_3w: { wait: 0 }, tw_post_election_cabinet: { wait: 1 }, tw_ref_aftermath: { wait: 1 },
+  opp_x_rc_days: { wait: 0 }, opp_x_rc_pass: { wait: 1 }, opp_x_rc_lost: { wait: 1 }, opp_x_rc_floor: { wait: 1 }, tw_rc_kept: { wait: 1 }, x_fs_ask: { wait: 1 }, x_ind_calls: { wait: 1 }, x_ind_alone: { wait: 1 }, x_uni_paper: { wait: 1 }, x_ind_amend: { wait: 1 }, x_ind_short: { wait: 1 }, x_ind_yes: { wait: 1 }, x_ind_no: { wait: 1 },
+  sv_t_pre2028: { wait: 0 }, sv_t_pre2032: { wait: 0 }, sv_t_pre2036: { wait: 0 }, sv_t_pre2040: { wait: 1 }, sv_t_double: { wait: 0 }, sv_us_cand: { wait: 0 }, sv_c01: { wait: 0 }, sv_c02: { wait: 0 }, sv_c03: { wait: 0 }, case_3: { wait: 0 }, case_3w: { wait: 0 }, tw_post_election_cabinet: { wait: 1 }, tw_ref_aftermath: { wait: 1 },
   opp_e_unity: { wait: 0 }, opp_e_audio: { wait: 0 }, opp_e_after: { wait: 1 }, opp_l_local: { wait: 0 }, opp_coalition_offer: { wait: 1 }, opp_w_first: { wait: 1 }, opp_war_01: { wait: 0 }, opp_war_06: { wait: 0 },
 };
 /** 就職那一季：先交接，再組閣，再談蜜月期要做哪一件事，其他的事排在後面。 */
@@ -510,11 +529,11 @@ const CN_KEEP = /^(main_|cab_|war_|cn_war_)/;
 const inSeason = (e) => e?.category === "calendar" || e?.id === "apec_trade_facilitation";
 const cnDeadline = (S, ev, q) => (!S.cn || !ev || ev.cn || ev.warPool || CN_KEEP.test(ev.id) || ev.countries && !ev.countries.includes("china") ? null : { wait: inSeason(ev) ? 0 : ev.schedule ? 1 : q?.from ? 4 : 2 }); // 中國開局：年度會議只在當季開；聯大開到年底，可以隔一季；隨機事件隔兩季，連鎖隔四季還排不進來，就不再演
 export const deadlineOf = (S, ev, q = null) => (S.player !== "taiwan" ? cnDeadline(S, ev, q) : DEADLINES[ev?.id] ?? (ev?.schedule ? { wait: 0 } : null));
-/** 開戰以後先放下的事：一季併成一行，不要一件一行把紀錄洗掉。 */
-const ASIDE = "情報摘要｜打起來了，桌上的事先收起來：";
+/** 開戰以後先放下的事：一季併成一行，不要一件一行把紀錄洗掉。開戰那一季才說「打起來了」。 */
+const ASIDE = "情報摘要｜打起來了，桌上的事先收起來：", STILL = "情報摘要｜仗還在打，先放著的事：";
 function putAside(S, title) {
-  const head = `第 ${S.turn} 回合｜${ASIDE}`, i = S.log.findIndex((x) => x.startsWith(head));
-  if (i < 0) return addLog(S, `${ASIDE}${title}。`);
+  const said = S.turn > (S.wartime?.warStart ?? S.turn) ? STILL : ASIDE, head = `第 ${S.turn} 回合｜${said}`, i = S.log.findIndex((x) => x.startsWith(head));
+  if (i < 0) return addLog(S, `${said}${title}。`);
   const [, names, n] = S.log[i].slice(head.length).match(/^(.*?)(?:，一共 (\d+) 件)?。$/), list = names.split("、");
   if (!list.includes(title)) S.log[i] = `${head}${n || list.length >= 4 ? `${names}，一共 ${(+n || list.length) + 1} 件。` : `${[...list, title].join("、")}。`}`;
 }
@@ -562,6 +581,12 @@ export function closeSeason(S) {
     lapse(S, ev, late(q), war, S.year);
   }
 }
+/** 只在那個局面裡才說得通的事：排進來以後已經停火、解圍，或打起來了，就不演。 */
+const ONLY_IN = { war_blockade_talks: ["blockade"], war_ceasefire_talks: ["war"], war_sue_call: ["war"], war_rival_fracture: ["war"], opp_war_06: ["war"], war_opp_joint: ["blockade", "war"], war_story_aftermath: ["peace", "crisis", "ceasefire"] };
+/** 那一通求和的電話已經答應了，或對面已經沒有人接電話：同一季不再問要不要談。 */
+const TRUCE_ASK = new Set(["war_ceasefire_talks", "war_mediation_plan", "war_mediation_round2"]);
+const settled = (S) => { const w = S.wartime; return w?.fracture != null || !!w?.sueReply && w.sueReply !== "refuse"; };
+const tooLate = (S, id) => ONLY_IN[id] && !ONLY_IN[id].includes(S.phase ?? "peace") || TRUCE_ASK.has(id) && settled(S);
 /** 取出最早到期的一個佇列事件（設定 S.pendingFrom 供「因為」顯示）。沒有就回傳 null。 */
 export function takeDue(S) {
   const m = mem(S);
@@ -570,7 +595,7 @@ export function takeDue(S) {
   S.pendingFrom = null;
   for (;;) {
     // 戰時主位的那一通電話最先；戰時決策與談判其次（每季至少一件戰時決策不被其他順延事件擠掉）
-    const prio = (q) => /^sv_(tutorial|m0_01)$/.test(q.event) ? -3e6 : /^(opp_)?cn_h[56]$|^to_eve$/.test(q.event) ? -2e6 : (S.cn && /^war_(outbreak|blockade_begins)$/.test(q.event) ? -1.1e6 : EVENT_MAP[q.event]?.warPool || /^(war_|cn_war_|opp_war_)/.test(q.event) ? -1e6 : S.player === "taiwan" && q.from && EVENT_MAP[q.event] && !EVENT_MAP[q.event].schedule && S.turn >= q.due + 2 ? -1.5e5 + q.due : S.player === "taiwan" && !q.from && ownDoing(EVENT_MAP[q.event]) ? -1.15e5 : /^(sv_|side_elec_climax)/.test(q.event) || SCRIPT_FIRST(q.event) || /^tk_(sign|exit)/.test(q.event) ? -1e5 + q.due : TAKEOVER[q.event] ? -1.2e5 - TAKEOVER[q.event] : S.player !== "taiwan" ? cnPrio(S, q) : DEADLINES[q.event] && !EVENT_MAP[q.event].schedule && S.turn >= q.due + DEADLINES[q.event].wait ? -6e4 : q.top ? q.due - 3.5 : DEADLINES[q.event] ? q.due - 1 : SIDE_NODE_EVENTS.has(q.event) ? q.due - 2 : q.from ? q.due - 3 : q.due + (/^(main_|cab_|tk_)/.test(q.event) ? 0.5 : 0)); // 戰時決策優先，其次拖了兩季還沒回來的「你先前選擇的後果」，再來是主軸 v2（照時程，不被順延）與再不演就過期的事件；有時效的事件、你先前選擇的後果與支線節點比同季的其他事件早一點，主線與內閣事件排在同季其他事件之後
+    const prio = (q) => /^sv_(tutorial|m0_01)$/.test(q.event) ? -3e6 : /^(opp_)?cn_h[56]$|^to_eve$/.test(q.event) ? -2e6 : (S.cn && /^war_(outbreak|blockade_begins)$/.test(q.event) ? -1.1e6 : S.cn && /^war_(blockade|ceasefire)_talks$/.test(q.event) ? -9.9e5 : EVENT_MAP[q.event]?.warPool || /^(war_|cn_war_|opp_war_)/.test(q.event) ? -1e6 : S.player === "taiwan" && q.from && EVENT_MAP[q.event] && !EVENT_MAP[q.event].schedule && S.turn >= q.due + 2 ? -1.5e5 + q.due : S.player === "taiwan" && !q.from && ownDoing(EVENT_MAP[q.event]) ? -1.15e5 : /^(sv_|side_elec_climax)/.test(q.event) || SCRIPT_FIRST(q.event) || /^tk_(sign|exit)/.test(q.event) ? -1e5 + q.due : TAKEOVER[q.event] ? -1.2e5 - TAKEOVER[q.event] : S.player !== "taiwan" ? cnPrio(S, q) : DEADLINES[q.event] && !EVENT_MAP[q.event].schedule && S.turn >= q.due + DEADLINES[q.event].wait ? -6e4 : q.top ? q.due - 3.5 : DEADLINES[q.event] ? q.due - 1 : SIDE_NODE_EVENTS.has(q.event) ? q.due - 2 : q.from ? q.due - 3 : q.due + (/^(main_|cab_|tk_)/.test(q.event) ? 0.5 : 0)); // 戰時決策優先，其次拖了兩季還沒回來的「你先前選擇的後果」，再來是主軸 v2（照時程，不被順延）與再不演就過期的事件；有時效的事件、你先前選擇的後果與支線節點比同季的其他事件早一點，主線與內閣事件排在同季其他事件之後
     const dueIdx = m.queue.map((q, i) => [q, i]).filter(([q]) => q.due <= S.turn && !held(q)).sort((a, b) => prio(a[0]) - prio(b[0]))[0]?.[1];
     if (dueIdx === undefined) return null;
     const [q] = m.queue.splice(dueIdx, 1);
@@ -580,7 +605,7 @@ export function takeDue(S) {
     if (prev && q.from && S.turn - prev.turn < REPLAY_GAP) { q.due = prev.turn + REPLAY_GAP; if (!m.queue.some((x) => x.event === q.event)) m.queue.push(q); continue; } // 別的事又牽出同一件：一年內剛演過，晚一點再演
     const ph = (EVENT_MAP[q.event]?.conditions ?? []).find((c) => "phase" in c)?.phase;
     if (ph && !ph.includes(S.phase ?? "peace")) continue; // 階段已變（例如停火後才輪到的戰時事件）就作廢
-    if (S.cn && (q.event === "war_blockade_talks" && S.phase !== "blockade" || q.event === "war_ceasefire_talks" && S.phase !== "war")) continue; // 中國開局：打起來那一季，不再談怎麼解圍
+    if (tooLate(S, q.event)) continue; // 打起來那一季不再談怎麼解圍；停火談成了，同一季不再問要不要停火
     if (NAMES_ONE.test(q.event) && !stillThere(S, q)) continue;
     if (sceneOff(S, q.event) || EVENT_MAP[q.event] && spent(S, EVENT_MAP[q.event]) && (q.from || !CN_KEEP.test(q.event))) continue;
     if (DRILL_EVENTS.includes(q.event) && !q.from && !hasPrelude(S)) { delete m.guaranteed?.[q.event]; continue; } // 排隊太久、鋪陳已過兩年的軍演作廢（保底可再排）
@@ -640,13 +665,15 @@ function applyConsequences(S, obj, source = null) {
 }
 
 export function resolveEvent(S, choiceIndex) {
-  const from = country(S).budget, title = getPendingEvent(S)?.title, heat = S.tension, r = settleEvent(S, choiceIndex);
-  moodNote(S, title, Math.abs(S.tension - heat));
+  const from = country(S).budget, { id, title } = getPendingEvent(S) ?? {}, heat = S.tension, r = settleEvent(S, choiceIndex);
+  moodNote(S, title, Math.abs(S.tension - heat), id);
   if (title) bookBudget(S, title, from, true);
   return r;
 }
 /** 這一項以前選過幾次。中國開局的第二種寫法是另一件事，照出現次數算；舊存檔沒有記，看上一次選了什麼。 */
 const tookOf = (S, id, index, nth) => S.player !== "taiwan" ? nth : mem(S).took?.[id]?.[index] ?? (mem(S).seen[id]?.choice === index && !mem(S).seen[id].brief ? 1 : 0);
+/** 把幾段結果接成一段：前一段已經用句號、問號或引號收尾，中間就不空格。 */
+const glue = (parts) => parts.filter(Boolean).reduce((a, b) => a + (!a || /[。！？」』）…]$/.test(a) ? "" : " ") + b, "");
 function settleEvent(S, choiceIndex) {
   if (S.gameOver) return fail("遊戲已結束。");
   const event = getPendingEvent(S);
@@ -682,7 +709,7 @@ function settleEvent(S, choiceIndex) {
   const first = !!nth && !took && [nextOut, nextEcho].some((t) => SAME.test(t ?? "")); // 這件事演過，這一項卻是第一次選：當下和日後那兩句一起用第一次的寫法，不說「又做了一次」
   const said = first ? (hot ? turnOf(choice.hot, 0) : choice.fresh ?? choice.out) : nextOut ?? choice.out;
   const inCase = (x) => { const t = turnOf(x, nth); return Array.isArray(x) && nth && !took && SAME.test(t ?? "") ? x[0] : t; }; // 依處境換過的結果也一樣：第一次選這一項，不說「又」
-  let outcomeText = [inCase(cases[0]?.out) ?? said, ...acted.texts].filter(Boolean).join(" ");
+  let outcomeText = glue([inCase(cases[0]?.out) ?? said, ...acted.texts]);
   for (const x of [...recalls, ...cases]) { applyEffects(S, x.effects); applyConsequences(S, x, event.id); runActs(S, x.acts); }
   if (choice.random?.length) {
     const outcome = weightedPick(S, choice.random, (o) => o.weight ?? 1);
@@ -690,19 +717,20 @@ function settleEvent(S, choiceIndex) {
     applyConsequences(S, outcome, event.id);
     const more = runActs(S, outcome.acts);
     chain ??= more.chain;
-    outcomeText = [outcomeText, outcome.text ?? "", ...more.texts].filter(Boolean).join(" ");
+    outcomeText = glue([outcomeText, outcome.text, ...more.texts]);
   }
 
   mainlineOnChoice(S, event, choice, preEffects);
   const storyText = storyOnChoice(S, event, choice); // 主軸 v2：加壓成敗、討價還價
-  if (storyText) outcomeText = [outcomeText, storyText].filter(Boolean).join(" ");
+  if (storyText) outcomeText = glue([outcomeText, storyText]);
   if (S.player === "taiwan") outcomeText = castText(S, outcomeText, event.id); // 已經離開的人不再出面
   chainSpoken(S, event);
   mem(S).seen[event.id] = { turn: S.turn, choice: choiceIndex };
   stamp(S, event, choiceIndex, "you", [...(cases[0]?.marks ?? []), ...(S.story?.markNow ?? [])]); if (S.story) delete S.story.markNow;
-  const again = first ? choice.later?.[0]?.text : nextEcho; // 同一件事第二次以後，日後翻回來的那一句也換一種
+  const hotEcho = hot && S.player === "taiwan" && !cases[0]?.out ? turnOf(LATER_HOT[event.id]?.[choiceIndex], first ? 0 : nth) : null; // 圍海、打仗時做的決定：日後那一句接著當時的結果寫
+  const again = typeof hotEcho === "string" ? hotEcho : first ? choice.later?.[0]?.text : nextEcho; // 同一件事第二次以後，日後翻回來的那一句也換一種
   const echo = inCase(cases[0]?.echo) ?? again; // 結果依處境換過的，日後那一句也跟著換
-  for (const x of [choice, ...cases]) for (const [i, l] of (x.later ?? []).entries()) addLater(S, echo && x === choice && !i ? { ...l, text: echo } : l, event.id, choiceIndex);
+  for (const x of [choice, ...cases]) for (const [i, l] of (x.later ?? []).entries()) addLater(S, { ...l, ...(echo && x === choice && !i && { text: echo }), ...(hot && { hot: true }) }, event.id, choiceIndex);
   if (S.player === "taiwan") ((mem(S).took ??= {})[event.id] ??= {})[choiceIndex] = took + 1;
   const tm = (mem(S).times ??= {}); tm[event.id] = (tm[event.id] ?? 0) + 1; // 出現次數：隨機事件越常出現，之後越少被抽到
   addLog(S, `${event.title}｜選：${choice.label}｜${[describeEffects(S, chosen), ...party, outcomeText].filter(Boolean).join("｜")}`); // 日誌三要素：發生什麼、選了什麼、帶來什麼
@@ -765,6 +793,8 @@ export function actItems(S, choice) {
   const t = { 影響力: 0, 黨內團結: 0, 動能: 0 }, out = [];
   for (const a of choice.acts ?? []) {
     if (a.type === "rebuildPlan") out.push({ must: true, size: 3, text: PLANS[a.plan].hint });
+    if (a.type === "recall" || a.type === "amend") for (const [k, w] of [["turnout", "投票率"], ["share", "同意票"]]) if (a[k]) out.push({ must: true, size: 9, text: `${w}${a[k] > 0 ? "↑" : "↓"}${Math.round(Math.abs(a[k]) * 1000) / 10} 個百分點` });
+    if (a.type === "lean") out.push({ must: true, size: 9, text: `對面下次大選換人的機會${a.d > 0 ? "↑" : "↓"}` });
     if (a.type === "caucus" && roleOf(S) === "caucus") { t.影響力 += a.influence ?? 0; t.黨內團結 += a.unity ?? 0; t.動能 += a.momentum ?? 0; }
   }
   t.動能 = Math.abs(t.動能) < 0.15 ? 0 : (Math.sign(t.動能) * Math.round(Math.abs(t.動能) * 10)) / 10;

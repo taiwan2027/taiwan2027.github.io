@@ -172,7 +172,8 @@ export function cnSceneTick(S) {
   let room = Math.min(perQ(S), MAX_Q - fixedNow(S)) - waiting.length;
   for (const e of list.filter((x) => x.cn.extra)) scheduleEvent(S, e.id, 0); // 另外多一場，不佔名額
   const n = { people: waiting.filter((c) => c.people).length, room: waiting.filter((c) => !c.people).length }, most = S.year === 2027 ? 3 : 2;
-  for (const e of list.filter((x) => !x.cn.extra)) {
+  for (const e of list.filter((x) => x.cn.top)) { scheduleEvent(S, e.id, 0); room--; n.room++; if (e.cn.arc) n[e.cn.arc] = 1; } // 開戰第六天、停火的第一個早上：這一季再滿也要演，晚一季就說不通，別的往後挪
+  for (const e of list.filter((x) => !x.cn.extra && !x.cn.top)) {
     if (room <= 0) break;
     const next = SCENES.filter((x) => x.cn.with === e.id && !m.seen[x.id]); // 同一個晚上的下一幕，不隔一季：兩場的位子都要有
     if (next.length >= room) continue;
@@ -198,14 +199,21 @@ export function cnTick(S) {
 /** 戰時：平常聽得到多少真話，開打以後就能打多準。55 分是一倍，每差 10 分差 6%。 */
 export const truthMult = (S) => 1 + ((cnOf(S)?.V ?? CN_START.V) - CN_START.V) * 0.006;
 
+/** 急迫感在急什麼：平常急著要一個日子；圍上去以後急著上岸；打起來以後急著往前；停火以後急著再來一次。 */
+const RUSH = {
+  peace: ["想在今年動手的急迫感", "有人開始要一個日子", "下面的船會自己多走一步", "有人催，還壓得住", "今年沒有人催你"],
+  blockade: ["想從圍改成打的急迫感", "有人說，圍著不如上岸", "前面的船會自己再靠近一點", "有人催，還壓得住", "圍著就好，沒有人催你往前"],
+  war: ["想打得更快的急迫感", "有人每天問，為什麼還沒有到台北", "前面的人會自己多走一步", "有人催，還壓得住", "沒有人催你再往前"],
+  truce: ["想再動手一次的急迫感", "有人開始要第二個日子", "下面的船會自己多走一步", "有人催，還壓得住", "今年沒有人想再來一次"],
+};
 /** 給畫面看的兩個數字與說明。 */
 export function cnView(S) {
   const s = cnOf(S);
   if (!s) return null;
-  const say = (v, rows) => rows.find(([min]) => v >= min)[1];
+  const say = (v, rows) => rows.find(([min]) => v >= min)[1], rush = RUSH[S.phase] ?? RUSH[S.wartime?.truceAt != null ? "truce" : "peace"];
   return { V: s.V, W: s.W,
     vText: say(s.V, [[70, "壞消息當天就送到你桌上"], [50, "有人會說，先看你的臉色"], [35, "報告越來越好看"], [0, "沒有人再跟你說不好聽的話"]]),
-    wText: say(s.W, [[HOT, "有人開始要一個日子"], [PUSHY, "下面的船會自己多走一步"], [45, "有人催，還壓得住"], [0, "今年沒有人催你"]]),
+    wLabel: rush[0], wText: say(s.W, [HOT, PUSHY, 45, 0].map((min, i) => [min, rush[i + 1]])),
     twText: `${taiwanLine(S)}`, floor: TENSION_FLOOR };
 }
 /** 對面現在由誰執政，和對台關係眼下最多能好到哪裡（碰到「承認前提」那一行就停住）。 */

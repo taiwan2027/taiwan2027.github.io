@@ -1,7 +1,7 @@
 // 金門（docs/SCRIPT.md 增補篇己）：甲線被封鎖與佔領、乙線和平示範區。只在台灣玩家的局運作，一局最多走一條，2028 年第四季以前不發生。
 // 失去金門不等於遊戲結束，每一步都還能回頭。玩家看不到這裡的數值，只看得到場次與結局。
 import { subSeed, nextFloatOf } from "./rng.js";
-import { quarterOf, addLog, applyEffects, recordChoice } from "./state.js";
+import { quarterOf, addLog, applyEffects, recordChoice, mem } from "./state.js";
 import { scheduleEvent, EVENT_MAP } from "./events.js";
 import { roleOf } from "./roles.js";
 import { findMark, stamp } from "./ledger.js";
@@ -83,9 +83,18 @@ export function kmAct(S, a) {
 }
 function fight(S) { S.story.warBy = "kinmen"; startWar(S, "escalation"); }
 
+/** 剛排進來就圍海或開戰，那一幕沒有演到：退回前一步，等海面平靜了再來。政府代為決定的已經算數，不退；第三幕已經發生，也不退。 */
+function unsent(S, k) {
+  const id = `km_${k.line}${k.step}`, m = mem(S);
+  if (!k.line || k.step > 2 || k.state !== "normal" || k.over || m.seen[id] || S.story.gov?.[id] != null) return;
+  m.queue = m.queue.filter((q) => q.event !== id);
+  k.step--; k.at = S.turn; k.hold = 0;
+  if (!k.step) k.line = null;
+}
 /** 每季（storyTick 呼叫，在開戰判定之前）。 */
 export function kmTick(S, atWar) {
   const k = kmOf(S);
+  if (S.phase === "war" || S.phase === "blockade") unsent(S, k);
   if (atWar || S.phase === "war" || S.phase === "blockade" || nowQ(S) < FIRST) return;
   const r = nextFloatOf(k), wait = S.turn - k.at;
   if (!k.line) {

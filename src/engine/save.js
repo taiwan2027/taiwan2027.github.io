@@ -68,6 +68,9 @@ export function loadGame(storage) {
   } catch { return null; }
 }
 
+/** 這份存檔還接得下去：任期結束、敗選轉任黨團的結局也算。不然在結局畫面關掉網頁，回來就只能開新局。 */
+export const canResume = (S) => !!S && (!S.gameOver || !!S.gameOver.continuable);
+
 export function clearSave(storage) {
   try { store(storage).removeItem(KEY); } catch { /* ignore */ }
 }

@@ -17,19 +17,24 @@ const box = (S) => (S.player === "taiwan" ? S.story : cn(S) ? S.cn : null) ?? nu
 const live = (S) => !!box(S);
 /** 這本簿子叫什麼、頁角蓋什麼字。 */
 const BOOK = { taiwan: { book: "登記簿", seal: "核定" }, china: { book: "會議紀錄", seal: "圈閱" } };
+/** 圍海、打仗那幾季的場次（換班、熱線這些，是真的在那個時候決定的）。 */
+const hotEv = (id) => /^(war_|cn_war|opp_w|tw_b_|cb_|cw_)/.test(id) || !!EVENT_MAP[id]?.warPool;
+/** 一個人現在說的那一句。圍著、打著的時候，平常日子留下的那一枚換成那個時候的說法（資料裡的 hot；圍海、打仗的場次留下的，兩季以內照原來的，再久也換）；war、fought 是打仗時、打過仗以後一律換。 */
+const saying = (S, k, m, row) => (S.phase === "war" && k.war?.[m]) || (S.wartime?.warStart != null && k.fought?.[m])
+  || (["blockade", "war"].includes(S.phase) && !(row && row.turn >= (S.phaseSince ?? 0) && S.turn - row.turn <= 2 && hotEv(row.ev)) && k.hot?.[m]) || (m === "first" ? k.first : k.lines[m]);
 /** 六個人現在怎麼看你（各一句，取他記得的事裡最近的一件）。 */
 export function keepersView(S) {
   if (!live(S)) return [];
   const L = ledgerOf(S), R = RIVALS[S.goals?.party]; // 藍、白的黨內對手是自己黨的人
   if (cn(S)) return KEEPERS_CN.map((k) => {
     if (k.left && gone(S, k.id)) return { id: k.id, who: null, out: true, line: k.rest && mem(S).flags.cn_qin_rest != null && S.turn - mem(S).flags.cn_qin_rest < 4 ? k.rest : k.left }; // 已經不在會議室裡
-    for (let i = L.length - 1; i >= 0; i--) { const m = L[i].marks.find((x) => k.lines[x]); if (m) return { id: k.id, who: null, line: k.lines[m] }; }
-    return { id: k.id, who: null, line: k.first };
+    for (let i = L.length - 1; i >= 0; i--) { const m = L[i].marks.find((x) => k.lines[x]); if (m) return { id: k.id, who: null, line: saying(S, k, m, L[i]) }; }
+    return { id: k.id, who: null, line: saying(S, k, "first") };
   });
   return KEEPERS.map((k) => {
     const rival = k.id === "arc_chen" ? R : null, who = rival && { name: rival.name, look: rival.look };
-    for (let i = L.length - 1; i >= 0; i--) { const m = L[i].marks.find((x) => k.lines[x]); if (m) return { id: k.id, who, line: rival ? k.lines[m].replaceAll("他", "她") : k.lines[m] }; }
-    return { id: k.id, who, line: rival?.first ?? k.first };
+    for (let i = L.length - 1; i >= 0; i--) { const m = L[i].marks.find((x) => k.lines[x]); if (m) { const t = saying(S, k, m, L[i]); return { id: k.id, who, line: rival ? t.replaceAll("他", "她") : t }; } }
+    return { id: k.id, who, line: rival?.first ?? saying(S, k, "first") };
   });
 }
 /** 這一頁的日期與選案。 */

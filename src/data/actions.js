@@ -265,7 +265,7 @@ export const ACTIONS = [
   // ── 極端政治選項（special: extreme；畫面先顯示簽呈：門檻、成功機率、後果；見 engine/extreme.js）──
   { id: "declare_independence", group: "pol_extreme", cost: 3, tab: "politics", label: "宣布台灣獨立", hint: "極高門檻；不可逆的重大後果", countries: ["taiwan"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },
   { id: "accept_unification", group: "pol_extreme", cost: 3, tab: "politics", label: "接受統一安排談判", hint: "極高門檻；遊戲可能就此結束", countries: ["taiwan"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },
-  { id: "cc_topple", group: "pol_extreme", cost: 3, tab: "politics", label: "推動罷免與倒閣聯合行動", hint: "憲政路線；成敗都有大後果", roles: ["caucus"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },
+  { id: "cc_topple", group: "pol_extreme", cost: 3, tab: "politics", label: "推動罷免總統與倒閣", hint: "罷免：立法院 76 票，再經全民投票；倒閣：57 票", roles: ["caucus"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },
   { id: "cn_purge", group: "pol_extreme", cost: 3, tab: "politics", label: "黨內權力鬥爭與人事清洗", hint: "失敗可能導致領導層更替", countries: ["china"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },
   { id: "cn_regime_pressure", group: "pol_extreme", cost: 3, tab: "diplomacy", label: "全面施壓促成對岸政局更替", hint: "成功改變對岸政策；失敗遭制裁", countries: ["china"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },
   { id: "declare_unification", group: "pol_extreme", cost: 3, tab: "politics", label: "宣布完成統一", hint: "談判／威嚇／內部演變；極高門檻", countries: ["china"], special: "extreme", extreme: true, cooldown: 8, effects: {}, log: "" },

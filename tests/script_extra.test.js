@@ -11,7 +11,7 @@ import { TURNOUT_SCRIPT } from "../src/data/events/script_turnout.js";
 import { turnoutEstimate, drawTurnout, swing, TURNOUT } from "../src/engine/turnout.js";
 import { MARKS } from "../src/data/marks.js";
 import { stamp } from "../src/engine/ledger.js";
-import { takeDue } from "../src/engine/events.js";
+import { takeDue, misfit } from "../src/engine/events.js";
 import { eventPerson } from "../src/ui/portrait.js";
 import { REPORTS, pickReport } from "../src/data/events/reports.js";
 import { roleLabel } from "../src/engine/roles.js";
@@ -163,6 +163,18 @@ test("重順劇本：打仗時不演承平事件；本黨執政時不演把政�
   assert.equal(roleOf(T), "caucus"); assert.match(roleLabel(T), /在野/);
   T.politics.presidentParty = "hc"; assert.equal(queueOnly(T, "opp_media_war"), "opp_media_war");
   T.politics.presidentParty = "ca"; assert.equal(queueOnly(T, "opp_media_war"), null); assert.doesNotMatch(roleLabel(T), /在野/);
+});
+
+test("圍海、打仗、剛停火的時候，不演對不上的場次；「兩會前一天」只在第一季", () => {
+  const S = at(createGame({ seed: 3, player: "taiwan", party: "hc" }), 2033, 1);
+  assert.equal(queueOnly(S, "sv_c02"), "sv_c02");
+  S.countries.taiwan.mem.queue = [{ event: "sv_c02", due: S.turn }]; at(S, 2033, 2); assert.equal(takeDue(S), null, "四月就不演了");
+  const CALM = ["sv_c03", "party_crisis_blame", "sv_m1_04", "sv_m1_06", "sv_m1_07", "sv_m1_l1", "cn_h4", "opp_cn_h4", "km_a1", "km_b1", "km_b2", "opp_km_a1"];
+  for (const id of CALM) { S.phase = "peace"; assert.equal(!!misfit(S, id), false, id); for (S.phase of ["blockade", "war"]) assert.equal(misfit(S, id), true, `${id} ${S.phase}`); }
+  for (const id of ["km_a2", "km_a3"]) assert.equal(!!misfit(S, id), false, id);
+  S.phase = "peace"; S.wartime = { truceAt: S.turn - 3 }; for (const id of ["sv_e01", "sv_e02", "sv_e03", "sv_e04"]) assert.equal(misfit(S, id), true, `${id} 停火還不到一年`);
+  S.wartime.truceAt = S.turn - 4; assert.equal(!!misfit(S, "sv_e02"), false);
+  S.wartime = null; S.phaseLog = [{ turn: S.turn - 1, from: "blockade", to: "crisis" }]; assert.equal(misfit(S, "sv_e02"), true, "船上一季才走"); S.phaseLog[0].turn--; assert.equal(!!misfit(S, "sv_e02"), false);
 });
 
 test("重順劇本：台灣玩家看到的文字沒有沒換掉的佔位字", () => {

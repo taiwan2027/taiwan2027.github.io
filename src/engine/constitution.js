@@ -72,7 +72,7 @@ export function largestRemainder(weights, seats) {
  * 得票率 → 113 席：區域 73（單一選區，贏者通吃傾向 → 以 share^1.7 近似）、
  * 原住民 6、不分區 34（政黨票 5% 門檻、依得票比率；小黨合計 ot 不分配不分區席次）。
  * prev 是上一屆得票：區域與原住民選區有現任者與地方樁腳，只有一部分跟著這次的風向走；不分區完全照這次的政黨票。
- * here 是地方選區這次的票（兩岸與內政推過之後），沒有給就和政黨票一樣。
+ * here 是地方選區這次的票（兩岸與內政推過之後），沒有給就和政黨票一樣。回傳的 local 是區域票的得票率，給選舉結果看。
  */
 export const LY_BASE = 0.42;
 export function electSeats(shares, prev = null, here = shares) {
@@ -87,7 +87,8 @@ export function electSeats(shares, prev = null, here = shares) {
     breakdown[p] = [district[p] ?? 0, indigenous[p] ?? 0, list[p] ?? 0];
     seats[p] = breakdown[p].reduce((a, b) => a + b, 0);
   }
-  return { seats, breakdown };
+  const all = PARTY_IDS.reduce((a, p) => a + Math.max(0, local(p)), 0);
+  return { seats, breakdown, local: Object.fromEntries(PARTY_IDS.map((p) => [p, (Math.max(0, local(p)) * 100) / all])) };
 }
 
 export const seatsTotal = (seats) => PARTY_IDS.reduce((a, p) => a + (seats[p] ?? 0), 0);

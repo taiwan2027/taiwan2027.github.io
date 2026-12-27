@@ -2,6 +2,7 @@
 import { mem, addLog, applyEffects, quarterOf } from "./state.js";
 import { scheduleEvent, checkAll, EVENT_MAP, eventFor, titleOf, outsideOnly } from "./events.js";
 import { castText } from "./cast.js";
+import { NOW_HOT } from "../data/events/later_hot.js";
 import { eventAllowed, roleOf, ownGov } from "./roles.js";
 import { stamp, ledgerOf, lastRow } from "./ledger.js";
 import { runActs } from "./politics.js";
@@ -50,7 +51,7 @@ export const govLine = (S, ev) => {
 export const presName = (S) => {
   const p = S.politics, g = S.goals;
   if (!p || !g) return "總統";
-  return (g.party === "hc" ? p.presidentParty === "ca" && S.year < 2036 : p.president.personNo === 1) ? "沈慧如總統" : "總統";
+  return (g.party === "hc" ? p.presidentParty === "ca" && S.year < 2036 && !p.ousted?.includes("ca") : p.president.personNo === 1) ? "沈慧如總統" : "總統";
 };
 export const seatLine = (S) => { const r = S.story?.seatNews; return !r ? "" : r.d > 0 ? `席次多了 ${r.d} 席，一共 ${r.n} 席。` : r.d < 0 ? `席次少了 ${-r.d} 席，剩下 ${r.n} 席。` : `席次沒有變，還是 ${r.n} 席。`; };
 
@@ -60,6 +61,11 @@ export function addLater(S, l, ev, choice) {
   if (!box) return;
   (box.later ??= []).push({ ...structuredClone(l), ev, choice, at: S.turn, due: S.turn + l.in });
 }
+/** 平常日子做的決定，翻回來的時候正在圍海或打仗：會說得像沒事一樣的那幾句，換成當時的說法。 */
+function lineNow(S, l) {
+  const t = !l.hot && ["blockade", "war"].includes(S.phase) ? NOW_HOT[l.ev]?.[l.choice] : null;
+  return castText(S, (typeof t === "string" ? t : t?.[l.text]) ?? l.text, l.ev);
+}
 export function recallTick(S, box = S.story, lead = "登記簿翻回") {
   const keep = [];
   for (const l of box.later ?? []) {
@@ -67,11 +73,21 @@ export function recallTick(S, box = S.story, lead = "登記簿翻回") {
     if (l.when && !checkAll(S, l.when)) { if (S.turn - l.at < l.until) keep.push(l); continue; } // 時機還沒到：再等
     if (l.if && !checkAll(S, l.if)) continue;
     applyEffects(S, l.effects); runActs(S, l.acts);
-    const r = ledgerOf(S).findLast((x) => x.ev === l.ev && x.turn === l.at);
-    (box.recalled ??= []).push({ turn: S.turn, ev: l.ev, choice: l.choice, at: l.at, text: castText(S, l.text, l.ev) });
-    addLog(S, `${lead}${r ? ` ${r.year} 年第 ${r.quarter} 季` : ""}〈${S.player === "china" ? titleOf(S, l.ev, r) : eventFor(S, EVENT_MAP[l.ev]).title}〉：${castText(S, l.text, l.ev)}`);
+    const r = ledgerOf(S).findLast((x) => x.ev === l.ev && x.turn === l.at), text = lineNow(S, l);
+    (box.recalled ??= []).push({ turn: S.turn, ev: l.ev, choice: l.choice, at: l.at, text, ...(l.hot && { hot: true }) });
+    addLog(S, `${lead}${r ? ` ${r.year} 年第 ${r.quarter} 季` : ""}〈${S.player === "china" ? titleOf(S, l.ev, r) : eventFor(S, EVENT_MAP[l.ev]).title}〉：${text}`);
   }
   box.later = keep;
+}
+/** 這一季船才圍上來（或開打）：同一季剛翻回來的那幾句，也換成現在的說法，日誌裡排到那則消息後面。 */
+export function relineNow(S) {
+  for (const r of [...(S.story?.recalled ?? []), ...(S.cn?.recalled ?? [])]) {
+    if (r.turn !== S.turn) continue;
+    const text = lineNow(S, r), i = S.log.findIndex((x) => x.endsWith(`：${r.text}`));
+    if (text === r.text) continue;
+    if (i >= 0) S.log.unshift(S.log.splice(i, 1)[0].replace(r.text, () => text));
+    r.text = text;
+  }
 }
 
 const seats = (S) => S.politics.ly.seats[S.goals?.party] ?? 0;
@@ -121,7 +137,7 @@ function ready(S, e, atWar) {
 }
 export const canOffer = (S) => {
   const p = S.politics, g = S.goals, last = Math.max(mem(S).seen.opp_coalition_offer?.turn ?? -99, S.story?.coEnd ?? -99);
-  return roleOf(S) === "caucus" && !ownGov(S) && !!g && !p.coalition && !p.president.pending && p.ly.status === "sitting" && g.breakups < 3 && S.turn >= 3 && S.turn - last >= OFFER_GAP
+  return roleOf(S) === "caucus" && !ownGov(S) && !!g && !p.coalition && !p.recall && !p.president.pending && p.ly.status === "sitting" && g.breakups < 3 && S.turn >= 3 && S.turn - last >= OFFER_GAP
     && Object.values(p.ly.seats).every((n) => n < T.reconsiderMaintain) && (S.electionIn ?? 9) > 2;
 };
 

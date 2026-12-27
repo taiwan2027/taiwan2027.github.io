@@ -32,7 +32,7 @@ export const preWar = (c) => ({ gdp: c.gdp, trade: c.trade, stability: c.stabili
   units: Object.fromEntries(c.units.map((u) => [u.id, { strength: u.strength, readiness: u.readiness }])) });
 
 export const rebuilding = (S) => S.wartime?.truceAt != null && !!S.wartime.pre && !["blockade", "war"].includes(S.phase);
-export function startRebuild(S) { S.wartime.truceAt = S.turn; S.wartime.report = S.wartime.shown = null; if (S.cn) S.wartime.lossStreak = 0; country(S).mem.flags.truce = S.turn; S.wartime.rebuild ??= { home: 0, society: 0, army: 0 }; country(S).relief = PLANS[S.wartime.plan ?? "none"].relief; }
+export function startRebuild(S) { S.wartime.truceAt = S.turn; S.wartime.report = S.wartime.shown = null; Object.assign(S.wartime, { fracture: null, sueReply: null, sueAt: null, terms: false, push: false }); /* 那一場仗還沒回的電話，不帶到下一場 */ if (S.cn) S.wartime.lossStreak = 0; country(S).mem.flags.truce = S.turn; S.wartime.rebuild ??= { home: 0, society: 0, army: 0 }; country(S).relief = PLANS[S.wartime.plan ?? "none"].relief; }
 /** 選定重建財源。 */
 export function setPlan(S, plan) {
   if (!rebuilding(S)) return "";

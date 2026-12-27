@@ -124,17 +124,23 @@ function settle(S, soon = false) {
   if (soon) return;
   const v = goalsView(S);
   addLog(S, `選後目標結算（${v.title}）：${tally(v)}。`);
-  reportResult(S, { title: `選後目標結算：${v.title}`, lead: tally(v), rows: v.rows.map((r) => [r.label, `${r.prov ? "◐ 達成（暫計）" : r.done ? "✓ 達成" : "○ 未達成"}｜${r.now}`]), gap: "",
-    impact: v.warn || "已達成的項目永久保留，之後選舉失利也不會收回。", next: [v.rows.find((r) => !r.done)?.how ?? "守住共同底線，走到 2040 年"] });
+  reportResult(S, { title: `選後目標結算：${v.title}`, lead: tally(v), rows: v.rows.map((r) => [r.label, `${r.prov ? "◐ 達成（暫計）" : r.done ? "✓ 達成" : r.lost ? "✗ 做不到了" : "○ 未達成"}｜${r.now}`]), gap: "",
+    impact: v.warn || "已達成的項目永久保留，之後選舉失利也不會收回。", next: [v.rows.find((r) => !r.done && !r.lost)?.how ?? "守住共同底線，走到 2040 年"] });
 }
 
 /** 要到結局才定案的項目：平時照目前狀況算，並標「暫計」。 */
 const AT_END = ["strength", "noStart", "record"];
+/** 已經沒有機會的那一項，說明為什麼：打過仗以後窗口不再算；仗是你開的；你執政時開過戰。 */
+const LOST = {
+  windows: (S) => !!S.wartime?.warStart && "打過仗以後，剩下的窗口不再算，這一項做不到了",
+  noStart: (S) => !!S.wartime?.warStart && S.wartime.by === "player" && "是你先開的仗，這一項做不到了",
+  record: (S) => S.goals.warGov === true && "你執政的時候開過戰，這一項做不到了",
+};
 /** 三項目標的現況。選後結算、畫面與結局都用這一套算法。 */
 function rowState(S, key) {
   const g = S.goals, c = S.countries.taiwan, d = g.done, seats = seatsOf(S);
   switch (key) {
-    case "windows": { const n = windowsClosed(S); return [n >= N.windows, `已關上 ${n}／${N.windows} 個（共 6 個）`]; }
+    case "windows": { const n = windowsClosed(S); return [n >= N.windows, `已關上 ${n}／${N.windows} 個${n < N.windows && LOST.windows(S) ? "，打過仗以後不再算" : "（共 6 個）"}`]; }
     case "strength": { const u = c.relations.usa; return [c.readiness >= N.hcReady && u >= N.hcUsa, `戰備 ${c.readiness}、對美 ${u}（結局時都要 ≥ ${N.hcReady}）`]; }
     case "noStart": { const by = S.wartime?.warStart && S.wartime.by === "player"; return [!by, by ? "戰爭由你開啟" : "沒有主動開戰"]; }
     case "term": return [!!d.term, d.term ? "已做滿一任" : d.president ? (g.term ? "已勝選，任期進行中" : "贏過大選，還沒做滿一任") : "尚未贏得總統大選"];
@@ -162,7 +168,7 @@ export function goalsView(S, final = false) {
   if (!g) return null;
   const def = PARTY_GOALS[g.party];
   return { party: g.party, title: `${PARTIES[g.party].short}「${def.name}」`, name: def.name, level: def.level, ach: g.ach,
-    rows: def.rows.map((r) => { const [done, now] = rowState(S, r.key); return { key: r.key, label: r.label, how: r.how, done, now, prov: !final && done && !g.done[r.key] && AT_END.includes(r.key) }; }),
+    rows: def.rows.map((r) => { const [done, now] = rowState(S, r.key), lost = (!done && LOST[r.key]?.(S)) || false; return { key: r.key, label: r.label, how: lost || r.how, done, now, lost: !!lost, prov: !final && done && !g.done[r.key] && AT_END.includes(r.key) }; }),
     warn: ownFailure(S) ? `有「${def.fail.name}」的危險：${def.fail.text}` : "" };
 }
 

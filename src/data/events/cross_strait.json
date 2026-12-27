@@ -1494,6 +1494,10 @@
       {
         "stat": "tension",
         "gte": 40
+      },
+      {
+        "pol": "refCross",
+        "gte": 1
       }
     ],
     "weightMods": [
